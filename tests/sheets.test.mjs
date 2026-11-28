@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadSystem, sampleCharacter } from "./support/load-system.mjs";
-import { renderTemplate } from "./support/foundry-stub.mjs";
+import { renderTemplate, ROOT } from "./support/foundry-stub.mjs";
+import fs from "node:fs";
 import { balanceProblems, leakedText, nestedAnchors } from "./support/html.mjs";
 import { FakeElement, makeRoot, eventOn } from "./support/fake-dom.mjs";
 
@@ -268,4 +269,22 @@ test("poderes de uma origem usam o item do mundo quando só vem o nome", async (
   assert.equal(power.system.powerSet, "Martial Arts");
   assert.equal(power.system.cost, "1");
   game.items.delete("w1");
+});
+
+/* ------------------------------------------------------------------ */
+/*  Rolagem: o conteúdo das abas nunca fica preso (telas baixas)       */
+/* ------------------------------------------------------------------ */
+
+test("abas de conteúdo longo rolam dentro da própria aba e o corpo da ficha tem altura mínima", () => {
+  const css = fs.readFileSync(`${ROOT}/css/mmrpg.css`, "utf8");
+  // Abas que não têm um bloco rolável próprio (mm-styled-container, mm-bio-block) precisam rolar sozinhas.
+  const tpl = fs.readFileSync(`${ROOT}/templates/actor/actor-character-sheet.hbs`, "utf8");
+  const tabs = [...tpl.matchAll(/<div class="tab ([a-z]+)"[^>]*data-tab="[a-z]+">\s*(\{\{>|<div class="mm-)/g)];
+  const plain = tabs.filter((m) => m[2] === "{{>").map((m) => m[1]);
+  assert.deepEqual(plain.sort(), ["build", "combat", "conditions", "effects", "history"]);
+  const rule = css.match(/((?:\.marvel-multiverse\.sheet\.actor \.sheet-body \.tab\.[a-z]+,?\s*)+)\{([^}]*)\}/);
+  assert.ok(rule, "regra de rolagem das abas");
+  for (const name of plain) assert.ok(rule[1].includes(`.tab.${name}`), `aba ${name} rola`);
+  assert.match(rule[2], /overflow-y:\s*auto/);
+  assert.match(css, /\.marvel-multiverse\.sheet\.actor \.sheet-body \{[^}]*min-height:\s*\d+px/);
 });

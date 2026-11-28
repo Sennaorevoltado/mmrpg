@@ -1585,6 +1585,19 @@
 
 .marvel-multiverse.sheet.actor .sheet-body {
   overflow: hidden;
+  /* Em tela baixa o corpo não encolhe a ponto de sumir: a janela inteira passa a rolar. */
+  min-height: 320px;
+}
+
+/* Abas de conteúdo longo (Construção, Combate, Condições, Efeitos, Histórico) rolam dentro da própria aba.
+   As outras (Poderes, Formas, Equipamento, Biografia) já rolam dentro dos seus blocos. */
+.marvel-multiverse.sheet.actor .sheet-body .tab.build,
+.marvel-multiverse.sheet.actor .sheet-body .tab.combat,
+.marvel-multiverse.sheet.actor .sheet-body .tab.conditions,
+.marvel-multiverse.sheet.actor .sheet-body .tab.effects,
+.marvel-multiverse.sheet.actor .sheet-body .tab.history {
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .marvel-multiverse.sheet.actor .sheet-body .tab[data-tab],

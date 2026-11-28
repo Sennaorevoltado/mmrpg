@@ -249,115 +249,43 @@
   outline: none;
 }
 
-.marvel-roll .dice-formula,
-.marvel-roll .dice-total,
-.marvel-roll .damage {
-  box-shadow: inset 0 0 0 2px #e41d18, inset 0 0 0 3px white, 0 1px 2px 0 RGBA(0, 0, 0, 0.3);
-  text-shadow: none;
-  outline: none;
-}
-.marvel-roll .dice-formula,
-.marvel-roll .dice-total {
-  align-items: center;
-  background: #e41d18;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 10px 100%);
-  color: #000101;
+/* Cartão de rolagem d616 no chat: três dados, o total e o botão de Dano. */
+.marvel-roll .dice-result {
   display: flex;
-  font-size: 12px;
-  font-weight: 600;
-  gap: 8px;
-  justify-content: center;
-  line-height: 1;
-  margin: 0;
-  overflow: hidden;
-  padding: 8px;
-  position: relative;
-  text-transform: uppercase;
-  transition: all cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
-  width: 100%;
-}
-.marvel-roll .dice-formula::before,
-.marvel-roll .dice-total::before {
-  background-color: #fff2ec;
-  bottom: 2px;
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 10px 100%);
-  content: "";
-  left: 2px;
-  position: absolute;
-  right: 2px;
-  top: 2px;
-}
-.marvel-roll .dice-formula span,
-.marvel-roll .dice-total span {
-  cursor: text;
-  user-select: auto;
-  z-index: 1;
-}
-.marvel-roll .dice-total {
-  font-size: 18px;
-}
-.marvel-roll .damage,
-.marvel-roll .roll-edge,
-.marvel-roll .roll-trouble {
-  background: #e41d18;
-  border-radius: 2px;
-  box-shadow: none;
-  color: white;
-  font-weight: 700;
-  line-height: 1;
-  margin: 0;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: all cubic-bezier(0.075, 0.82, 0.165, 1) 0.3s;
-}
-.marvel-roll .damage:hover,
-.marvel-roll .roll-edge:hover,
-.marvel-roll .roll-trouble:hover {
-  background: #8b0502;
-}
-.marvel-roll .damage {
-  border: 2px solid #e41d18;
-  font-size: 16px;
-  margin-block-start: 8px;
-  padding: 8px;
+  flex-direction: column;
+  gap: 6px;
 }
 .marvel-roll .dice-tooltip {
+  align-items: flex-start;
   display: flex !important;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   height: initial !important;
+  justify-content: center;
   margin: 0 !important;
-  padding: 8px !important;
+  padding: 10px 4px 2px !important;
 }
 .marvel-roll .dice-tooltip.expanded {
   display: flex !important;
 }
-.marvel-roll .dice-tooltip .tooltip-part {
-  flex: 1 1 auto;
-}
-.marvel-roll .dice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  height: 100%;
-  justify-content: center;
-}
-.marvel-roll .dice .dice-rolls {
+.marvel-roll .mm-die {
   align-items: center;
-  align-self: start;
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+.marvel-roll .dice-rolls {
+  align-items: center;
+  display: flex;
   justify-content: center;
   margin: 0;
   padding: 0;
   position: relative;
 }
-.marvel-roll .dice .dice-rolls:hover .roll + .roll {
-  margin-block-start: 4px;
-}
-.marvel-roll .dice .dice-rolls .roll {
+.marvel-roll .dice-rolls .roll {
   align-items: center;
   background: linear-gradient(145deg, #ffffff, #dcdcdc);
   border: 2px solid #1b1b1f;
@@ -366,63 +294,201 @@
   box-sizing: border-box;
   color: #000101;
   display: flex;
-  font-size: 16px;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
-  height: 50px;
+  height: 46px;
   justify-content: center;
+  line-height: 1;
   margin: 0;
   position: relative;
   text-shadow: 1px 1px 1px white;
-  transition: all cubic-bezier(0.77, 0, 0.175, 1) 0.3s;
-  width: 50px;
-  z-index: 1;
+  width: 46px;
 }
-.marvel-roll .dice .dice-rolls .roll + .roll {
-  margin-block-start: -42px;
-  z-index: 1;
+.marvel-roll .dice-rolls .roll.max {
+  border-color: #8b0502;
 }
-.marvel-roll .dice .dice-rolls .roll + .roll.discarded {
-  z-index: 0;
-}
-.marvel-roll .dice .dice-rolls .roll.discarded {
-  filter: initial;
-  opacity: 0.3 !important;
-  z-index: 0;
-}
-.marvel-roll .dice .dice-rolls .roll.min, .marvel-roll .dice .dice-rolls .roll.max {
-  filter: initial;
-}
-.marvel-roll .dice .dice-rolls .roll.marvel-roll {
+.marvel-roll .dice-rolls .roll.marvel-roll {
   background: linear-gradient(145deg, #e41d18, #8b0502);
   border-color: #3a0201;
   color: white;
   text-shadow: 1px 1px 1px black;
 }
-.marvel-roll .dice .dice-rolls .roll.marvel-roll.fantastic {
-  background: linear-gradient(145deg, #ffd24a, #e41d18);
+.marvel-roll .dice-rolls .roll.marvel-roll.fantastic {
+  background: linear-gradient(145deg, #ffd24a, #f08a00);
   border-color: #3a0201;
+  box-shadow: 0 0 0 2px rgba(255, 210, 74, 0.55), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-.marvel-roll .dice .dice-rolls .roll.marvel-roll.fantastic span {
+.marvel-roll .dice-rolls .roll.marvel-roll.fantastic span {
   color: #3a0201;
   text-shadow: none;
 }
+/* O resultado que ficou fora depois de Edge ou Trouble: um dado pequeno, riscado, no canto do que ficou. */
+.marvel-roll .dice-rolls .roll.discarded {
+  background: #cfcfd2;
+  border-width: 1px;
+  border-color: #8e8e94;
+  box-shadow: none;
+  color: #6b6b72;
+  font-size: 12px;
+  height: 22px;
+  left: -10px;
+  opacity: 0.95;
+  position: absolute;
+  text-decoration: line-through;
+  text-shadow: none;
+  top: -9px;
+  width: 22px;
+  z-index: 2;
+}
+.marvel-roll .dice-rolls .roll.discarded.marvel-roll {
+  background: #cfcfd2;
+  color: #6b6b72;
+}
+
+/* Edge e Trouble: dois botões pequenos embaixo de cada dado. */
 .marvel-roll .reroll-buttons {
-  align-self: end;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  width: 100%;
 }
 .marvel-roll .roll-edge,
 .marvel-roll .roll-trouble {
-  background: #8b0502;
-  border: 1px solid #e41d18;
-  font-size: 12px;
-  padding: 4px;
+  background: transparent;
+  border: 1px solid #8b0502;
+  border-radius: 3px;
+  box-shadow: none;
+  color: #8b0502;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+  height: auto;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin: 0;
+  padding: 3px 6px;
+  text-transform: uppercase;
+  transition: background 0.15s, color 0.15s;
+  width: 100%;
 }
 .marvel-roll .roll-edge:hover,
 .marvel-roll .roll-trouble:hover {
   background: #e41d18;
+  border-color: #e41d18;
+  color: white;
+}
+.marvel-roll .roll-edge:disabled,
+.marvel-roll .roll-trouble:disabled {
+  cursor: wait;
+  opacity: 0.4;
+}
+
+/* Etiqueta do dado que já recebeu Edge ou Trouble (cada dado só recebe um). */
+.marvel-roll .mm-retro-tag {
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  padding: 3px 7px;
+  text-transform: uppercase;
+}
+.marvel-roll .mm-retro-tag.-edge {
+  background: #1b1b1f;
+  color: white;
+}
+.marvel-roll .mm-retro-tag.-edge::before {
+  content: "\25B2  ";
+}
+.marvel-roll .mm-retro-tag.-trouble {
+  background: transparent;
+  border: 1px solid #8b0502;
+  color: #8b0502;
+}
+.marvel-roll .mm-retro-tag.-trouble::before {
+  content: "\25BC  ";
+}
+
+/* Total e botão de Dano na mesma linha. */
+.marvel-roll .mm-roll-foot {
+  align-items: stretch;
+  display: flex;
+  gap: 8px;
+}
+.marvel-roll .dice-total {
+  align-items: baseline;
+  background: #e41d18;
+  border: none;
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  color: white;
+  column-gap: 8px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  font-family: "Roboto Condensed", sans-serif;
+  letter-spacing: 0;
+  line-height: 1;
+  margin: 0;
+  min-width: 0;
+  padding: 7px 18px 7px 10px;
+  row-gap: 2px;
+  text-shadow: none;
+  text-transform: none;
+}
+.marvel-roll .dice-total .mm-total-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+.marvel-roll .dice-total .mm-total-value {
+  font-size: 26px;
+  font-weight: 700;
+}
+.marvel-roll .dice-total .mm-total-sum {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.marvel-roll .damage {
+  align-items: center;
+  align-self: stretch;
+  background: #1b1b1f;
+  border: none;
+  border-radius: 3px;
+  box-shadow: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 6px;
+  justify-content: center;
+  line-height: 1;
+  margin: 0;
+  padding: 0 14px;
+  text-transform: uppercase;
+  transition: background 0.15s;
+  width: auto;
+}
+.marvel-roll .damage:hover {
+  background: #e41d18;
+}
+.marvel-roll .damage:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+.marvel-roll.is-fantastic .dice-total {
+  background: linear-gradient(145deg, #ffd24a, #f08a00);
+  color: #3a0201;
+}
+.marvel-roll.is-supreme .dice-total {
+  background: linear-gradient(145deg, #ffd24a, #e41d18);
+  color: #3a0201;
 }
 
 .mm-styled-container {
@@ -1670,11 +1736,15 @@
 
 /* Aviso de Sucesso Fantástico no cartão de rolagem. */
 .marvel-roll .mm-fantastic {
-  color: #e41d18;
+  align-self: center;
+  background: #3a0201;
+  border-radius: 10px;
+  color: #ffd24a;
   font-family: "Roboto Condensed", sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+  padding: 3px 12px;
   text-align: center;
   text-transform: uppercase;
 }
@@ -2543,8 +2613,69 @@
   white-space: nowrap;
 }
 
-/* Cartão de dano no chat: botão Aplicar e Fantástico Supremo. */
+/* Cartão de dano no chat: um bloco por alvo, o dano em destaque e a conta embaixo. */
+.mm-damage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mm-damage-row {
+  background: #f4f0ee;
+  border-left: 4px solid #e41d18;
+  border-radius: 0 3px 3px 0;
+  padding: 6px 8px;
+}
+.mm-damage-row.-none {
+  border-left-color: #8e8e94;
+}
+.mm-damage-head {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.mm-damage-target {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.mm-damage-main {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.mm-damage-amount {
+  color: #e41d18;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.mm-damage-row.-none .mm-damage-amount {
+  color: #6b6b72;
+}
+.mm-damage-type {
+  font-size: 13px;
+}
+.mm-damage-badge {
+  background: #3a0201;
+  border-radius: 10px;
+  color: #ffd24a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  text-transform: uppercase;
+}
+.mm-damage-calc {
+  color: #4a4a50;
+  font-size: 11px;
+  line-height: 1.35;
+  margin: 3px 0 0;
+}
 .mm-apply-damage {
+  align-self: center;
   background: #e41d18;
   border: none;
   border-radius: 2px;
@@ -2552,8 +2683,8 @@
   cursor: pointer;
   font-size: 11px;
   line-height: 1;
-  margin-inline-start: 6px;
-  padding: 3px 8px;
+  margin-inline-start: auto;
+  padding: 5px 10px;
   width: auto;
 }
 .mm-apply-damage:hover {
@@ -2563,9 +2694,11 @@
   opacity: 0.5;
 }
 .marvel-roll .mm-fantastic.-supreme {
-  color: #8b0502;
-  font-size: 16px;
-  text-shadow: 0 0 6px #ffd166;
+  background: #e41d18;
+  box-shadow: 0 0 6px #ffd166;
+  color: #ffd24a;
+  font-size: 12px;
+  letter-spacing: 0.03em;
 }
 
 /* Ficha da forma: tabela de valores (uma linha por atributo e reserva) */

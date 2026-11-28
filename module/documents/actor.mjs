@@ -114,7 +114,7 @@ export class MarvelMultiverseActor extends Actor {
       },
       {
         rollMode,
-        flags: { ability: abilityKey, kind, damageType, itemId: item?.id ?? null },
+        flags: { ability: abilityKey, kind, damageType, itemId: item?.id ?? null, actorUuid: this.uuid },
       }
     );
 

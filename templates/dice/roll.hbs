@@ -1,10 +1,15 @@
 <div class="marvel-multiverse dice-roll marvel-roll">
     <div class="dice-result">
-        <div class="dice-formula"><span>{{formula}}</span></div>
         {{{tooltip}}}
-        <h4 class="dice-total"><span>{{total}}</span></h4>
-        <button type="button" class="damage" title="{{localize 'MARVEL_MULTIVERSE.Damage.title'}}">
-            <span>{{localize "MARVEL_MULTIVERSE.Damage.button"}}</span>
-        </button>
+        <div class="mm-roll-foot">
+            <h4 class="dice-total" title="{{formula}}">
+                <span class="mm-total-label">{{localize "MARVEL_MULTIVERSE.Roll.total"}}</span>
+                <span class="mm-total-value">{{total}}</span>
+            </h4>
+            <button type="button" class="damage" title="{{localize 'MARVEL_MULTIVERSE.Damage.title'}}">
+                <i class="fas fa-burst"></i>
+                <span>{{localize "MARVEL_MULTIVERSE.Damage.button"}}</span>
+            </button>
+        </div>
     </div>
 </div>

@@ -82,32 +82,18 @@ export class MarvelMultiverseRoll extends Roll {
    */
   get isFantastic() {
     if (!this._evaluated) return undefined;
-    return this.dice[1]?.result === 1;
+    return !!this.dice[1]?.results?.some((r) => r.active && !r.discarded && r.result === 1);
   }
 
   /* -------------------------------------------- */
 
   /**
-   * Ajusta o dado Marvel quando o resultado é Fantástico.
+   * Marca a rolagem como configurada. O "M" do dado Marvel já conta 6 sozinho (ver MarvelDie).
    * @private
    */
   configureModifiers() {
     if (!this.validD616Roll) return;
     this.options.fantastic = 1;
-
-    if (this.isFantastic) {
-      for (const r of this.dice[1].results) {
-        if (r.result === 1) {
-          r.discarded = false;
-          r.active = true;
-        } else {
-          r.discarded = true;
-          r.active = false;
-        }
-      }
-      this.dice[1].total = 6;
-    }
-
     this.options.configured = true;
   }
 

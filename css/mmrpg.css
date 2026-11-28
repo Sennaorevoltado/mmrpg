@@ -1376,6 +1376,79 @@
   max-width: 72px;
 }
 
+/* Velocidades editáveis: o número é um campo discreto; com muitos modos (Voo, Planar...) vira duas colunas. */
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-row {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.55);
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: bold;
+  height: 15px;
+  line-height: 1;
+  margin: 0;
+  padding: 0 1px;
+  text-align: left;
+  width: 30px;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input::-webkit-inner-spin-button,
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input:hover,
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input:focus {
+  background: rgba(255, 255, 255, 0.18);
+  border-bottom-style: solid;
+  outline: 0;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-row.-adjusted .mm-speed-input {
+  text-decoration: underline;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-ooc {
+  font-size: 10px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many {
+  align-self: stretch;
+  display: grid;
+  font-size: 11px;
+  gap: 0 8px;
+  grid-template-columns: 1fr 1fr;
+  justify-content: stretch;
+  padding-inline-start: 12px;
+  width: auto;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many span:first-child {
+  max-width: 56px;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many .mm-speed-input {
+  font-size: 11px;
+  width: 24px;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many .mm-speed-ooc {
+  font-size: 9px;
+}
+
 .marvel-multiverse.sheet.actor .mm-abilities-block .mm-ability-rows::before {
   background: #fff2ec;
   bottom: 4px;
@@ -2480,4 +2553,94 @@
   color: #8b0502;
   font-size: 16px;
   text-shadow: 0 0 6px #ffd166;
+}
+
+/* Ficha da forma: tabela de valores (uma linha por atributo e reserva) */
+.marvel-multiverse.sheet.item .mm-stat-table {
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  width: 100%;
+}
+.marvel-multiverse.sheet.item .mm-stat-table th,
+.marvel-multiverse.sheet.item .mm-stat-table td {
+  padding: 0 2px;
+  text-align: start;
+}
+.marvel-multiverse.sheet.item .mm-stat-table thead th {
+  color: #ecdad4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.marvel-multiverse.sheet.item .mm-stat-table tbody th {
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  padding-inline-end: 8px;
+  white-space: nowrap;
+  width: 34%;
+}
+.marvel-multiverse.sheet.item .mm-stat-table select,
+.marvel-multiverse.sheet.item .mm-stat-table input[type=number] {
+  background: #fff2ec;
+  border: 2px solid #e41d18;
+  border-radius: 2px;
+  color: #000101;
+  font-size: 12px;
+  font-weight: 600;
+  height: 26px;
+  min-width: 0;
+  padding: 2px 6px;
+  width: 100%;
+}
+.marvel-multiverse.sheet.item .mm-stat-table input[type=number] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  text-align: center;
+}
+.marvel-multiverse.sheet.item .mm-stat-table input[type=number]::-webkit-inner-spin-button,
+.marvel-multiverse.sheet.item .mm-stat-table input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.marvel-multiverse.sheet.item .mm-stat-table input:focus,
+.marvel-multiverse.sheet.item .mm-stat-table select:focus {
+  box-shadow: 0 0 0 2px white;
+  outline: none;
+}
+/* Linha preenchida: destaca o que a forma muda */
+.marvel-multiverse.sheet.item .mm-stat-table input[type=number]:not(:placeholder-shown) {
+  background: white;
+  border-color: white;
+  box-shadow: 0 0 0 2px #8b0502;
+}
+.marvel-multiverse.sheet.item .mm-advanced {
+  border-top: 1px solid #ecdad4;
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.marvel-multiverse.sheet.item .mm-advanced > summary {
+  color: #ecdad4;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 0;
+}
+.marvel-multiverse.sheet.item .mm-advanced[open] > summary {
+  margin-bottom: 6px;
+}
+
+/* Cabeçalho da ficha: formas ligadas agora */
+.marvel-multiverse.sheet .mm-active-forms {
+  align-items: center;
+  color: #ecdad4;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+}
+.marvel-multiverse.sheet .mm-active-forms .mm-chip {
+  padding: 2px 10px;
 }

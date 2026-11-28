@@ -407,33 +407,49 @@ export class MarvelMultiverseActor extends Actor {
   }
 
   /**
-   * Imagem da ficha e do token: vale a da forma ativa mais recente que tiver uma; sem nenhuma,
-   * volta ao original (guardado na primeira troca).
+   * Aparência da ficha e do token: a imagem do retrato, a imagem do token e o nome do token valem
+   * pela forma ativa mais recente que tiver cada um; sem nenhuma, voltam ao original (guardado na
+   * primeira troca). O nome do personagem na ficha não muda; só o nome do token (mapa, iniciativa e chat).
    */
   async #syncFormImages() {
     const active = this.activeForms;
-    const portrait = active.filter((f) => f.system.portrait).at(-1)?.system.portrait ?? "";
-    const token = active.filter((f) => f.system.token).at(-1)?.system.token ?? "";
+    const latest = (field) => active.filter((f) => f.system[field]).at(-1)?.system[field] ?? "";
+    const portrait = latest("portrait");
+    const token = latest("token");
+    const alias = latest("tokenName");
     let base = this.getFlag(SCOPE, "formBase");
-    if (!portrait && !token && !base) return;
+    if (!portrait && !token && !alias && !base) return;
 
     try {
       if (!base) {
-        base = { img: this.img ?? "", token: this.prototypeToken?.texture?.src ?? "" };
+        base = { img: this.img ?? "", token: this.prototypeToken?.texture?.src ?? "", tokenName: this.prototypeToken?.name ?? this.name ?? "", appliedName: "", appliedToken: "" };
         await this.setFlag(SCOPE, "formBase", base);
       }
       const wantImg = portrait || base.img;
       const wantToken = token || base.token;
+      const wantName = alias || base.tokenName;
       const update = {};
       if (wantImg && wantImg !== this.img) update.img = wantImg;
       if (wantToken && wantToken !== this.prototypeToken?.texture?.src) update["prototypeToken.texture.src"] = wantToken;
+      if (wantName && wantName !== this.prototypeToken?.name) update["prototypeToken.name"] = wantName;
       if (Object.keys(update).length) await this.update(update);
-      if (wantToken) {
-        for (const tokenDoc of this.getActiveTokens(false, true)) {
-          if (tokenDoc.texture?.src !== wantToken) await tokenDoc.update({ "texture.src": wantToken });
-        }
+
+      // Só mexe num token que ainda tem a imagem e o nome originais (ou os que esta forma pôs): o que foi trocado à mão fica.
+      // Um registro antigo (sem `appliedToken`) não sabe qual imagem pôs: nesse caso troca como antes.
+      const legacy = base.appliedToken === undefined;
+      for (const tokenDoc of this.getActiveTokens(false, true)) {
+        const tokenUpdate = {};
+        const oursImage = legacy || tokenDoc.texture?.src === base.token || (base.appliedToken && tokenDoc.texture?.src === base.appliedToken);
+        if (wantToken && oursImage && tokenDoc.texture?.src !== wantToken) tokenUpdate["texture.src"] = wantToken;
+        const oursName = tokenDoc.name === base.tokenName || (base.appliedName && tokenDoc.name === base.appliedName);
+        if (wantName && oursName && tokenDoc.name !== wantName) tokenUpdate.name = wantName;
+        if (Object.keys(tokenUpdate).length) await tokenDoc.update(tokenUpdate);
       }
-      if (!portrait && !token) await this.unsetFlag(SCOPE, "formBase");
+
+      if (!portrait && !token && !alias) await this.unsetFlag(SCOPE, "formBase");
+      else if ((base.appliedName ?? "") !== alias || (base.appliedToken ?? "") !== token) {
+        await this.setFlag(SCOPE, "formBase", { ...base, appliedName: alias, appliedToken: token });
+      }
     } catch (err) {
       console.warn(`${SCOPE} | não foi possível trocar as imagens da forma`, err);
     }

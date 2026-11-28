@@ -50,6 +50,15 @@
               </div>
             </div>
           </div>
+          {{#if activeForms.length}}
+          <div class="mm-active-forms">
+            <i class="fas fa-mask"></i>
+            <span>{{localize "MARVEL_MULTIVERSE.Form.ActiveNow"}}</span>
+            {{#each activeForms as |form|}}
+              <span class="mm-chip">{{form.name}}{{#if form.tokenName}} → {{form.tokenName}}{{/if}}</span>
+            {{/each}}
+          </div>
+          {{/if}}
           <div class="flexrow -gap-sm">
             {{!-- Saúde e Redução de Dano da Saúde --}}
             <div class="flexrow -relative">
@@ -97,10 +106,16 @@
             <div class="flexrow -relative">
               <div class="mm-stat-block">
                 <label class="mm-label">{{localize "MARVEL_MULTIVERSE.Sheet.Speed"}}</label>
-                <div class="mm-speed-fields">
+                <div class="mm-speed-fields{{#if movementMany}} -many{{/if}}">
                   {{#each movementRows as |row|}}
-                    <div class="flexrow -gap-sm">
-                      <span>{{row.label}}:</span><span>{{row.value}}</span>
+                    <div class="flexrow -gap-sm mm-speed-row{{#if row.hasBonus}} -adjusted{{/if}}" title="{{row.tip}}">
+                      <span>{{row.label}}:</span>
+                      {{#if row.locked}}
+                        <span class="mm-speed-value">{{row.value}}</span>
+                      {{else}}
+                        <input type="number" class="mm-speed-input" min="0" data-move="{{row.key}}" data-auto="{{row.auto}}" value="{{row.value}}"/>
+                      {{/if}}
+                      {{#if row.showNoncom}}<span class="mm-speed-ooc" title="{{row.noncomTip}}">({{row.noncom}})</span>{{/if}}
                     </div>
                   {{/each}}
                 </div>

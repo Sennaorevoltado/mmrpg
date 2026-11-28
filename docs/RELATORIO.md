@@ -50,7 +50,31 @@ Listas de armaduras e equipamentos do livro (só as 12 armas foram importadas); 
 
 ## 7. Instalar e usar
 
-1. Instalação: use o `system.json` do release do GitHub, ou descompacte `mmrpg-1.2.0.zip` em `Data/systems/mmrpg`.
+1. Instalação: use o `system.json` do release do GitHub, ou descompacte o `.zip` da versão (por exemplo `mmrpg-1.2.1.zip`) em `Data/systems/mmrpg`.
 2. Crie um mundo com o sistema, entre como Narrador e, na aba Itens, clique em **Importar conteúdo** e escolha o arquivo `.privado.json` (não publique esse arquivo).
 3. Crie um personagem: ele já nasce com Saúde, Foco e Karma cheios. Preencha Rank e atributos; na aba Construção confira os avisos, escolha origem e ocupação e adicione poderes pela biblioteca.
 4. Em jogo: aba Combate para dano, cura, Foco, Karma, recuperação e descanso; aba Condições para ligar e desligar condições; aba Histórico para o registro. Para fazer backup do personagem, use Exportar em Histórico.
+
+## 8. Atualização 1.2.1: formas mais fáceis de criar
+
+Problema: para montar uma forma era preciso digitar o caminho técnico do campo (`system.abilities.mle.value`) e escolher um tipo de alteração, e o nome do personagem não mudava ao ligar a forma. O que mudou:
+
+- A aba **Alterações** da ficha da forma virou **Valores**: uma tabela com uma linha por atributo (valor e bônus de Defesa) e por reserva (Saúde máx., Foco máx., redução de dano, Corrida, Iniciativa). A tabela grava as mesmas alterações de antes (nada muda nos dados já salvos), e o que não cabe nela fica no bloco recolhido **Avançado**.
+- Novo campo **Nome do token enquanto ligada**: troca o nome do token-modelo e dos tokens do personagem; ao desligar, devolve o nome. Token renomeado à mão não é mexido. O nome do personagem na ficha não muda; o cabeçalho mostra "Forma ligada: ...".
+- O botão **+** pergunta nome, categoria e nome do token, cria a forma e já abre a ficha dela. Novo botão **Duplicar** na lista.
+- Testes: 21 novos (`tests/forms-sheet.test.mjs`) e 2 antigos ajustados; total de 238 passando (1 pulado: conteúdo privado). Prévia no navegador conferida, com prints.
+- Decisão de projeto: em vez de uma segunda ficha de personagem (que duplicaria dados e quebraria o dano, o Karma e o Rank compartilhados), a forma continua dentro do personagem e a ficha dela virou uma mini-ficha.
+- Ainda sem teste no Foundry de verdade: troca do nome dos tokens na cena e o diálogo "Nova forma" (usa o `DialogV2`).
+
+## 9. Atualização 1.2.1 (parte 2): velocidades pelos poderes e campos editáveis
+
+Problema: poderes que mudam a velocidade (por exemplo Speed Run) não mudavam a Corrida na ficha, e as velocidades não podiam ser editadas (Escalada, Salto e Natação eram sempre recalculados como metade da Corrida). O que mudou:
+
+- Novo `module/helpers/movement.mjs`, com as regras do livro em funções puras: Speed Run 1 e 2, Speed Swim, Flight 1 e 2, Jump 1 a 3, Wallcrawling, Webgliding, Webslinging, Levitation e os itens Glider e Swingline. Cada velocidade tem também o valor fora de combate (x3 ou x50, conforme o nível).
+- Regra do livro: poderes que afetam velocidade não se acumulam (vale o de maior benefício). Por isso todos partem da **Corrida normal**; quem tem Speed Run e Flight não multiplica um pelo outro. A Velocidade de Voo não muda com o tamanho (Resize), então ela usa a Corrida sem o efeito do tamanho.
+- Os modos Voo, Planar, Balanço e Levitação aparecem na ficha quando o poder correspondente está nela; com mais de 4 modos a lista passa para duas colunas.
+- **Editável**: cada velocidade é um campo. O que se digita vira um ajuste (`system.movement.<modo>.bonus`) somado ao valor calculado, então o ajuste acompanha mudanças de Agilidade, Patamar e poderes. Apagar o campo (ou digitar o valor calculado) volta ao automático. Passar o mouse sobre o campo mostra o valor calculado, o poder de origem e o ajuste. Com uma condição que mexe na velocidade (Cego, Paralisado etc.) o campo fica travado, para não gravar um ajuste errado.
+- Nas fichas antigas e no modo manual nada muda: sem poderes de movimento, Escalada, Salto e Natação continuam sendo metade da Corrida.
+- Decisões de leitura do livro (confira com a mesa): a Corrida base para Voo, Salto, Planar etc. é a Corrida normal (sem Speed Run); Flight 2 e Speed Run 2 valem x50 sobre o valor já aumentado; poderes temporários (Stilt Steps, Possess Vehicle, Body Sheet) e o traço Unusual Size (que trata o Voo como tamanho Pequeno ou Grande) não entram na conta automática.
+- Testes: `tests/movement.test.mjs` (23 novos); total de 262 (261 passando, 1 pulado: conteúdo privado). Prévia do navegador conferida com os 8 modos.
+

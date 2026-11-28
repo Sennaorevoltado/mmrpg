@@ -9,6 +9,15 @@
             <input id="name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Sheet.Codename'}}"/>
           </div>
         </div>
+        {{#if activeForms.length}}
+        <div class="mm-active-forms">
+          <i class="fas fa-mask"></i>
+          <span>{{localize "MARVEL_MULTIVERSE.Form.ActiveNow"}}</span>
+          {{#each activeForms as |form|}}
+            <span class="mm-chip">{{form.name}}{{#if form.tokenName}} → {{form.tokenName}}{{/if}}</span>
+          {{/each}}
+        </div>
+        {{/if}}
         <div class="flexrow -nowrap">
           {{!-- Retrato, Rank, Saúde e Foco --}}
           <div class="mm-npc-portrait-block">

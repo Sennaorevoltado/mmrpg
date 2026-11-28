@@ -70,6 +70,12 @@
         </div>
       </div>
       <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Form.TokenName"}}</span></label>
+        <div class="mm-styled-input">
+          <input type="text" name="system.tokenName" value="{{system.tokenName}}" data-dtype="String" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.TokenNameHint'}}"/>
+        </div>
+      </div>
+      <div class="mm-styled-field -fill">
         <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Form.Restrictions"}}</span></label>
         <div class="mm-styled-input">
           <input type="text" name="system.restrictions" value="{{system.restrictions}}" data-dtype="String"/>
@@ -83,35 +89,88 @@
       </div>
     </div>
 
-    {{!-- Alterações de valores enquanto a forma está ligada --}}
+    {{!-- Valores que mudam enquanto a forma está ligada: uma tabela, é só preencher o que muda --}}
     <div class="tab flexcol -gap-sm" data-group="primary" data-tab="changes">
-      <p class="mm-hint">{{localize "MARVEL_MULTIVERSE.Form.ChangesHint"}}</p>
-      <datalist id="mm-change-keys">
-        {{#each changeKeyOptions as |option|}}
-          <option value="{{option.key}}">{{option.label}}</option>
-        {{/each}}
-      </datalist>
-      {{#unless changeRows.length}}
-        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Form.NoChanges"}}</p>
-      {{/unless}}
-      <ol class="mm-change-list">
-        {{#each changeRows as |row|}}
-          <li class="mm-change-row">
-            <input type="text" name="system.changes.{{row.index}}.key" value="{{row.key}}" list="mm-change-keys" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeKey'}}"/>
-            <select name="system.changes.{{row.index}}.type">
-              {{selectOptions @root.changeTypes selected=row.type}}
-            </select>
-            <input type="text" name="system.changes.{{row.index}}.value" value="{{row.value}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeValue'}}"/>
-            <input type="hidden" name="system.changes.{{row.index}}.priority" value="{{row.priority}}"/>
-            <a class="item-control change-remove" data-index="{{row.index}}" title="{{localize 'MARVEL_MULTIVERSE.Form.ChangeRemove'}}">
-              <i class="fas fa-trash"></i>
-            </a>
-          </li>
-        {{/each}}
-      </ol>
-      <button type="button" class="change-add">
-        <i class="fas fa-plus"></i> {{localize "MARVEL_MULTIVERSE.Form.ChangeAdd"}}
-      </button>
+      <p class="mm-hint">{{localize "MARVEL_MULTIVERSE.Form.StatsHint"}}</p>
+
+      <table class="mm-stat-table">
+        <thead>
+          <tr>
+            <th scope="col">{{localize "MARVEL_MULTIVERSE.Form.StatsAbility"}}</th>
+            <th scope="col">{{localize "MARVEL_MULTIVERSE.Form.StatsHow"}}</th>
+            <th scope="col">{{localize "MARVEL_MULTIVERSE.Form.StatsValue"}}</th>
+            <th scope="col">{{localize "MARVEL_MULTIVERSE.Form.StatsDefense"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each statAbilities as |row|}}
+            <tr class="mm-stat-row">
+              <th scope="row">{{row.label}}</th>
+              <td>
+                <select name="mmStat.{{row.id}}.type" aria-label="{{row.label}}: {{localize 'MARVEL_MULTIVERSE.Form.StatsHow'}}">
+                  {{selectOptions @root.changeTypes selected=row.type}}
+                </select>
+              </td>
+              <td><input type="number" step="1" name="mmStat.{{row.id}}.value" value="{{row.value}}" placeholder="—" aria-label="{{row.label}}: {{localize 'MARVEL_MULTIVERSE.Form.StatsValue'}}"/></td>
+              <td><input type="number" step="1" name="mmStat.{{row.defenseId}}.value" value="{{row.defenseValue}}" placeholder="—" aria-label="{{row.label}}: {{localize 'MARVEL_MULTIVERSE.Form.StatsDefense'}}"/></td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+
+      <table class="mm-stat-table">
+        <thead>
+          <tr>
+            <th scope="col">{{localize "MARVEL_MULTIVERSE.Form.StatsOthers"}}</th>
+            <th scope="col">{{localize "MARVEL_MULTIVERSE.Form.StatsHow"}}</th>
+            <th scope="col" colspan="2">{{localize "MARVEL_MULTIVERSE.Form.StatsValue"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each statOthers as |row|}}
+            <tr class="mm-stat-row">
+              <th scope="row">{{row.label}}</th>
+              <td>
+                <select name="mmStat.{{row.id}}.type" aria-label="{{row.label}}: {{localize 'MARVEL_MULTIVERSE.Form.StatsHow'}}">
+                  {{selectOptions @root.changeTypes selected=row.type}}
+                </select>
+              </td>
+              <td colspan="2"><input type="number" step="1" name="mmStat.{{row.id}}.value" value="{{row.value}}" placeholder="—" aria-label="{{row.label}}: {{localize 'MARVEL_MULTIVERSE.Form.StatsValue'}}"/></td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+
+      <details class="mm-advanced"{{#if hasAdvanced}} open{{/if}}>
+        <summary>{{localize "MARVEL_MULTIVERSE.Form.Advanced"}}</summary>
+        <p class="mm-hint">{{localize "MARVEL_MULTIVERSE.Form.ChangesHint"}}</p>
+        <datalist id="mm-change-keys">
+          {{#each changeKeyOptions as |option|}}
+            <option value="{{option.key}}">{{option.label}}</option>
+          {{/each}}
+        </datalist>
+        {{#unless changeRows.length}}
+          <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Form.NoChanges"}}</p>
+        {{/unless}}
+        <ol class="mm-change-list">
+          {{#each changeRows as |row|}}
+            <li class="mm-change-row">
+              <input type="text" name="system.changes.{{row.index}}.key" value="{{row.key}}" list="mm-change-keys" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeKey'}}"/>
+              <select name="system.changes.{{row.index}}.type">
+                {{selectOptions @root.changeTypes selected=row.type}}
+              </select>
+              <input type="text" name="system.changes.{{row.index}}.value" value="{{row.value}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeValue'}}"/>
+              <input type="hidden" name="system.changes.{{row.index}}.priority" value="{{row.priority}}"/>
+              <a class="item-control change-remove" data-index="{{row.index}}" title="{{localize 'MARVEL_MULTIVERSE.Form.ChangeRemove'}}">
+                <i class="fas fa-trash"></i>
+              </a>
+            </li>
+          {{/each}}
+        </ol>
+        <button type="button" class="change-add">
+          <i class="fas fa-plus"></i> {{localize "MARVEL_MULTIVERSE.Form.ChangeAdd"}}
+        </button>
+      </details>
     </div>
 
     {{!-- Poderes, traços e tags que a forma concede enquanto ligada --}}

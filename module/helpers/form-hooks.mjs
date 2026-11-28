@@ -5,7 +5,7 @@
 const SCOPE = "mmrpg";
 
 /** Campos da Forma que, ao mudar numa forma ligada, pedem para refazer o efeito e as concessões. */
-const WATCHED_SYSTEM_FIELDS = ["kind", "borrowed", "rank", "carryDamage", "portrait", "token", "changes", "powers", "traits", "tags"];
+const WATCHED_SYSTEM_FIELDS = ["kind", "borrowed", "rank", "carryDamage", "portrait", "token", "tokenName", "changes", "powers", "traits", "tags"];
 const WATCHED_ROOT_FIELDS = ["name", "img"];
 
 /** A mudança (o diff do `updateItem`) mexe em algo que uma forma ligada precisa refletir? */

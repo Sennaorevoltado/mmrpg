@@ -1,8 +1,8 @@
 import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
 import { legacySheets, rootOf } from "../helpers/compat.mjs";
-import { FORM_CHANGE_TYPES, FORM_KINDS, FORM_RANK_MODES, suggestedChangeKeys } from "../helpers/forms.mjs";
+import { FORM_CHANGE_TYPES, FORM_KINDS, FORM_OTHER_STATS, FORM_RANK_MODES, formStatDefs, suggestedChangeKeys } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantLabel, parseGrantLabel } from "../helpers/grants.mjs";
-import { putChangeRows, takeChangeRows, withBlankRow, withoutRow } from "../helpers/form-data.mjs";
+import { joinChanges, putChangeRows, splitChanges, takeChangeRows, takeStatFields, withBlankRow, withoutRow } from "../helpers/form-data.mjs";
 
 const { ItemSheet } = legacySheets();
 
@@ -101,13 +101,31 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
     context.formOwned = !!this.item.actor;
     context.formActive = !!system.active;
 
-    context.changeRows = (system.changes ?? []).map((change, index) => ({
+    // Tabela de valores (uma linha por atributo e por reserva) e, à parte, os campos avançados.
+    const abilityKeys = Object.keys(cfg.abilities);
+    const { stats, extra } = splitChanges(system.changes, formStatDefs(abilityKeys));
+    context.statAbilities = abilityKeys.map((ability) => ({
+      id: ability,
+      label: localize(cfg.abilities[ability]),
+      type: stats[ability]?.type ?? "add",
+      value: stats[ability]?.value ?? "",
+      defenseId: `${ability}Def`,
+      defenseValue: stats[`${ability}Def`]?.value ?? "",
+    }));
+    context.statOthers = FORM_OTHER_STATS.map((stat) => ({
+      id: stat.id,
+      label: localize(stat.label),
+      type: stats[stat.id]?.type ?? "add",
+      value: stats[stat.id]?.value ?? "",
+    }));
+    context.changeRows = extra.map((change, index) => ({
       index,
       key: change.key,
       type: change.type,
       value: change.value,
       priority: change.priority ?? "",
     }));
+    context.hasAdvanced = extra.length > 0;
 
     context.changeKeyOptions = suggestedChangeKeys(Object.keys(cfg.abilities)).map((entry) => ({
       key: entry.key,
@@ -135,10 +153,29 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
   _getSubmitData(updateData = {}) {
     const data = super._getSubmitData(updateData);
     if (this.item.type === "form") {
+      // A tabela de valores e a lista avançada chegam separadas; as duas formam a lista de alterações.
+      const stats = takeStatFields(data);
       const rows = takeChangeRows(data);
-      if (rows) putChangeRows(data, rows);
+      if (stats) putChangeRows(data, joinChanges(stats, rows ?? [], this._statDefs()));
+      else if (rows) putChangeRows(data, rows);
     }
     return data;
+  }
+
+  /** Linhas fixas da tabela de valores (atributos e reservas). */
+  _statDefs() {
+    return formStatDefs(Object.keys(CONFIG.MARVEL_MULTIVERSE.abilities));
+  }
+
+  /**
+   * Alterações da forma separadas em tabela e lista avançada, para somar ou tirar uma linha avançada
+   * sem mexer na tabela.
+   * @protected
+   */
+  _splitChanges() {
+    const defs = this._statDefs();
+    const { stats, extra } = splitChanges(this.item.system.changes, defs);
+    return { stats, extra, defs };
   }
 
   /* -------------------------------------------- */
@@ -185,10 +222,12 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
       this.item.actor?.setFormActive(this.item, !this.item.system.active);
     } else if ((el = pick(".change-add"))) {
       event.preventDefault();
-      this.item.update({ "system.changes": withBlankRow(this.item.system.changes) });
+      const { stats, extra, defs } = this._splitChanges();
+      this.item.update({ "system.changes": joinChanges(stats, withBlankRow(extra), defs) });
     } else if ((el = pick(".change-remove"))) {
       event.preventDefault();
-      this.item.update({ "system.changes": withoutRow(this.item.system.changes, Number(el.dataset.index)) });
+      const { stats, extra, defs } = this._splitChanges();
+      this.item.update({ "system.changes": joinChanges(stats, withoutRow(extra, Number(el.dataset.index)), defs) });
     } else if ((el = pick(".grant-add"))) {
       event.preventDefault();
       const field = el.dataset.field;

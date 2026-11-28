@@ -32,6 +32,8 @@ export default class MarvelMultiverseForm extends MarvelMultiverseItemBase {
     /** Imagem da ficha e do token enquanto a forma estiver ativa (vazio: não troca). */
     schema.portrait = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.token = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Nome do token enquanto a forma estiver ativa (vazio: não troca). Ex.: "Homem de Gelo". */
+    schema.tokenName = new fields.StringField({ required: true, blank: true, initial: "" });
 
     /** Alterações da ficha enquanto ativa (mesmo formato das alterações de um Active Effect). */
     schema.changes = new fields.ArrayField(

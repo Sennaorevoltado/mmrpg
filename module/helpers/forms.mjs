@@ -91,6 +91,37 @@ export function carryPoolValue(value, oldMax, newMax, carry = true) {
 }
 
 /**
+ * Reservas e valores soltos que a tabela da forma cobre (além dos seis atributos).
+ * `id` é o nome do campo na tabela; `label` é a chave de texto.
+ */
+export const FORM_OTHER_STATS = Object.freeze([
+  { id: "healthMax", key: "system.health.max", label: "MARVEL_MULTIVERSE.Form.Key.healthMax" },
+  { id: "focusMax", key: "system.focus.max", label: "MARVEL_MULTIVERSE.Form.Key.focusMax" },
+  { id: "healthDR", key: "system.healthDamageReduction", label: "MARVEL_MULTIVERSE.Form.Key.healthDamageReduction" },
+  { id: "focusDR", key: "system.focusDamageReduction", label: "MARVEL_MULTIVERSE.Form.Key.focusDamageReduction" },
+  { id: "run", key: "system.movement.run.value", label: "MARVEL_MULTIVERSE.Form.Key.run" },
+  { id: "init", key: "system.attributes.init.value", label: "MARVEL_MULTIVERSE.Form.Key.init" },
+]);
+
+/**
+ * Linhas fixas da tabela de valores da forma, na ordem em que aparecem: o valor e a Defesa de cada
+ * atributo, depois as reservas. Cada linha vira uma alteração do efeito quando é preenchida.
+ * A Defesa só aceita "somar" (o bônus se soma à Defesa que o valor do atributo já dá).
+ *
+ * @param {string[]} abilityKeys   Chaves dos atributos (mel, agl, res, vig, ego, log)
+ * @returns {{id: string, key: string, group: "ability"|"defense"|"other", ability?: string, forceType?: string}[]}
+ */
+export function formStatDefs(abilityKeys = []) {
+  const defs = [];
+  for (const ability of abilityKeys) {
+    defs.push({ id: ability, key: `system.abilities.${ability}.value`, group: "ability", ability });
+    defs.push({ id: `${ability}Def`, key: `system.abilities.${ability}.defense`, group: "defense", ability, forceType: "add" });
+  }
+  for (const stat of FORM_OTHER_STATS) defs.push({ id: stat.id, key: stat.key, group: "other" });
+  return defs;
+}
+
+/**
  * Campos do ator que uma alteração costuma mexer (sugestões na ficha da forma).
  * `label` é a chave de texto; `ability` completa o texto com o nome do atributo.
  */

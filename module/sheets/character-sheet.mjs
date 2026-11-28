@@ -2,9 +2,10 @@ import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/
 import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
 import { grantItemData } from "../helpers/grants.mjs";
+import { askNewForm } from "../helpers/form-dialog.mjs";
 import { downloadCharacter, importCharacterFromFile } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
-import { focusSpendLimit } from "../helpers/rules.mjs";
+import { conditionEffects, focusSpendLimit } from "../helpers/rules.mjs";
 import { askNumber } from "../helpers/vitals.mjs";
 import {
   attackRows,
@@ -86,10 +87,33 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       value: context.system.abilities[key].value,
     }));
 
-    // Velocidade: só os tipos de movimento ativos.
+    // Velocidade: só os tipos de movimento ativos (os básicos e os que algum poder dá).
+    const speedLocked = ["half", "zero"].includes(conditionEffects(this.actor.statuses ?? []).speed);
     context.movementRows = Object.entries(context.system.movement ?? {})
       .filter(([, m]) => m.active)
-      .map(([key, m]) => ({ key, label: m.label, value: m.value }));
+      .map(([key, m]) => {
+        const bonus = toInt(m.bonus);
+        const auto = toInt(m.auto ?? m.value);
+        const tips = [game.i18n.format("MARVEL_MULTIVERSE.Sheet.SpeedAuto", { auto })];
+        if (m.source) tips.push(game.i18n.format("MARVEL_MULTIVERSE.Sheet.SpeedSource", { source: m.source }));
+        if (bonus) tips.push(game.i18n.format("MARVEL_MULTIVERSE.Sheet.SpeedBonus", { bonus: bonus > 0 ? `+${bonus}` : String(bonus) }));
+        tips.push(game.i18n.localize(speedLocked ? "MARVEL_MULTIVERSE.Sheet.SpeedLocked" : "MARVEL_MULTIVERSE.Sheet.SpeedEditHint"));
+        return {
+          key,
+          label: m.label,
+          value: m.value,
+          noncom: m.noncom,
+          showNoncom: m.noncom !== m.value,
+          noncomTip: game.i18n.format("MARVEL_MULTIVERSE.Sheet.SpeedNonCombat", { value: m.noncom }),
+          auto,
+          bonus,
+          hasBonus: bonus !== 0,
+          source: m.source ?? "",
+          locked: speedLocked,
+          tip: tips.join("\n"),
+        };
+      });
+    context.movementMany = context.movementRows.length > 4;
 
     // Listas de escolha.
     context.sizeSelection = Object.fromEntries(Object.entries(cfg.sizes).map(([key, size]) => [key, localize(size.label)]));
@@ -213,6 +237,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       items: forms.get(kind),
     }));
     context.hasForms = context.formGroups.some((g) => g.items.length);
+    // Formas ligadas agora (aparecem no cabeçalho): o nome da forma e o do token, se ela trocar.
+    context.activeForms = (this.actor?.activeForms ?? []).map((f) => ({ name: f.name, tokenName: f.system.tokenName || "" }));
   }
 
   /**
@@ -246,6 +272,14 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     root.addEventListener("change", (event) => {
       if (event.target.matches?.('select[name="system.size"]')) this._onSizeChange(event);
     });
+
+    // Velocidades: o que se digita vira a diferença para o valor calculado (system.movement.<modo>.bonus).
+    for (const el of root.querySelectorAll(".mm-speed-input")) {
+      el.addEventListener("change", (event) => {
+        event.stopPropagation();
+        this._onSpeedChange(event);
+      });
+    }
 
     // Campos que só servem à tela (quantidade, seletor, filtros) não gravam nada na ficha.
     for (const el of root.querySelectorAll(".mm-amount, .mm-pick-select, .mm-lib-search, .mm-lib-set, .mm-lib-available")) {
@@ -407,6 +441,9 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       const id = el.closest(".item")?.dataset.itemId;
       const form = id ? this.actor.items.get(id) : null;
       if (form) this.actor.setFormActive(form, !form.system.active);
+    } else if ((el = pick(".form-duplicate"))) {
+      event.preventDefault();
+      this._duplicateForm(el.closest(".item")?.dataset.itemId);
     } else if ((el = pick(".item-edit"))) {
       event.preventDefault();
       const id = el.closest(".item")?.dataset.itemId;
@@ -439,6 +476,23 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     await this._changeSizeEffect(event.target.value);
   }
 
+  /**
+   * Velocidade digitada na ficha. A ficha guarda só a diferença para o valor calculado pelas regras, então
+   * continua valendo quando a Agilidade, o Patamar ou os poderes mudam. Digitar o valor calculado (ou apagar
+   * o campo) volta ao automático.
+   * @param {Event} event
+   * @protected
+   */
+  async _onSpeedChange(event) {
+    const input = event.currentTarget ?? event.target;
+    const key = input?.dataset?.move;
+    if (!key || !(key in (this.actor.system.movement ?? {}))) return;
+    const auto = toInt(input.dataset.auto);
+    const raw = String(input.value ?? "").trim();
+    const typed = raw === "" ? auto : Math.max(0, toInt(raw, auto));
+    await this.actor.update({ [`system.movement.${key}.bonus`]: typed - auto });
+  }
+
   async _changeSizeEffect(sizeKey) {
     const effects = config().sizeEffects;
     const names = Object.values(effects).map((e) => e.name);
@@ -464,8 +518,39 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
   async _onItemCreate(event, control) {
     event.preventDefault();
     const { type, ...data } = control.dataset;
-    const name = game.i18n.format("MARVEL_MULTIVERSE.NewItem", { type: localize(`TYPES.Item.${type}`) });
-    return Item.create({ name, type, system: { ...data } }, { parent: this.actor });
+    let name = game.i18n.format("MARVEL_MULTIVERSE.NewItem", { type: localize(`TYPES.Item.${type}`) });
+
+    // Forma nova: pergunta o nome, a categoria e o nome do token, e já abre a ficha dela para preencher os valores.
+    let asked = null;
+    if (type === "form") {
+      asked = await askNewForm({ kind: data.kind });
+      if (asked === null) return null;
+      if (asked) {
+        name = asked.name || name;
+        data.kind = asked.kind;
+        if (asked.tokenName) data.tokenName = asked.tokenName;
+      }
+    }
+
+    const item = await Item.create({ name, type, system: { ...data } }, { parent: this.actor });
+    if (asked && item) item.sheet?.render?.(true);
+    return item;
+  }
+
+  /**
+   * Cópia de uma forma (desligada), para fazer formas parecidas, como as elementais, sem recomeçar.
+   * @param {string} id
+   * @protected
+   */
+  async _duplicateForm(id) {
+    const source = id ? this.actor.items.get(id) : null;
+    if (!source || source.type !== "form") return null;
+    const data = source.toObject();
+    delete data._id;
+    data.name = game.i18n.format("MARVEL_MULTIVERSE.Form.CopyName", { name: source.name });
+    data.system.active = false;
+    data.system.activatedAt = 0;
+    return Item.create(data, { parent: this.actor });
   }
 
   /* -------------------------------------------- */

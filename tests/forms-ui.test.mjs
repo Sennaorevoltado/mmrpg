@@ -183,9 +183,10 @@ test("ficha da forma: renderiza, com os campos no modelo de dados", async () => 
   assert.match(html, /<option value="alternate">Forma alternativa<\/option>/);
   assert.match(html, /<option value="set" selected>Pelo menos<\/option>/);
   assert.match(html, /name="system\.rank\.value" value="5"/);
-  // Alteração existente, com tipo traduzido, e a lista de campos sugeridos.
-  assert.match(html, /name="system\.changes\.0\.key" value="system\.health\.max"/);
+  // A alteração de Saúde máxima cai na linha própria da tabela (sem caminho técnico na tela) e a lista avançada fica vazia.
+  assert.match(html, /name="mmStat\.healthMax\.value" value="20"/);
   assert.match(html, /<option value="add" selected>Somar<\/option>/);
+  assert.ok(!/name="system\.changes\.0\.key"/.test(html));
   assert.match(html, /<datalist id="mm-change-keys">/);
   assert.ok(html.includes("Saúde máxima") && html.includes("Corpo a Corpo: valor"));
   // Concessões com a nota.
@@ -289,14 +290,14 @@ test("adicionar e remover alteração mudam a lista da forma", async () => {
   const suit = actor.items.find((i) => i.name === "Armadura Mark III");
   const { root } = wireItem(suit);
 
+  // A Saúde máxima mora na tabela; adicionar e remover mexem só na lista avançada.
   click(root, new FakeElement({ tag: "button", classes: ["change-add"] }));
   await tick();
-  assert.equal(suit.system.changes.length, 2);
-  assert.equal(suit.system.changes[1].key, "");
+  assert.deepEqual(suit.system.changes.map((c) => c.key), ["system.health.max", ""]);
 
   click(root, new FakeElement({ tag: "a", classes: ["change-remove"], dataset: { index: "0" } }));
   await tick();
-  assert.deepEqual(suit.system.changes.map((c) => c.key), [""]);
+  assert.deepEqual(suit.system.changes.map((c) => c.key), ["system.health.max"], "a linha da tabela continua");
 });
 
 test("concessões: digitar o nome (com nota), repetir e remover", async () => {

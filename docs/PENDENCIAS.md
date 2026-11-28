@@ -10,6 +10,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - ícones das condições no token (`CONFIG.statusEffects`) e o seletor de status do Foundry;
 - dano de fim de turno no combate (`combatTurnChange`), que só roda para o Narrador;
 - janela de diálogo de quantidade (usa o diálogo do Foundry; `prompt` do navegador só como reserva);
+- formas: troca do nome do token na cena (tokens já colocados e o token-modelo), diálogo "Nova forma" (`DialogV2.prompt`) e a tabela da aba **Valores** da ficha da forma;
 - cor do texto herdada da janela do Foundry: a ficha foi vista com texto escuro nas caixas claras (janelas antigas do Foundry); se o seu tema deixar o texto claro, avise;
 - exportar e importar o arquivo do personagem pelo navegador;
 - importar o conteúdo pelo botão **Importar conteúdo** (é o caminho oficial; pacotes LevelDB não foram gerados).

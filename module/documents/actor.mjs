@@ -1,6 +1,10 @@
 import { changeData } from "../helpers/compat.mjs";
 import { carryPoolValue, formChanges, toInt } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantItemData } from "../helpers/grants.mjs";
+import { conditionEffects, focusMax, healthMax, karmaMax } from "../helpers/rules.mjs";
+import * as vitals from "../helpers/vitals.mjs";
+import { exportCharacter, importCharacter } from "../helpers/character-io.mjs";
+import { battleMultiplier } from "../helpers/settings.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -13,6 +17,14 @@ const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
 export class MarvelMultiverseActor extends Actor {
   /** Uma troca de forma por vez por personagem (as trocas esperam na fila). */
   #formQueue = Promise.resolve();
+
+  /** Último carimbo de ativação de forma (cresce sempre, mesmo se duas formas ligarem no mesmo milissegundo). */
+  #lastStamp = 0;
+
+  #nextStamp() {
+    this.#lastStamp = Math.max(Date.now(), this.#lastStamp + 1);
+    return this.#lastStamp;
+  }
 
   /**
    * Dados usados nas fórmulas de rolagem.
@@ -64,7 +76,7 @@ export class MarvelMultiverseActor extends Actor {
    * @param {string} [options.formula]          Dados da rolagem (padrão: {1d6,1dm,1d6})
    * @returns {Promise<MarvelMultiverseRoll|null>}
    */
-  async rollAbility(abilityKey, { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}" } = {}) {
+  async rollAbility(abilityKey, { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "" } = {}) {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
       ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.noAbility"));
@@ -85,6 +97,15 @@ export class MarvelMultiverseActor extends Actor {
       parts.push(`${esc(game.i18n.localize("MARVEL_MULTIVERSE.DamageType"))}: ${esc(game.i18n.localize(config.damageTypes[damageType]))}`);
     }
 
+    if (flavorExtra) parts.push(esc(flavorExtra));
+
+    // Condições que mexem no teste: lembra no cartão (Edge e Trouble continuam nos botões do cartão).
+    const effects = conditionEffects(this.statuses ?? []);
+    if (effects.disadvantage) {
+      parts.push(`<b>${esc(game.i18n.localize("MARVEL_MULTIVERSE.trouble"))}</b>: ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Condition.demoralized.name"))}`);
+    }
+    if (effects.noActions) parts.push(esc(game.i18n.localize("MARVEL_MULTIVERSE.Vitals.noActions")));
+
     const rollMode = game.settings.get("core", "rollMode");
     await roll.toMessage(
       {
@@ -96,7 +117,144 @@ export class MarvelMultiverseActor extends Actor {
         flags: { ability: abilityKey, kind, damageType, itemId: item?.id ?? null },
       }
     );
+
+    const { marvelValue, fantastic, dice } = vitals.d616Summary(roll);
+    await vitals.logHistory(this, {
+      type: "roll",
+      text: game.i18n.format("MARVEL_MULTIVERSE.History.roll", {
+        ability: game.i18n.localize(config.abilities[abilityKey]),
+        total: roll.total,
+        dice: dice.join(" · "),
+        marvel: fantastic ? "M" : marvelValue,
+        item: item ? ` (${item.name})` : "",
+        fantastic: fantastic ? ` ${game.i18n.localize("MARVEL_MULTIVERSE.Fantastic")}` : "",
+      }),
+    });
     return roll;
+  }
+
+  /* -------------------------------------------- */
+  /*  Saúde, Foco, Karma, condições e histórico   */
+  /* -------------------------------------------- */
+
+  /** Tira Saúde ou Foco (dano já calculado). */
+  applyDamage(amount, type = "health", options = {}) {
+    return vitals.applyDamage(this, amount, type, options);
+  }
+
+  /** Devolve Saúde, Foco ou Karma. */
+  heal(type, amount, options = {}) {
+    return vitals.healPool(this, type, amount, options);
+  }
+
+  /** Gasta Foco (confere o limite de 5 x Rank por vez). */
+  spendFocus(amount, options = {}) {
+    return vitals.spendFocus(this, amount, options);
+  }
+
+  /** Gasta Karma. */
+  spendKarma(amount = 1, options = {}) {
+    return vitals.spendKarma(this, amount, options);
+  }
+
+  /** Recuperação com Karma (teste de Resiliência para Saúde, Vigilância para Foco). */
+  recover(type) {
+    return vitals.recoveryCheck(this, type);
+  }
+
+  /** Descanso: horas de descanso e de sono. */
+  rest(options) {
+    return vitals.rest(this, options);
+  }
+
+  /** Enche Saúde, Foco e Karma. */
+  restoreAll() {
+    return vitals.restoreAll(this);
+  }
+
+  /** Liga, desliga ou alterna uma condição. */
+  setCondition(id, active) {
+    return vitals.setCondition(this, id, active);
+  }
+
+  /** Acrescenta uma linha ao histórico. */
+  logHistory(entry) {
+    return vitals.logHistory(this, entry);
+  }
+
+  /** Limpa o histórico. */
+  clearHistory() {
+    return this.update({ "system.activityLog": [] }, { mmrpgHistory: true });
+  }
+
+  /** Personagem em dados JSON (para backup, para levar a outro mundo). */
+  exportData() {
+    return exportCharacter(this);
+  }
+
+  /** Substitui esta ficha pelos dados de um arquivo exportado. */
+  importData(data, options) {
+    return importCharacter(this, data, options);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Personagem novo já começa com Saúde, Foco e Karma cheios.
+   * @override
+   */
+  async _preCreate(data, options, user) {
+    const allowed = await super._preCreate(data, options, user);
+    if (allowed === false) return false;
+    if (this.type !== "character" || this.system.autoResources === false) return;
+    const abilities = this.system.abilities;
+    const rank = toInt(this.system.attributes?.rank?.value);
+    const mult = battleMultiplier();
+    const update = {};
+    if (!toInt(this.system.health.value)) update["system.health.value"] = healthMax(abilities.res.value, mult);
+    if (!toInt(this.system.focus.value)) update["system.focus.value"] = focusMax(abilities.vig.value, mult);
+    if (!toInt(this.system.karma.value)) update["system.karma.value"] = karmaMax(rank, this.system.heroic);
+    if (Object.keys(update).length) this.updateSource(update);
+  }
+
+  /**
+   * Com o cálculo automático, uma reserva cheia continua cheia quando o máximo muda
+   * (subir Resiliência, Vigilância ou Rank na criação do personagem).
+   * @override
+   */
+  async _preUpdate(changed, options, user) {
+    const allowed = await super._preUpdate(changed, options, user);
+    if (allowed === false) return false;
+    if (!this.system.autoResources || options.mmrpgHistory) return;
+
+    const get = (path) => foundry.utils.getProperty(changed, path);
+    const src = this._source.system;
+    const sys = this.system;
+    const mult = sys._auto?.mult ?? 30;
+
+    const follow = (pool, newMax) => {
+      if (get(`system.${pool}.value`) !== undefined) return;
+      if (toInt(sys[pool].value) === toInt(sys[pool].max)) foundry.utils.setProperty(changed, `system.${pool}.value`, newMax);
+    };
+
+    const res = get("system.abilities.res.value");
+    if (res !== undefined) follow("health", toInt(sys.health.max) + healthMax(res, mult) - healthMax(src.abilities.res.value, mult));
+    const vig = get("system.abilities.vig.value");
+    if (vig !== undefined) follow("focus", toInt(sys.focus.max) + focusMax(vig, mult) - focusMax(src.abilities.vig.value, mult));
+    const rank = get("system.attributes.rank.value");
+    if (rank !== undefined) follow("karma", toInt(sys.karma.max) + karmaMax(rank, sys.heroic) - karmaMax(src.attributes.rank.value, sys.heroic));
+  }
+
+  /**
+   * Saúde e Foco no zero ligam e desligam sozinhos as condições (inconsciente, desmoralizado...).
+   * @override
+   */
+  _onUpdate(changed, options, userId) {
+    super._onUpdate(changed, options, userId);
+    if (userId !== game.user?.id || options?.mmrpgHistory) return;
+    if (foundry.utils.hasProperty(changed, "system.health") || foundry.utils.hasProperty(changed, "system.focus")) {
+      vitals.syncVitalConditions(this).catch((err) => console.warn("mmrpg | condições automáticas", err));
+    }
   }
 
   /* -------------------------------------------- */
@@ -167,7 +325,7 @@ export class MarvelMultiverseActor extends Actor {
 
     await this.#removeFormEffect(item);
     const removed = await this.#removeFormGrants(item);
-    await item.update({ "system.active": active, "system.activatedAt": active ? (activatedAt ?? Date.now()) : 0 }, { mmrpgSkipRefresh: true });
+    await item.update({ "system.active": active, "system.activatedAt": active ? (activatedAt ?? this.#nextStamp()) : 0 }, { mmrpgSkipRefresh: true });
 
     let granted = [];
     if (active) {

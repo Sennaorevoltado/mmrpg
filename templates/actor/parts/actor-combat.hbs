@@ -1,0 +1,79 @@
+{{!-- Combate: reservas, dano, cura, Foco, Karma, recuperação, descanso, defesas e ataques --}}
+<div class="mm-combat">
+  <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Combat.Hint"}}</p>
+  <div class="mm-pools">
+    {{#each pools as |pool|}}
+      <div class="mm-pool -{{pool.key}} -{{pool.state}}" data-pool="{{pool.key}}">
+        <h4>
+          <span>{{pool.label}}</span>
+          {{#if pool.stateLabel}}<span class="mm-pool-state">{{pool.stateLabel}}</span>{{/if}}
+        </h4>
+        <div class="mm-pool-value"><strong>{{pool.value}}</strong><small>/ {{pool.max}}</small></div>
+        <span class="mm-bar"><i style="width: {{pool.pct}}%"></i></span>
+        {{#if pool.reduction}}<p class="mm-note">{{localize "MARVEL_MULTIVERSE.Sheet.DamageReduction"}}: {{pool.reduction}}</p>{{/if}}
+        <div class="flexrow -gap-sm -nowrap mm-pool-actions">
+          {{#if (eq pool.key "health")}}
+            <input type="number" class="mm-amount" min="0" placeholder="{{localize 'MARVEL_MULTIVERSE.Combat.AmountShort'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Combat.AmountShort'}}"/>
+            <button type="button" class="mm-vital" data-action="damage" data-pool="health"><i class="fas fa-burst"></i> {{localize "MARVEL_MULTIVERSE.Combat.Damage"}}</button>
+            <button type="button" class="mm-vital" data-action="heal" data-pool="health"><i class="fas fa-heart-pulse"></i> {{localize "MARVEL_MULTIVERSE.Combat.Heal"}}</button>
+          {{else if (eq pool.key "focus")}}
+            <input type="number" class="mm-amount" min="0" placeholder="{{localize 'MARVEL_MULTIVERSE.Combat.AmountShort'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Combat.AmountShort'}}"/>
+            <button type="button" class="mm-vital" data-action="spend" data-pool="focus"><i class="fas fa-brain"></i> {{localize "MARVEL_MULTIVERSE.Combat.Spend"}}</button>
+            <button type="button" class="mm-vital" data-action="heal" data-pool="focus"><i class="fas fa-arrow-up"></i> {{localize "MARVEL_MULTIVERSE.Combat.Gain"}}</button>
+          {{else}}
+            <button type="button" class="mm-vital" data-action="spend" data-pool="karma"><i class="fas fa-star"></i> {{localize "MARVEL_MULTIVERSE.Combat.KarmaSpend"}}</button>
+            <button type="button" class="mm-vital" data-action="heal" data-pool="karma"><i class="fas fa-arrow-up"></i> {{localize "MARVEL_MULTIVERSE.Combat.KarmaGain"}}</button>
+          {{/if}}
+        </div>
+      </div>
+    {{/each}}
+  </div>
+  <p class="mm-note">{{focusLimitText}}</p>
+
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Combat.Pools"}}</h3>
+    <div class="mm-styled-container-body mm-combat-actions">
+      <button type="button" class="mm-vital" data-action="recover" data-pool="health"><i class="fas fa-kit-medical"></i> {{localize "MARVEL_MULTIVERSE.Combat.RecoverHealth"}}</button>
+      <button type="button" class="mm-vital" data-action="recover" data-pool="focus"><i class="fas fa-spa"></i> {{localize "MARVEL_MULTIVERSE.Combat.RecoverFocus"}}</button>
+      <button type="button" class="mm-vital" data-action="rest" data-hours="1"><i class="fas fa-couch"></i> {{localize "MARVEL_MULTIVERSE.Combat.Rest"}}</button>
+      <button type="button" class="mm-vital" data-action="sleep" data-hours="8"><i class="fas fa-bed"></i> {{localize "MARVEL_MULTIVERSE.Combat.Sleep"}}</button>
+      <button type="button" class="mm-vital" data-action="restore"><i class="fas fa-rotate"></i> {{localize "MARVEL_MULTIVERSE.Combat.RestoreAll"}}</button>
+    </div>
+    <p class="mm-note mm-note-pad">{{localize "MARVEL_MULTIVERSE.Combat.RecoveryHint"}}</p>
+  </div>
+
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Combat.Attacks"}}</h3>
+    <div class="mm-styled-container-body">
+      {{#if attacks.length}}
+        <ol class="mm-item-list mm-attacks">
+          {{#each attacks as |attack|}}
+            <li class="flexrow item mm-item" data-item-id="{{attack.id}}">
+              <div class="item-name mm-item-name">
+                <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.UseItem'}}">
+                  <span>{{attack.name}}</span>
+                  <span>{{attack.typeLabel}} · {{attack.ability}}{{#if attack.bonus}} · {{attack.bonus}}{{/if}}{{#if attack.range}} · {{attack.range}}{{/if}}{{#if attack.cost}} · {{localize "MARVEL_MULTIVERSE.Item.Field.cost"}}: {{attack.cost}}{{/if}}</span>
+                </a>
+              </div>
+            </li>
+          {{/each}}
+        </ol>
+      {{else}}
+        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Combat.NoAttacks"}}</p>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Combat.Defenses"}}</h3>
+    <ul class="mm-styled-container-body mm-defense-rows">
+      {{#each defenses as |row|}}
+        <li data-ability="{{row.key}}">
+          <span class="mm-defense-name">{{row.label}}</span>
+          <span class="mm-defense-value" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.DefenseScore'}}">{{row.defense}}</span>
+          <span class="mm-defense-damage">{{#if row.attacks}}M x {{row.multiplier}} + {{row.value}}{{/if}}</span>
+        </li>
+      {{/each}}
+    </ul>
+  </div>
+</div>

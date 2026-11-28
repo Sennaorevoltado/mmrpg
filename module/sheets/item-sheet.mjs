@@ -52,6 +52,15 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
     context.allAbilities = Object.fromEntries(Object.entries(cfg.abilities).map(([key, label]) => [key, localize(label)]));
     context.elements = Object.fromEntries(Object.entries(cfg.elements).map(([key, el]) => [key, localize(el.name)]));
     context.powerSets = Object.fromEntries(Object.values(cfg.powersets).map((set) => [set.label, localize(set.name)]));
+    // Poder de dois conjuntos ("Martial Arts, Super-Strength"): mantém o valor na lista para a ficha não apagá-lo ao salvar.
+    const currentSet = String(context.system.powerSet ?? "");
+    if (currentSet && !(currentSet in context.powerSets)) {
+      context.powerSets[currentSet] = currentSet
+        .split(",")
+        .map((part) => part.trim())
+        .map((part) => context.powerSets[part] ?? part)
+        .join(", ");
+    }
     context.damageTypes = Object.fromEntries(Object.entries(cfg.damageTypes).map(([key, label]) => [key, localize(label)]));
     context.attackKinds = Object.fromEntries(Object.entries(cfg.attackKinds).map(([key, label]) => [key, localize(label)]));
     context.attackEdgeModes = Object.fromEntries(Object.entries(cfg.edgeModes).map(([key, label]) => [key, localize(label)]));

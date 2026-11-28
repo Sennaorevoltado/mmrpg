@@ -1,6 +1,7 @@
 import { MarvelMultiverseRoll } from "../dice/roll.mjs";
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
 import { rootOf } from "../helpers/compat.mjs";
+import { weaponMultiplier } from "../helpers/rules.mjs";
 
 /** O grupo de dados {d6, dM, d6} de uma rolagem d616, ou null se não for uma. */
 export function d616Pool(roll) {
@@ -17,6 +18,13 @@ export function d616Pool(roll) {
 export function isFantasticPool(pool) {
   const marvelDie = pool?.rolls?.[1]?.dice?.[0];
   return !!marvelDie?.results?.some((r) => r.active && r.result === 1);
+}
+
+/** Fantástico Supremo: 6, M, 6 (total 18). */
+export function isSupremePool(pool) {
+  if (!isFantasticPool(pool)) return false;
+  const [first, , third] = pool.rolls;
+  return first?.total === 6 && third?.total === 6;
 }
 
 /**
@@ -73,6 +81,8 @@ export class ChatMessageMarvel extends ChatMessage {
   _enrichChatCard(html) {
     if (!html?.querySelectorAll) return;
 
+    this._enrichApplyButtons(html);
+
     const buttons = [...html.querySelectorAll("button.retroEdgeMode, button.damage")];
     const pool = d616Pool(this.rolls?.[0]);
     const isD616 = !!pool;
@@ -83,7 +93,9 @@ export class ChatMessageMarvel extends ChatMessage {
       if (total) {
         const badge = document.createElement("div");
         badge.className = "mm-fantastic";
-        badge.textContent = game.i18n.localize("MARVEL_MULTIVERSE.Fantastic");
+        const supreme = isSupremePool(pool);
+        badge.textContent = game.i18n.localize(supreme ? "MARVEL_MULTIVERSE.FantasticSupreme" : "MARVEL_MULTIVERSE.Fantastic");
+        if (supreme) badge.classList.add("-supreme");
         total.before(badge);
       }
     }
@@ -107,6 +119,54 @@ export class ChatMessageMarvel extends ChatMessage {
       el.addEventListener("click", (event) => this._onClickRetroButton(event));
     }
     html.querySelector("button.damage")?.addEventListener("click", (event) => this._onClickDamageButton(event));
+  }
+
+  /**
+   * Botões "Aplicar" do cartão de dano: só aparecem para quem pode mexer no alvo (o Narrador sempre pode).
+   * Sem alvo marcado, o dano vai para os tokens selecionados.
+   * @param {HTMLElement} html
+   * @protected
+   */
+  _enrichApplyButtons(html) {
+    for (const button of html.querySelectorAll("button.mm-apply-damage")) {
+      const uuid = button.dataset.uuid;
+      const target = uuid ? fromUuidSync(uuid) : null;
+      const targetActor = target?.actor ?? target;
+      const allowed = game.user.isGM || (uuid ? !!targetActor?.isOwner : true);
+      if (!allowed) {
+        button.remove();
+        continue;
+      }
+      button.addEventListener("click", (event) => this._onClickApplyDamage(event));
+    }
+  }
+
+  /**
+   * Aplica o dano do cartão na Saúde ou no Foco do alvo (ou dos tokens selecionados).
+   * @param {PointerEvent} event
+   * @protected
+   */
+  async _onClickApplyDamage(event) {
+    event.stopPropagation();
+    const button = event.currentTarget;
+    const { uuid, amount, type, source } = button.dataset;
+    let actors = [];
+    if (uuid) {
+      const doc = await fromUuid(uuid);
+      const found = doc?.actor ?? doc;
+      if (found) actors = [found];
+    } else {
+      actors = (globalThis.canvas?.tokens?.controlled ?? []).map((t) => t.actor).filter(Boolean);
+    }
+    if (!actors.length) {
+      ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Damage.noTarget"));
+      return;
+    }
+    button.disabled = true;
+    for (const target of actors) {
+      if (!target.isOwner) continue;
+      await target.applyDamage(Number(amount), type, { source, announce: true });
+    }
   }
 
   /* -------------------------------------------- */
@@ -145,7 +205,9 @@ export class ChatMessageMarvel extends ChatMessage {
 
     const damageType = info.damageType in config.damageTypes ? info.damageType : "health";
     const ability = actor.system.abilities[abilityKey];
-    const multiplier = ability.damageMultiplier;
+    // Arma: o bônus dela entra no multiplicador (granada usa o próprio multiplicador).
+    const weapon = info.itemId ? actor.items.get(info.itemId) : null;
+    const multiplier = weapon?.type === "weapon" ? weaponMultiplier(ability.damageMultiplier, weapon.system.damageMultiplierBonus) : ability.damageMultiplier;
     const abilityName = game.i18n.localize(config.abilities[abilityKey]);
     const typeName = game.i18n.localize(config.damageTypes[damageType]);
     const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
@@ -154,6 +216,10 @@ export class ChatMessageMarvel extends ChatMessage {
 
     const targets = [...game.user.targets].map((t) => t.actor).filter(Boolean);
     const rows = [];
+    const applyButton = (uuid, dmg) =>
+      dmg > 0
+        ? ` <button type="button" class="mm-apply-damage" data-uuid="${esc(uuid)}" data-amount="${dmg}" data-type="${esc(damageType)}" data-source="${esc(actor.name)}"><i class="fas fa-burst"></i> ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Damage.apply"))}</button>`
+        : "";
 
     if (targets.length === 0) {
       const { dmg } = compute(0);
@@ -161,7 +227,7 @@ export class ChatMessageMarvel extends ChatMessage {
         `<p>${game.i18n.format("MARVEL_MULTIVERSE.Damage.generic", {
           amount: `<b>${dmg}${fantastic ? ` ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Fantastic"))}` : ""}</b>`,
           type: esc(typeName),
-        })}<br/><small>${game.i18n.format("MARVEL_MULTIVERSE.Damage.breakdown", {
+        })}${applyButton("", dmg)}<br/><small>${game.i18n.format("MARVEL_MULTIVERSE.Damage.breakdown", {
           die: marvelValue,
           multiplier,
           reduction: 0,
@@ -181,7 +247,7 @@ export class ChatMessageMarvel extends ChatMessage {
             name: `<b>${esc(target.name)}</b>`,
             amount: `<b>${dmg}${fantastic ? ` ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Fantastic"))}` : ""}</b>`,
             type: esc(typeName),
-          })}<br/><small>${game.i18n.format("MARVEL_MULTIVERSE.Damage.breakdown", {
+          })}${applyButton(target.uuid, dmg)}<br/><small>${game.i18n.format("MARVEL_MULTIVERSE.Damage.breakdown", {
             die: marvelValue,
             multiplier,
             reduction,

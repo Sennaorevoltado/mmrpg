@@ -39,6 +39,7 @@ export function makeRoot() {
     (root.listeners[type] ??= []).push(fn);
   };
   root.querySelectorAll = () => [];
+  root.querySelector = () => null;
   root.fire = (type, event) => {
     for (const fn of root.listeners[type] ?? []) fn(event);
   };

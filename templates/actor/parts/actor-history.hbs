@@ -1,0 +1,35 @@
+{{!-- Histórico: rolagens, dano, cura, Foco, Karma e condições; exportar e importar o personagem --}}
+<div class="mm-history">
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.History.Title"}}</h3>
+    <div class="mm-styled-container-body">
+      <div class="flexrow -gap-sm mm-history-tools">
+        <button type="button" class="mm-history-clear"><i class="fas fa-eraser"></i> {{localize "MARVEL_MULTIVERSE.History.Clear"}}</button>
+      </div>
+      {{#if history.length}}
+        <ol class="mm-history-list">
+          {{#each history as |entry|}}
+            <li class="mm-history-row -{{entry.type}}">
+              <i class="fas {{entry.icon}}" title="{{entry.typeLabel}}"></i>
+              <span class="mm-history-text">{{entry.text}}</span>
+              {{#if entry.deltaText}}<span class="mm-history-delta {{#if (gt entry.delta 0)}}-up{{else}}-down{{/if}}">{{entry.deltaText}}</span>{{/if}}
+              <time>{{entry.time}}</time>
+            </li>
+          {{/each}}
+        </ol>
+      {{else}}
+        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.History.Empty"}}</p>
+      {{/if}}
+    </div>
+  </div>
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.History.File"}}</h3>
+    <div class="mm-styled-container-body">
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.History.FileHint"}}</p>
+      <div class="flexrow -gap-sm">
+        <button type="button" class="mm-export"><i class="fas fa-file-export"></i> {{localize "MARVEL_MULTIVERSE.Character.Export"}}</button>
+        <button type="button" class="mm-import"><i class="fas fa-file-import"></i> {{localize "MARVEL_MULTIVERSE.Character.Import"}}</button>
+      </div>
+    </div>
+  </div>
+</div>

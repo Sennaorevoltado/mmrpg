@@ -163,7 +163,9 @@
       "button": "Damage",
       "generic": "{amount} damage to {type}",
       "target": "{name}: {amount} damage to {type}",
-      "breakdown": "Marvel die {die} x {net} (multiplier {multiplier} - damage reduction {reduction}) + {ability} {score}"
+      "breakdown": "Marvel die {die} x {net} (multiplier {multiplier} - damage reduction {reduction}) + {ability} {score}",
+      "apply": "Apply",
+      "noTarget": "Target a token or select one to apply the damage."
     },
     "Warn": {
       "noAbility": "Unknown ability for this roll.",
@@ -223,7 +225,18 @@
       "Weapons": "Weapons",
       "Items": "Items",
       "DropOccupation": "Drag an occupation here",
-      "DropOrigin": "Drag an origin here"
+      "DropOrigin": "Drag an origin here",
+      "TabBuild": "Build",
+      "TabCombat": "Combat",
+      "TabConditions": "Conditions",
+      "TabHistory": "History",
+      "Export": "Export",
+      "Import": "Import",
+      "Auto": "automatic",
+      "AutoResources": "Calculate Health, Focus, Karma and Run automatically",
+      "AutoResourcesHint": "Health = Resilience × {mult}, Focus = Vigilance × {mult}, Karma = Rank (heroes only), Run = 5 + 1 per 5 Agility. Turn off to type them by hand.",
+      "Heroic": "Hero (has Karma)",
+      "Max": "max."
     },
     "Import": {
       "Button": "Import content",
@@ -371,7 +384,237 @@
         "duration": "Duration",
         "range": "Range",
         "cost": "Cost"
+      },
+      "FocusCost": "Focus cost",
+      "FocusVariable": "Variable cost (asks when used)",
+      "MinRank": "Minimum Rank",
+      "Narrative": "Narrative power (GM decides)",
+      "SpecialTraining": "Special training"
+    },
+    "FantasticSupreme": "Supreme Fantastic (6, M, 6)",
+    "Condition": {
+      "ablaze": {
+        "name": "Ablaze",
+        "text": "Loses 5 Health at the end of each turn. Put out with water, an extinguisher or by rolling on the ground (action + Agility test, TN 10)."
+      },
+      "bleeding": {
+        "name": "Bleeding",
+        "text": "Loses 5 Health at the end of each turn. Stopped with an action and a Logic test (TN 10), or by recovering 1 or more Health."
+      },
+      "blinded": {
+        "name": "Blinded",
+        "text": "Speed halved in every mode; Trouble on tests that depend on sight; concentration powers that need sight end."
+      },
+      "deafened": {
+        "name": "Deafened",
+        "text": "Trouble on tests that need hearing; concentration powers that need hearing end."
+      },
+      "demoralized": {
+        "name": "Demoralized",
+        "text": "Focus at 0 or less. Trouble on all tests; concentration powers end. Ends when Focus is above 0."
+      },
+      "grabbed": {
+        "name": "Grabbed",
+        "text": "Held by another character (see Grab in the book)."
+      },
+      "pinned": {
+        "name": "Pinned",
+        "text": "Like grabbed, but with Trouble on Melee and Agility and no movement actions."
+      },
+      "paralyzed": {
+        "name": "Paralyzed",
+        "text": "Cannot move or take actions that need a Melee or Agility test. Agility defense 10 against ranged attacks; melee attacks hit automatically."
+      },
+      "prone": {
+        "name": "Prone",
+        "text": "See Falling Prone in the book."
+      },
+      "stunned": {
+        "name": "Stunned",
+        "text": "No actions; all attacks against it have Edge; concentration powers end. Lasts 1 round unless stated otherwise."
+      },
+      "surprised": {
+        "name": "Surprised",
+        "text": "Does not act in the bonus round; whoever surprised it has Edge on attacks for one round."
+      },
+      "unconscious": {
+        "name": "Unconscious",
+        "text": "Health below 1. No actions; all defenses drop to 10; melee attacks hit automatically. Wakes when Health is above 0."
+      },
+      "shattered": {
+        "name": "Shattered",
+        "text": "Focus negative by at least its maximum. Permanently stunned, no actions; speaks only short phrases."
+      },
+      "killed": {
+        "name": "Killed",
+        "text": "Health negative by at least its maximum. Out of the game unless a return power or the Narrator decides otherwise."
       }
+    },
+    "History": {
+      "roll": "{ability} test{item}: {total} (dice {dice}; Marvel {marvel}){fantastic}",
+      "damage": "Lost {amount} {pool}: {from} → {to}{source}",
+      "heal": "Recovered {amount} {pool}: {from} → {to}{reason}",
+      "focus": "Spent {amount} Focus: {from} → {to}{reason}",
+      "karma": "Spent {amount} Karma: {from} → {to}{reason}",
+      "conditionOn": "Condition on: {name}",
+      "conditionOff": "Condition off: {name}",
+      "restoreAll": "Health, Focus and Karma restored to the maximum.",
+      "Title": "History",
+      "Empty": "Nothing logged yet. Rolls, damage, healing, Focus and Karma spending and conditions show up here.",
+      "Clear": "Clear history",
+      "ClearConfirm": "Erase the whole history of this sheet?",
+      "File": "File",
+      "FileHint": "Exports the whole sheet (abilities, powers, traits, forms, effects and history) as a JSON file, or replaces this sheet with an exported file.",
+      "Type": {
+        "roll": "Roll",
+        "damage": "Damage",
+        "heal": "Healing",
+        "focus": "Focus",
+        "karma": "Karma",
+        "condition": "Condition",
+        "rest": "Rest",
+        "note": "Note"
+      }
+    },
+    "Vitals": {
+      "tookDamage": "{name} lost {amount} {pool} ({value}/{max}).",
+      "focusLimit": "You cannot spend {amount} Focus at once: the limit is {limit} (5 × Rank).",
+      "focusLow": "Spending {amount} Focus would leave Focus below 1 (now: {current}). You do not spend Focus that way on purpose.",
+      "noKarma": "No Karma to spend.",
+      "askFocus": "How much Focus to spend? (minimum {min})",
+      "confirm": "Confirm",
+      "recovery": "Karma recovery",
+      "recoveryFlavor": "{pool} recovery (TN 10)",
+      "recoveryFail": "{name} failed to recover {pool} (test below TN 10). The Karma is spent.",
+      "recoveryOk": "{name} recovered {amount} {pool}.",
+      "restReason": "rest: {rest} h light, {sleep} h sleep",
+      "rested": "{name} rested and recovered {amount} Health and Focus. Karma returned: {karma}.",
+      "noActions": "No actions in this condition."
+    },
+    "Settings": {
+      "battleMultiplier": {
+        "name": "Health and Focus multiplier",
+        "hint": "Health = Resilience × this value and Focus = Vigilance × this value (default 30; never below 10). Only applies to sheets with automatic calculation."
+      },
+      "recoveryAddsAbility": {
+        "name": "Karma recovery adds the ability",
+        "hint": "The book text says Marvel die × Rank, but the book's own example adds the test ability (6 × 4 + 3 = 27). On: adds it, like the example. PENDING VALIDATION."
+      },
+      "turnEndDamage": {
+        "name": "Ablaze and Bleeding damage at end of turn",
+        "hint": "When a turn ends in combat, applies 5 Health damage per condition, minus 5 per level of Damage Reduction. PENDING VALIDATION: the book does not say whether the protection applies per condition or in total (here: in total)."
+      }
+    },
+    "Character": {
+      "BadFile": "Could not read the file: {error}",
+      "NotCharacter": "This file is not a character exported by this system.",
+      "ImportTitle": "Import character",
+      "ImportConfirm": "Replace the sheet of {actor} with \"{name}\" ({count} items)? Current powers, traits, forms and effects will be erased.",
+      "ImportDone": "{name}: character imported ({count} items).",
+      "ImportedLog": "Character imported from a file ({count} items).",
+      "Export": "Export character (JSON)",
+      "Import": "Import character (JSON)"
+    },
+    "Build": {
+      "Title": "Build",
+      "Points": "Ability points",
+      "PointsLine": "{spent} of {allowed} spent",
+      "Powers": "Power choices",
+      "Traits": "Traits chosen",
+      "Of": "{used} of {allowed}",
+      "AbilityCap": "Ability cap at this Rank: {cap}",
+      "Thematic": "Thematic bonus: +{bonus} (uses {sets} set(s))",
+      "OK": "All good: no problems found.",
+      "Check": "Check",
+      "Level": {
+        "error": "Error",
+        "warn": "Check",
+        "info": "Notice"
+      },
+      "Problem": {
+        "pointsOver": "Abilities are {by} point(s) over the limit.",
+        "pointsLeft": "{left} ability point(s) left.",
+        "abilityCap": "{ability} is {value}, above this Rank's cap of {cap}.",
+        "abilityMin": "{ability} is {value}, below the minimum (-3).",
+        "powersOver": "Powers chosen: {used}; the limit is {allowed}.",
+        "traitsOver": "Traits chosen: {used}; the limit is {allowed}.",
+        "prereq": "{power}: missing {kind} {value}.",
+        "prereqManual": "{power}: check by hand: {value}",
+        "specialTraining": "{power} ({set}): Special Training only allows Martial Arts, Melee Weapons, Ranged Weapons, Shield Bearer, Tactics and marked basic powers."
+      },
+      "Kind": {
+        "rank": "Rank",
+        "power": "the power",
+        "powerAny": "one of these powers:",
+        "tag": "the tag",
+        "trait": "the trait",
+        "origin": "the origin"
+      },
+      "Extra": "Options",
+      "PowerTraitSwaps": "Power choices swapped for traits",
+      "ExtraPoints": "Extra ability points",
+      "OriginsOccupations": "Choices",
+      "Origins": "Origins",
+      "Occupations": "Occupations",
+      "TraitsTags": "Traits and tags",
+      "Add": "Add",
+      "Choose": "Choose...",
+      "NoWorld": "No item of this kind in the world. The GM imports the content in the Items tab (Import content button).",
+      "Library": "Library",
+      "Search": "Search powers",
+      "AllSets": "All sets",
+      "OnlyAvailable": "Only available",
+      "Available": "Can choose",
+      "Missing": "Missing: {list}",
+      "Have": "Already has",
+      "Narrative": "Narrative (only the Narrator grants)",
+      "NoMatches": "No power found.",
+      "Cost": "Cost",
+      "Granted": "granted"
+    },
+    "Combat": {
+      "Title": "Combat",
+      "Amount": "Amount",
+      "Damage": "Damage",
+      "Heal": "Heal",
+      "Spend": "Spend",
+      "Gain": "Recover",
+      "KarmaSpend": "Spend 1",
+      "KarmaGain": "Return 1",
+      "RecoverHealth": "Recovery (Health)",
+      "RecoverFocus": "Recovery (Focus)",
+      "Rest": "Rest 1 h",
+      "Sleep": "Sleep 8 h",
+      "RestoreAll": "Restore all",
+      "Hint": "Damage here goes in as typed (with Damage Reduction already applied). The chat damage card has an Apply button that already subtracts the target's Damage Reduction.",
+      "FocusLimit": "Focus: at most {limit} at a time (5 × Rank).",
+      "RecoveryHint": "Karma recovery: spends 1 Karma and tests Resilience (Health) or Vigilance (Focus) against TN 10.",
+      "Attacks": "Attacks",
+      "NoAttacks": "No weapon or attack power on the sheet.",
+      "Defenses": "Defenses",
+      "State": {
+        "health": {
+          "ok": "Standing",
+          "down": "Unconscious",
+          "gone": "Killed"
+        },
+        "focus": {
+          "ok": "Steady",
+          "down": "Demoralized",
+          "gone": "Shattered"
+        }
+      },
+      "Pools": "Recovery",
+      "AmountShort": "Qty."
+    },
+    "Conditions": {
+      "Title": "Conditions",
+      "Auto": "automatic",
+      "None": "No active condition.",
+      "Active": "Active now",
+      "EndTurn": "End-of-turn damage: {amount}",
+      "Toggle": "Turn on or off",
+      "Hint": "Conditions also toggle from the token's status icons. Unconscious, Killed, Demoralized and Shattered turn on by themselves when Health or Focus reach the limit."
     }
   },
   "TYPES": {

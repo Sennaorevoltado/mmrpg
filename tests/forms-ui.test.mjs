@@ -74,12 +74,12 @@ for (const [label, Sheet, type] of [["personagem", MarvelMultiverseCharacterShee
   });
 }
 
-test("ficha de personagem: cinco abas, com Formas depois de Poderes", async () => {
+test("ficha de personagem: nove abas, com Formas depois de Condições", async () => {
   const sheet = new MarvelMultiverseCharacterSheet(heroWithForms());
   const html = await renderTemplate(sheet.template, sheet.getData());
   const tabs = [...html.matchAll(/<a class="item" data-tab="(\w+)">/g)].map((m) => m[1]);
-  assert.deepEqual(tabs, ["abilities", "forms", "biography", "gear", "effects"]);
-  assert.ok(html.includes("mm-tabs -five"));
+  assert.deepEqual(tabs, ["abilities", "build", "combat", "conditions", "forms", "gear", "biography", "effects", "history"]);
+  assert.ok(html.includes("mm-tabs -many"));
   assert.ok(html.includes('data-tab="forms"'));
 });
 

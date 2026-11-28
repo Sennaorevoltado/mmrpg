@@ -19,22 +19,37 @@ Compatível com Foundry **v13 e v14**. As fichas usam a API de janelas antiga do
 ## O que a ficha faz
 
 - **Atributos** Corpo a Corpo, Agilidade, Resiliência, Vigilância, Ego e Lógica, com a Defesa (10 + valor) e o bônus de teste fora de combate calculados.
-- **Rank, Karma, Saúde e Foco**, redução de dano de cada recurso, velocidade (corrida, escalada, natação, salto, voo etc.), iniciativa (Vigilância) e manobra de equipe.
+- **Saúde, Foco, Karma e Corrida calculados** a partir dos atributos e do Rank (veja "Ficha automática" abaixo), com redução de dano, velocidade (corrida, escalada, natação, salto, voo etc.), iniciativa (Vigilância) e manobra de equipe.
 - **Multiplicador de dano** de cada atributo de ataque (igual ao Rank).
-- Abas de **Poderes** (agrupados por conjunto), **Formas**, **Biografia**, **Equipamento** e **Efeitos**; traços e tags ficam ao lado dos poderes.
+- Abas de **Atributos**, **Construção**, **Combate**, **Condições**, **Formas**, **Equipamento**, **Biografia**, **Efeitos** e **Histórico**. Poderes, traços e tags ficam na aba Atributos e na Construção.
 - **Tamanho**: ao escolher o tamanho, a ficha cria o Efeito Ativo correspondente (Defesa, alcance, movimento, token).
-- **Origem e Ocupação**: ao arrastar uma para a ficha, ela cria os traços, tags e poderes que concede.
+- **Origem e Ocupação**: escolha numa lista (aba Construção) ou arraste para a ficha; ela cria os traços, tags e poderes que concede, sem gastar as suas escolhas de poderes e traços.
 - Clique no nome de um atributo para rolar o teste; clique em um poder, arma ou equipamento para mostrar o cartão no chat e, se o item tem um atributo de ataque, rolar.
 - Itens da ficha podem ser arrastados para a barra de macros.
+
+### Ficha automática
+
+Personagens novos já nascem no modo automático (a caixa **Calcular Saúde, Foco e Karma** na ficha liga e desliga). NPCs e fichas antigas, que já têm Saúde e Foco digitados, continuam manuais até você ligar a caixa.
+
+- **Saúde máxima** = Resiliência x 30 e **Foco máximo** = Vigilância x 30 (mínimo 10 cada). O 30 é o multiplicador da mesa (Configurações do Jogo > "Multiplicador de Saúde e Foco"). **Karma** = Rank (heróis). **Corrida** = 5 + 1 a cada 5 de Agilidade.
+- **Pontos de atributo** (5 x Rank, teto 3 + Rank, mínimo -3), **escolhas de poderes** (4 x Rank) e de **traços** (Rank), **bônus temático** e **pré-requisitos** (Rank, poderes, tags, traços, origens) são conferidos na aba **Construção**, com avisos em português do que passou do limite. A biblioteca de poderes lista o que está disponível, o que já tem e o que está bloqueado e por quê, e o botão **+** adiciona o poder.
+- **Formas e efeitos**: o cálculo acompanha o valor final do atributo (uma armadura que sobe Resiliência sobe a Saúde máxima).
+- **Sturdy N** dá Redução de Dano de Saúde N.
+
+Aba **Combate**: botões de **dano**, **cura**, **gastar Foco** (limite de 5 x Rank por vez, nunca abaixo de 1) e **gastar Karma**; **Recuperação** (gasta 1 de Karma, teste de Resiliência ou Vigilância NA 10, recupera dado Marvel x Rank, em dobro no Fantástico), **descanso** por horas e **restaurar tudo**. Saúde abaixo de 1 liga **Inconsciente**, no negativo igual ao máximo liga **Morto**; Foco em 0 liga **Desmoralizado** e no negativo igual ao máximo liga **Abalado** (e desligam sozinhas ao recuperar). Poderes com custo de Foco gastam o Foco ao serem usados.
+
+Aba **Condições**: as 14 condições do livro ligam e desligam como efeitos de status (também pelo ícone do token). **Em Chamas** e **Sangrando** tiram 5 de Saúde no fim do turno (só quem é Narrador aplica, no combate do Foundry).
+
+Aba **Histórico**: registro de rolagens, dano, cura, Foco, Karma, condições e descanso (guarda os últimos 200). **Arquivo do personagem**: exporta a ficha inteira (dados, itens, efeitos, formas ligadas, histórico) em JSON e importa de volta em outra ficha ou outro mundo.
+
+Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIAS.md): o sistema usa a leitura mais provável e o Narrador pode mudar o que for configurável.
 
 ### A rolagem d616
 
 A rolagem é `{1d6, 1dm, 1d6} + atributo`: o dado do meio é o **dado Marvel** (o 1 vale como "M" e conta 6, o **Sucesso Fantástico**). No cartão do chat:
 
 - **Edge** e **Trouble**: botões ao lado de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado.
-- **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat; **não tira Saúde automaticamente**.
-
-Saúde e Foco máximos são campos que você preenche na ficha.
+- **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat e, no botão **Aplicar** do cartão, tira a Saúde do alvo (confirme o resultado antes).
 
 ### Formas: armaduras, formas alternativas e transformações
 

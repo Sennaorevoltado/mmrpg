@@ -22,6 +22,9 @@ export async function loadSystem(options = {}) {
   const { MarvelMultiverseItemSheet } = await import("../../module/sheets/item-sheet.mjs");
   const { preloadHandlebarsTemplates, TEMPLATE_PATHS } = await import("../../module/helpers/templates.mjs");
 
+  const { statusEffectDefs } = await import("../../module/helpers/rules.mjs");
+  CONFIG.statusEffects = statusEffectDefs();
+
   CONFIG.Actor.documentClass = MarvelMultiverseActor;
   CONFIG.Item.documentClass = MarvelMultiverseItem;
   CONFIG.Actor.dataModels = { character: models.MarvelMultiverseCharacter, npc: models.MarvelMultiverseNPC };

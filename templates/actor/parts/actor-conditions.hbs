@@ -1,0 +1,24 @@
+{{!-- Condições: liga e desliga as 14 condições do jogo --}}
+<div class="mm-conditions">
+  <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Conditions.Hint"}}</p>
+  <div class="mm-condition-summary">
+    {{#if conditionSummary.hasActive}}
+      <strong>{{localize "MARVEL_MULTIVERSE.Conditions.Active"}}:</strong>
+      {{#each conditionSummary.active as |condition|}}<span class="mm-chip">{{condition.name}}</span>{{/each}}
+      {{#if conditionSummary.endTurn}}<span class="mm-chip -warn">{{conditionSummary.endTurn}}</span>{{/if}}
+    {{else}}
+      <span class="mm-empty">{{localize "MARVEL_MULTIVERSE.Conditions.None"}}</span>
+    {{/if}}
+  </div>
+  <ul class="mm-condition-list">
+    {{#each conditions as |condition|}}
+      <li class="mm-condition {{#if condition.active}}-on{{/if}}" data-condition="{{condition.id}}">
+        <button type="button" class="mm-condition-toggle" data-condition="{{condition.id}}" aria-pressed="{{#if condition.active}}true{{else}}false{{/if}}" title="{{localize 'MARVEL_MULTIVERSE.Conditions.Toggle'}}">
+          <img src="{{condition.img}}" alt=""/>
+          <span class="mm-condition-name">{{condition.name}}{{#if condition.auto}} <small>({{localize "MARVEL_MULTIVERSE.Conditions.Auto"}})</small>{{/if}}</span>
+        </button>
+        <p class="mm-condition-text">{{condition.text}}</p>
+      </li>
+    {{/each}}
+  </ul>
+</div>

@@ -306,7 +306,10 @@ test("o conteúdo privado do grupo é aceito pelo sistema", { skip: !hasReal && 
     const doc = new CONFIG.Item.documentClass({ name: entry.name, type: entry.type, system: entry.system });
     assert.equal(doc.name, entry.name);
     if (entry.type === "power") {
-      assert.ok(setLabels.has(doc.system.powerSet), `${entry.name}: conjunto ${doc.system.powerSet}`);
+      // Alguns poderes pertencem a dois conjuntos ("Martial Arts, Super-Strength").
+      for (const part of doc.system.powerSet.split(",").map((p) => p.trim())) {
+        assert.ok(setLabels.has(part), `${entry.name}: conjunto ${doc.system.powerSet}`);
+      }
       if (doc.system.ability) assert.ok(abilities.has(doc.system.ability), `${entry.name}: atributo ${doc.system.ability}`);
       if (doc.system.attackTarget) assert.ok(abilities.has(doc.system.attackTarget), `${entry.name}: alvo ${doc.system.attackTarget}`);
       if (doc.system.damageType) assert.ok(doc.system.damageType in cfg.damageTypes, `${entry.name}: dano ${doc.system.damageType}`);
@@ -330,7 +333,7 @@ test("o conteúdo privado do grupo é aceito pelo sistema", { skip: !hasReal && 
   // Formas: o que concedem existe no arquivo, salvo itens que o resumo do grupo não traz.
   const KNOWN_ABSENT = new Set(["power:Salvation", "power:Summonable", "power:Mysterium", "power:Iconic Item", "power:Warp Portal", "trait:Symbiotic Spider-Blinder"]);
   const forms = parsed.items.filter((i) => i.type === "form");
-  assert.ok(forms.length > 0, "o arquivo tem formas");
+  // O arquivo completo do livro não traz formas; o arquivo do grupo, se for este, traz.
   const absent = new Set();
   for (const entry of forms) {
     for (const [field, type] of [["tags", "tag"], ["traits", "trait"], ["powers", "power"]]) {
@@ -376,7 +379,7 @@ test("o conteúdo privado do grupo é aceito pelo sistema", { skip: !hasReal && 
     assert.deepEqual([...new Set(hero.items.map((i) => i.type))], ["form"], `${entry.name}: concessões saem`);
     await hero.deleteEmbeddedDocuments("Item", [form.id]);
   }
-  assert.deepEqual([...formKinds].sort(), ["alternate", "suit", "transformation"], "as três categorias aparecem no conteúdo");
+  if (forms.length) assert.deepEqual([...formKinds].sort(), ["alternate", "suit", "transformation"], "as três categorias aparecem no conteúdo");
 
   // Soltar uma origem com concessões numa ficha cria tudo com o texto do conteúdo importado.
   const vampire = game.items.find((i) => i.type === "origin" && i.name === "Monstrous: Vampire");

@@ -95,6 +95,40 @@
       </div>
       <div class="flexrow -nowrap -gap-md">
         <div class="mm-styled-field -flex-relative -sm">
+          <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.FocusCost"}}</span></label>
+          <div class="mm-styled-input">
+            <input type="number" name="system.focusCost" value="{{system.focusCost}}" data-dtype="Number" min="0"/>
+          </div>
+        </div>
+        <div class="mm-styled-field -flex-relative -sm">
+          <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.FocusVariable"}}</span></label>
+          <div class="mm-styled-input">
+            <input type="checkbox" name="system.focusVariable" {{checked system.focusVariable}}/>
+          </div>
+        </div>
+        <div class="mm-styled-field -flex-relative -sm">
+          <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.MinRank"}}</span></label>
+          <div class="mm-styled-input">
+            <input type="number" name="system.minRank" value="{{system.minRank}}" data-dtype="Number" min="0" max="6"/>
+          </div>
+        </div>
+      </div>
+      <div class="flexrow -nowrap -gap-md">
+        <div class="mm-styled-field -flex-relative -sm">
+          <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.Narrative"}}</span></label>
+          <div class="mm-styled-input">
+            <input type="checkbox" name="system.narrative" {{checked system.narrative}}/>
+          </div>
+        </div>
+        <div class="mm-styled-field -flex-relative -sm">
+          <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.SpecialTraining"}}</span></label>
+          <div class="mm-styled-input">
+            <input type="checkbox" name="system.specialTraining" {{checked system.specialTraining}}/>
+          </div>
+        </div>
+      </div>
+      <div class="flexrow -nowrap -gap-md">
+        <div class="mm-styled-field -flex-relative -sm">
           <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.AttackAbility"}}</span></label>
           <div class="mm-styled-input">
             <select name="system.ability">

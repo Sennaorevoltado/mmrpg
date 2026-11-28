@@ -1,3 +1,5 @@
+import { payPowerCost } from "../helpers/vitals.mjs";
+
 /**
  * Item do sistema (poder, arma, trait, tag, origem, ocupação, equipamento).
  * @extends {Item}
@@ -50,6 +52,9 @@ export class MarvelMultiverseItem extends Item {
 
     // Usar uma forma (pela barra de macros, por exemplo) liga ou desliga.
     if (this.type === "form") return actor.setFormActive(this, !this.system.active);
+
+    // Poder com custo de Foco: gasta o Foco antes (confere o limite de 5 x Rank por vez).
+    if (this.type === "power" && !(await payPowerCost(actor, this))) return;
 
     const config = CONFIG.MARVEL_MULTIVERSE;
     const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));

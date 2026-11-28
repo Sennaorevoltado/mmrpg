@@ -9,6 +9,7 @@ import {
   runSpeed,
   toInt,
 } from "../helpers/rules.mjs";
+import { computeMovement, runWithoutSize } from "../helpers/movement.mjs";
 
 export default class MarvelMultiverseActorBase extends foundry.abstract
   .TypeDataModel {
@@ -171,6 +172,8 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
             }),
             rankMode: new fields.StringField({ required: true, blank: true }),
             calc: new fields.StringField({ blank: true }),
+            /** Ajuste manual (soma ou subtrai do valor calculado). É o que a ficha grava quando se digita a velocidade. */
+            bonus: new fields.NumberField({ ...requiredInteger, initial: 0 }),
           });
           return obj;
         },
@@ -255,11 +258,12 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
 
     // Sturdy N: Redução de Dano de Saúde N (bônus de poderes diferentes não somam: vale o maior).
     const owner = this.parent;
-    if (this.autoResources && owner?.items) {
+    const powerNames = [];
+    for (const item of owner?.items ?? []) if (item.type === "power") powerNames.push(item.name);
+    if (this.autoResources) {
       let sturdy = 0;
-      for (const item of owner.items) {
-        if (item.type !== "power") continue;
-        const { base, level } = numberedName(item.name);
+      for (const name of powerNames) {
+        const { base, level } = numberedName(name);
         if (base.toLowerCase() === "sturdy") sturdy = Math.max(sturdy, level);
       }
       this.healthDamageReduction = Math.max(toInt(this.healthDamageReduction), sturdy);
@@ -278,9 +282,14 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
         game.i18n.localize(CONFIG.MARVEL_MULTIVERSE.abilities[key]) ?? key;
     }
 
-    this.movement.climb.value = Math.ceil(this.movement.run.value * 0.5);
-    this.movement.jump.value = Math.ceil(this.movement.run.value * 0.5);
-    this.movement.swim.value = Math.ceil(this.movement.run.value * 0.5);
+    // Velocidades: da Corrida normal e dos poderes (Speed Run, Flight, Jump...); veja helpers/movement.mjs.
+    // Os modos que nenhum poder dá seguem o valor gravado (e `calc`), como antes.
+    const computed = computeMovement({
+      run: this.movement.run.value,
+      flightRun: runWithoutSize(this.movement.run.value, owner?.effects),
+      rank: this.attributes.rank.value,
+      powers: powerNames,
+    });
 
     this.attributes.init.value += this.abilities.vig.value;
 
@@ -291,34 +300,53 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     }
 
     for (const key in this.movement) {
-      this.movement[key].label =
-        game.i18n.localize(CONFIG.MARVEL_MULTIVERSE.movementTypes[key].label) ??
-        key;
-      switch (this.movement[key].calc) {
-        case "half": {
-          this.movement[key].value = Math.ceil(this.movement[key].value * 0.5);
-          break;
-        }
-        case "double": {
-          this.movement[key].value *= 2;
-          break;
-        }
-        case "triple":
-          this.movement[key].value *= 3;
-          break;
-        case "runspeed":
-          this.movement[key].value = this.movement.run.value;
-          break;
-        case "rank": {
-          const val =
-            this.movement[key].value === 0 ? 1 : this.movement[key].value;
-          this.movement[key].value = val * this.attributes.rank.value;
-          break;
+      const m = this.movement[key];
+      const auto = computed[key];
+      m.label = game.i18n.localize(CONFIG.MARVEL_MULTIVERSE.movementTypes[key].label) ?? key;
+
+      let value;
+      let factor = 1;
+      if (auto && (auto.source || auto.active)) {
+        // Corrida, Escalada, Salto, Natação (sempre) e os modos que algum poder dá.
+        value = auto.value;
+        factor = auto.factor;
+        m.source = auto.source;
+        if (auto.source) m.active = true;
+      } else {
+        // Modo sem poder (Voo, Planar...): vale o número gravado, como nas fichas antigas.
+        value = m.value;
+        m.source = "";
+        switch (m.calc) {
+          case "half":
+            value = Math.ceil(value * 0.5);
+            break;
+          case "double":
+            value *= 2;
+            break;
+          case "triple":
+            value *= 3;
+            break;
+          case "runspeed":
+            value = this.movement.run.value;
+            break;
+          case "rank":
+            value = (value === 0 ? 1 : value) * this.attributes.rank.value;
+            break;
         }
       }
+
+      // `auto`: o que as regras dão; `bonus`: o ajuste digitado na ficha (soma ao valor, mesmo se negativo).
+      m.auto = value;
+      m.factor = factor;
+      value = Math.max(0, value + toInt(m.bonus));
+
       // Cego: velocidade pela metade; Paralisado, Imobilizado, Atordoado, Inconsciente: sem movimento.
-      if (effects.speed === "half") this.movement[key].value = Math.ceil(this.movement[key].value * 0.5);
-      else if (effects.speed === "zero") this.movement[key].value = 0;
+      if (effects.speed === "half") value = Math.ceil(value * 0.5);
+      else if (effects.speed === "zero") value = 0;
+
+      m.value = value;
+      // Fora de combate: Speed Run, Flight etc. multiplicam a velocidade (3x ou 50x).
+      m.noncom = value * factor;
     }
   }
 }

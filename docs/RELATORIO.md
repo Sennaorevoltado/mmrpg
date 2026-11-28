@@ -66,3 +66,15 @@ Problema: para montar uma forma era preciso digitar o caminho técnico do campo 
 - Decisão de projeto: em vez de uma segunda ficha de personagem (que duplicaria dados e quebraria o dano, o Karma e o Rank compartilhados), a forma continua dentro do personagem e a ficha dela virou uma mini-ficha.
 - Ainda sem teste no Foundry de verdade: troca do nome dos tokens na cena e o diálogo "Nova forma" (usa o `DialogV2`).
 
+## 9. Atualização 1.2.1 (parte 2): velocidades pelos poderes e campos editáveis
+
+Problema: poderes que mudam a velocidade (por exemplo Speed Run) não mudavam a Corrida na ficha, e as velocidades não podiam ser editadas (Escalada, Salto e Natação eram sempre recalculados como metade da Corrida). O que mudou:
+
+- Novo `module/helpers/movement.mjs`, com as regras do livro em funções puras: Speed Run 1 e 2, Speed Swim, Flight 1 e 2, Jump 1 a 3, Wallcrawling, Webgliding, Webslinging, Levitation e os itens Glider e Swingline. Cada velocidade tem também o valor fora de combate (x3 ou x50, conforme o nível).
+- Regra do livro: poderes que afetam velocidade não se acumulam (vale o de maior benefício). Por isso todos partem da **Corrida normal**; quem tem Speed Run e Flight não multiplica um pelo outro. A Velocidade de Voo não muda com o tamanho (Resize), então ela usa a Corrida sem o efeito do tamanho.
+- Os modos Voo, Planar, Balanço e Levitação aparecem na ficha quando o poder correspondente está nela; com mais de 4 modos a lista passa para duas colunas.
+- **Editável**: cada velocidade é um campo. O que se digita vira um ajuste (`system.movement.<modo>.bonus`) somado ao valor calculado, então o ajuste acompanha mudanças de Agilidade, Patamar e poderes. Apagar o campo (ou digitar o valor calculado) volta ao automático. Passar o mouse sobre o campo mostra o valor calculado, o poder de origem e o ajuste. Com uma condição que mexe na velocidade (Cego, Paralisado etc.) o campo fica travado, para não gravar um ajuste errado.
+- Nas fichas antigas e no modo manual nada muda: sem poderes de movimento, Escalada, Salto e Natação continuam sendo metade da Corrida.
+- Decisões de leitura do livro (confira com a mesa): a Corrida base para Voo, Salto, Planar etc. é a Corrida normal (sem Speed Run); Flight 2 e Speed Run 2 valem x50 sobre o valor já aumentado; poderes temporários (Stilt Steps, Possess Vehicle, Body Sheet) e o traço Unusual Size (que trata o Voo como tamanho Pequeno ou Grande) não entram na conta automática.
+- Testes: `tests/movement.test.mjs` (23 novos); total de 262 (261 passando, 1 pulado: conteúdo privado). Prévia do navegador conferida com os 8 modos.
+

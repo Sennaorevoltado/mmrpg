@@ -1376,6 +1376,79 @@
   max-width: 72px;
 }
 
+/* Velocidades editáveis: o número é um campo discreto; com muitos modos (Voo, Planar...) vira duas colunas. */
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-row {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.55);
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: bold;
+  height: 15px;
+  line-height: 1;
+  margin: 0;
+  padding: 0 1px;
+  text-align: left;
+  width: 30px;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input::-webkit-inner-spin-button,
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input:hover,
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-input:focus {
+  background: rgba(255, 255, 255, 0.18);
+  border-bottom-style: solid;
+  outline: 0;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-row.-adjusted .mm-speed-input {
+  text-decoration: underline;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields .mm-speed-ooc {
+  font-size: 10px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many {
+  align-self: stretch;
+  display: grid;
+  font-size: 11px;
+  gap: 0 8px;
+  grid-template-columns: 1fr 1fr;
+  justify-content: stretch;
+  padding-inline-start: 12px;
+  width: auto;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many span:first-child {
+  max-width: 56px;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many .mm-speed-input {
+  font-size: 11px;
+  width: 24px;
+}
+
+.marvel-multiverse.sheet.actor .mm-speed-fields.-many .mm-speed-ooc {
+  font-size: 9px;
+}
+
 .marvel-multiverse.sheet.actor .mm-abilities-block .mm-ability-rows::before {
   background: #fff2ec;
   bottom: 4px;

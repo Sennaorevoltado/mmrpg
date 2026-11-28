@@ -38,7 +38,7 @@ Personagens novos já nascem no modo automático (a caixa **Calcular Saúde, Foc
 - **Velocidades pelos poderes**: **Speed Run** (Corrida x Patamar; fora de combate x3, nível 2 x50), **Speed Swim**, **Flight** (Voo = Patamar x Corrida; fora de combate x3, nível 2 x50), **Jump 1 a 3**, **Wallcrawling**, **Webgliding**, **Webslinging**, **Levitation** e os itens **Glider** e **Swingline** mudam as velocidades da ficha sozinhos; o Voo, o Planar, o Balanço e a Levitação aparecem quando o poder está na ficha. Poderes que afetam velocidade não se acumulam (regra do livro), então tudo parte da Corrida normal. A Velocidade de Voo não muda com o tamanho. O número entre parênteses é a velocidade fora de combate.
 - **Velocidades editáveis**: clique em qualquer velocidade e digite o valor que quiser (um poder temporário, uma armadura pesada, uma regra da mesa). A ficha guarda só a diferença para o valor calculado, então o ajuste continua valendo se a Agilidade, o Patamar ou os poderes mudarem. Para voltar ao automático, apague o campo. Poderes que só valem enquanto estão ligados (como Stilt Steps) não entram na conta: use o campo.
 
-Aba **Combate**: botões de **dano**, **cura**, **gastar Foco** (limite de 5 x Rank por vez, nunca abaixo de 1) e **gastar Karma**; **Recuperação** (gasta 1 de Karma, teste de Resiliência ou Vigilância NA 10, recupera dado Marvel x Rank, em dobro no Fantástico), **descanso** por horas e **restaurar tudo**. Saúde abaixo de 1 liga **Inconsciente**, no negativo igual ao máximo liga **Morto**; Foco em 0 liga **Desmoralizado** e no negativo igual ao máximo liga **Abalado** (e desligam sozinhas ao recuperar). Poderes com custo de Foco gastam o Foco ao serem usados.
+Aba **Combate**: botões de **dano**, **cura**, **gastar Foco** (limite de 5 x Rank por vez, nunca abaixo de 1) e **gastar Karma**; **Recuperação** (gasta 1 de Karma, teste de Resiliência ou Vigilância NA 10, recupera dado Marvel x Rank, em dobro no Fantástico; se o personagem está inconsciente ou desmoralizado, um aliado pode pagar o Karma, veja "Karma" abaixo), **descanso** por horas e **restaurar tudo**. Saúde abaixo de 1 liga **Inconsciente**, no negativo igual ao máximo liga **Morto**; Foco em 0 liga **Desmoralizado** e no negativo igual ao máximo liga **Abalado** (e desligam sozinhas ao recuperar). Poderes com custo de Foco gastam o Foco ao serem usados.
 
 Aba **Condições**: as 14 condições do livro ligam e desligam como efeitos de status (também pelo ícone do token). **Em Chamas** e **Sangrando** tiram 5 de Saúde no fim do turno (só quem é Narrador aplica, no combate do Foundry).
 
@@ -50,8 +50,24 @@ Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIA
 
 A rolagem é `{1d6, 1dm, 1d6} + atributo`: o dado do meio é o **dado Marvel** (o 1 vale como "M" e conta 6, o **Sucesso Fantástico**). No cartão do chat:
 
-- **Edge** e **Trouble**: dois botões pequenos embaixo de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado. No dado Marvel o "M" é o melhor resultado possível. Cada dado só recebe um deles; depois fica uma etiqueta (▲ Edge ou ▼ Trouble) e o resultado que saiu aparece riscado no canto do dado. Só quem fez a rolagem e o Narrador podem usar.
+- **Edge** e **Trouble**: dois botões pequenos embaixo de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado. No dado Marvel o "M" é o melhor resultado possível. Edges e troubles se **empilham** (Livro Básico): o mesmo dado pode receber vários, um de cada vez. Cada um deixa uma etiqueta (▲ Edge ou ▼ Trouble, com ★ se foi pago com Karma) e os resultados que saíram aparecem riscados no canto do dado. Um Fantástico Supremo (6, M, 6) é sucesso automático e **ignora Trouble**. Só quem fez a rolagem e o Narrador podem usar. Edge e Trouble que se anulam o Narrador decide: o sistema não anula sozinho.
 - **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico; se a redução deixa o multiplicador abaixo de 1, não há dano nenhum (regra do Livro). Usa o dado Marvel que vale na rolagem agora, depois de Edge ou Trouble. O cartão de dano mostra a conta inteira, inclusive o dobro do Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat e, no botão **Aplicar** do cartão, tira a Saúde do alvo (confirme o resultado antes). Se algo falhar, o erro aparece na tela.
+
+### Karma
+
+No cartão de rolagem (e na aba Combate) o Karma segue o Livro Básico. Cada personagem gasta **no máximo 1 Karma por teste** (o Trouble que o alvo dá conta para o alvo, separado).
+
+- **Karma: Edge** (botão no cartão, de quem fez a rolagem): gasta 1 Karma, escolhe qual dado re-rolar (sugere o pior) e fica com o melhor. O cartão mostra quem já gastou Karma naquele teste.
+- **Alvo: Trouble** (botão no cartão, só o Narrador): o alvo gasta 1 Karma e o atacante re-rola o **melhor** dos dados dele e fica com o pior. O Narrador escolhe quem gasta (os tokens marcados; sem marcação, os personagens dos jogadores). Não vale contra o 6, M, 6.
+- **Recuperação com Karma não aceita Karma** para re-rolar: o cartão dela não mostra os botões.
+- **Dar Karma…** (aba Combate, só o Narrador): dá Karma a este personagem ou a todos os dos jogadores, com o motivo (boa interpretação, salvar ou ajudar alguém, discurso inspirador, frase de efeito, traço desafiador). O Karma pode passar do padrão; **Ganhar 1** faz o mesmo para 1 ponto.
+- **Boa noite de sono** (Dormir 8 h): o Karma volta ao padrão (Rank, só para heróis). O que passava disso some.
+- **Ajuda de aliado na recuperação**: se o personagem está **inconsciente ou desmoralizado**, o botão de Recuperação pergunta quem gasta o Karma. O aliado gasta 1 Karma (e a ação dele; o sistema não controla isso) e o teste usa o atributo de quem se recupera.
+
+Regras de outros livros, só valem para quem usa:
+
+- **Bad Karma e Karma emprestado** (Spider-Verse): quem tem o traço **Weird** (ou "Estranho") pode gastar mais de 1 Karma no mesmo teste e, sem Karma, pegar emprestado até o Rank por dia. Cada ponto extra ou emprestado cria 1 de **Bad Karma**. O Karma ganho (inclusive o do sono) paga Bad Karma antes, 1 por ponto. A ficha mostra o Bad Karma e o emprestado de hoje; o botão **Cobrou −1** tira 1 de Bad Karma quando o Narrador cobra uma consequência (Fantástico de falha, tecnologia que falha: o Narrador decide, o sistema não rola isso).
+- **A Primeira Família** (Secret Wars, Rally nível 2): ligue **A Primeira Família** em Configurações do Jogo durante a batalha. Quem ficou sem Karma gasta 1 Karma do colega que tem mais. Desliga sozinha quando o combate acaba. Vale para quem o usuário pode controlar (o Narrador sempre).
 
 ### Formas: armaduras, formas alternativas e transformações
 

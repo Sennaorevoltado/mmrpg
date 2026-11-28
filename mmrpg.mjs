@@ -17,7 +17,7 @@ import { preloadHandlebarsTemplates } from "./module/helpers/templates.mjs";
 import { registerDocumentSheet, unregisterCoreSheets, foundryGeneration, rootOf } from "./module/helpers/compat.mjs";
 import { addImportButton, importContent } from "./module/helpers/importer.mjs";
 import { registerFormHooks, registerFormSettings } from "./module/helpers/form-hooks.mjs";
-import { registerRuleSettings, turnEndDamageEnabled } from "./module/helpers/settings.mjs";
+import { registerRuleSettings, sharedKarmaEnabled, turnEndDamageEnabled } from "./module/helpers/settings.mjs";
 import { applyTurnEndDamage } from "./module/helpers/vitals.mjs";
 import { statusEffectDefs } from "./module/helpers/rules.mjs";
 import { MARVEL_MULTIVERSE } from "./module/config.mjs";
@@ -186,6 +186,20 @@ Hooks.on("combatTurnChange", async (combat, prior) => {
     await applyTurnEndDamage(actor);
   } catch (err) {
     console.warn(`${SYSTEM_ID} | dano de fim de turno`, err);
+  }
+});
+
+// A Primeira Família (Karma da equipe) vale só durante a batalha: ao encerrar o último combate a opção desliga sozinha.
+Hooks.on("deleteCombat", async (combat) => {
+  const others = [...(game.combats ?? [])].filter((c) => c.id !== combat?.id);
+  if (!sharedKarmaEnabled() || others.length) return;
+  const active = game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM;
+  if (!active) return;
+  try {
+    await game.settings.set(SYSTEM_ID, "sharedKarma", false);
+    ui.notifications?.info(game.i18n.localize("MARVEL_MULTIVERSE.Karma.sharedOff"));
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | não foi possível desligar A Primeira Família`, err);
   }
 });
 

@@ -22,6 +22,11 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 | Bônus temático sem nenhum conjunto de poderes | Calcula Rank − número de conjuntos; sem conjunto, não dá bônus | Edite o poder/ficha à mão |
 | Redução de Dano contra dano contínuo (Em Chamas, Sangrando) | Cada nível de RD de Saúde protege 5 do **total** do fim de turno | Configurações do Jogo: desligue "Dano de Em Chamas e Sangrando no fim do turno" e aplique à mão |
 | Recuperação soma o atributo | Recupera dado Marvel × Rank **mais** Resiliência/Vigilância | Configurações do Jogo: "Recuperação com Karma soma o atributo" |
+| Edge e Trouble que se anulam no mesmo teste | O Livro manda o Narrador decidir; o sistema **não** anula sozinho (cada re-roll acontece na ordem em que o botão é clicado) | O Narrador não usa um dos dois |
+| Karma que dá Trouble ao atacante: quem gasta | O Narrador escolhe o personagem no botão do cartão (tokens marcados; sem marcação, personagens dos jogadores). Só o Narrador clica | — |
+| Edge de Karma e Trouble de Karma: qual dado | Edge: quem rola escolhe (sugere o pior). Trouble: sempre o melhor dado (no empate, o dado Marvel) | Use os botões de Edge/Trouble de cada dado, sem Karma |
+| Bad Karma (Spider-Verse): consequências | A ficha conta o Bad Karma e o Karma emprestado; o Fantástico de falha e a falha de tecnologia ficam com o Narrador. O botão **Cobrou −1** tira 1 ponto | — |
+| A Primeira Família (Secret Wars) | Configuração do Jogo ligada à mão; quem não tem Karma gasta 1 do colega que tem mais; desliga ao acabar o combate | Configurações do Jogo: "A Primeira Família (Karma da equipe)" |
 | Mighty (multiplicador) | Tratado como poder comum; o multiplicador do poder vem do texto | Edite o multiplicador do item (`+N` ou `xN`) |
 | Sentidos Aguçados (Heightened Senses) numerados em Atlantes e Lobisomens | Importados como no texto da origem | Confira a origem |
 | Mudanças de Rank de Vampiro, Lobisomem, Simbionte e Venom | Ficam no texto da origem; **não** sobem o Rank sozinhas | Use uma **Forma** com Rank "pelo menos"/"soma" |

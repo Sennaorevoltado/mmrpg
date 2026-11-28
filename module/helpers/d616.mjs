@@ -7,7 +7,8 @@
  *
  * Edge: rola o dado de novo e fica com o MELHOR. Trouble: rola de novo e fica com o PIOR.
  * O "M" é o melhor resultado possível do dado Marvel (melhor que um 6 comum).
- * Cada dado só recebe Edge ou Trouble uma vez.
+ * Edges e troubles se empilham (Livro Básico): dá para re-rolar o mesmo dado de novo ou dados diferentes.
+ * Um Fantástico Supremo (6, M, 6) é sucesso automático e ignora qualquer Trouble.
  */
 
 import { toInt } from "./rules.mjs";
@@ -47,9 +48,73 @@ export function retroKind(modifiers) {
   return null;
 }
 
-/** O dado já recebeu Edge ou Trouble? (ele guarda mais de um resultado) */
+/** O dado já foi re-rolado alguma vez? (ele guarda mais de um resultado) */
 export function retroUsed(results) {
   return Array.isArray(results) && results.length > 1;
+}
+
+/**
+ * Quantas vezes e como o dado foi re-rolado, na ordem: "edge", "trouble", "karma-edge", "karma-trouble".
+ * Vem do que a rolagem guardou no dado; rolagens antigas só sabem o último (pelo modificador).
+ * @param {{results?: object[], modifiers?: string[], options?: {retro?: string[]}}} die
+ * @returns {string[]}
+ */
+export function retroActions(die) {
+  const saved = Array.isArray(die?.options?.retro) ? die.options.retro.filter((a) => typeof a === "string") : [];
+  if (saved.length) return saved;
+  const extra = Math.max(0, (die?.results?.length ?? 1) - 1);
+  const kind = retroKind(die?.modifiers);
+  return kind ? Array.from({ length: extra || 1 }, () => kind) : [];
+}
+
+/** Motivo pelo qual Edge ou Trouble não valem nesta rolagem ("supreme": o 6, M, 6 ignora Trouble), ou null. */
+export function retroBlockedReason(action, summary) {
+  if (action === "trouble" && summary?.supreme) return "supreme";
+  return null;
+}
+
+/**
+ * O dado que o Trouble obriga a re-rolar: o MELHOR dos três ("M" é sempre o melhor).
+ * Se mais de um empata, o dado Marvel vai primeiro (é o que decide dano e Fantástico), depois o da esquerda.
+ * @param {Array<{results: object[]}>} dice   Os três dados na ordem {d6, dM, d6}
+ * @returns {number} Posição do dado, ou -1 se não houver resultado
+ */
+export function bestDieIndex(dice) {
+  const priority = [MARVEL_INDEX, 0, 2];
+  let best = -1;
+  let bestRank = -1;
+  for (const i of priority) {
+    const r = activeResult(dice?.[i]?.results);
+    if (!r) continue;
+    const rank = rankOf(toInt(r.result), i === MARVEL_INDEX);
+    if (rank > bestRank) {
+      best = i;
+      bestRank = rank;
+    }
+  }
+  return best;
+}
+
+/**
+ * O dado que mais vale a pena re-rolar com um Edge: o PIOR dos três ("M" é sempre o melhor).
+ * No empate, o d6 da esquerda vai primeiro, depois o da direita; o dado Marvel só se for o único pior.
+ * @param {Array<{results: object[]}>} dice   Os três dados na ordem {d6, dM, d6}
+ * @returns {number} Posição do dado, ou -1 se não houver resultado
+ */
+export function worstDieIndex(dice) {
+  const priority = [0, 2, MARVEL_INDEX];
+  let worst = -1;
+  let worstRank = Infinity;
+  for (const i of priority) {
+    const r = activeResult(dice?.[i]?.results);
+    if (!r) continue;
+    const rank = rankOf(toInt(r.result), i === MARVEL_INDEX);
+    if (rank < worstRank) {
+      worst = i;
+      worstRank = rank;
+    }
+  }
+  return worst;
 }
 
 /** Ordem para comparar: no dado Marvel o "M" ganha de um 6 comum. */
@@ -71,7 +136,8 @@ export function chooseRetro(action, currentFace, rolledFace, { marvel = false } 
 }
 
 /**
- * Aplica Edge ou Trouble nos resultados de um dado.
+ * Aplica Edge ou Trouble nos resultados de um dado. Vale também para um dado que já foi re-rolado:
+ * o resultado que está valendo disputa com a nova rolagem e os antigos continuam descartados.
  *
  * @param {Array<{result:number, active?:boolean, discarded?:boolean, count?:number}>} results
  * @param {"edge"|"trouble"} action
@@ -83,7 +149,6 @@ export function chooseRetro(action, currentFace, rolledFace, { marvel = false } 
  */
 export function applyRetro(results, action, rolledFace, { marvel = false } = {}) {
   if (!Object.hasOwn(RETRO_MODIFIER, action)) throw new Error(`Ação desconhecida: ${action}`);
-  if (retroUsed(results)) throw new Error("Este dado já recebeu Edge ou Trouble.");
   const list = (results ?? []).map((r) => ({ ...r }));
   const current = activeResult(list);
   if (!current) throw new Error("Este dado ainda não foi rolado.");
@@ -125,18 +190,39 @@ export function summarizeD616(dice) {
   };
 }
 
+/** Edge ou Trouble de uma ação guardada ("karma-edge" vale como "edge"). */
+export function baseAction(action) {
+  return String(action ?? "").replace(/^karma-/, "");
+}
+
 /**
- * Reescreve o dado de uma fórmula d616 como Edge ou Trouble: `{1d6,1dm,1d6}+@x` vira `{2d6kh,1dm,1d6}+@x`.
- * É só o texto da fórmula que aparece ao passar o mouse no total.
+ * Como o dado aparece depois de re-rolado: `2d6kh` com um Edge, `3d6khkl` com um Edge e um Trouble.
+ * É só texto de exibição (o Foundry não rola isto de novo).
+ * @param {"6"|"m"} face
+ * @param {string[]} actions   O que o dado recebeu até agora, na ordem
  */
-export function rewriteFormula(formula, dieIndex, action) {
-  const modifier = RETRO_MODIFIER[action];
-  if (!modifier || ![0, 1, 2].includes(dieIndex)) return formula;
+export function retroExpression(face, actions) {
+  const list = (actions ?? []).map(baseAction).filter((a) => Object.hasOwn(RETRO_MODIFIER, a));
+  const modifiers = [];
+  for (const a of list) if (modifiers.at(-1) !== RETRO_MODIFIER[a]) modifiers.push(RETRO_MODIFIER[a]);
+  return `${list.length + 1}d${face}${modifiers.join("")}`;
+}
+
+/**
+ * Reescreve o dado de uma fórmula d616 depois de Edge ou Trouble: `{1d6,1dm,1d6}+@x` vira `{2d6kh,1dm,1d6}+@x`.
+ * É só o texto da fórmula que aparece ao passar o mouse no total.
+ * @param {string} formula
+ * @param {number} dieIndex
+ * @param {string|string[]} actions   Tudo o que o dado recebeu (uma ação só também vale)
+ */
+export function rewriteFormula(formula, dieIndex, actions) {
+  const list = (Array.isArray(actions) ? actions : [actions]).map(baseAction).filter((a) => Object.hasOwn(RETRO_MODIFIER, a));
+  if (!list.length || ![0, 1, 2].includes(dieIndex)) return formula;
   const die = String.raw`(\d+d(?:\d|m)[a-z]*)`;
   const re = new RegExp(String.raw`(\(?\{\s*)${die}(\s*,\s*)${die}(\s*,\s*)${die}(\s*\}.*)`);
   return String(formula).replace(re, (match, open, a, sep1, b, sep2, c, rest) => {
     const parts = [a, b, c];
-    parts[dieIndex] = parts[dieIndex].replace(/^\d+d(\d|m)[a-z]*/, `2d$1${modifier}`);
+    parts[dieIndex] = retroExpression(dieIndex === MARVEL_INDEX ? "m" : "6", list);
     return `${open}${parts[0]}${sep1}${parts[1]}${sep2}${parts[2]}${rest}`;
   });
 }

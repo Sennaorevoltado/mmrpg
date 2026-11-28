@@ -165,6 +165,81 @@
       "kept": "kept",
       "discarded": "discarded"
     },
+    "Karma": {
+      "Edge": "Karma: Edge",
+      "EdgeHint": "Spend 1 Karma: re-roll one die of your choice and keep the better result.",
+      "Trouble": "Target: Trouble",
+      "TroubleHint": "The target spends 1 Karma: the attacker re-rolls the BEST of their dice and keeps the worse result. Narrator only.",
+      "die": {
+        "0": "left d6",
+        "1": "Marvel die",
+        "2": "right d6"
+      },
+      "spentOnRoll": "★ Karma spent: {names}",
+      "edgeReason": "Edge",
+      "troubleReason": "Trouble on the attacker",
+      "confirm": "Confirm",
+      "pickDieTitle": "Karma Edge",
+      "pickDie": "Which die to re-roll? You keep the better result.",
+      "targetTitle": "Karma Trouble",
+      "targetWho": "Who spends the Karma?",
+      "targetDie": "The attacker re-rolls their best die: {die}.",
+      "hasKarma": "Karma {karma}",
+      "noteEdge": "{name} spent 1 Karma: Edge on the {die} ({from} → {to}). Total {total}. Karma left: {left}.",
+      "noteTrouble": "{name} spent 1 Karma: Trouble on the attacker's {die} ({from} → {to}). Total {total}. Karma left: {left}.",
+      "noteExtra": "This is the second Karma point on the same check: it creates 1 Bad Karma.",
+      "noteBorrowed": "Out of Karma: this point is borrowed and creates 1 Bad Karma.",
+      "noteTeam": "Out of Karma: this point comes from {name} (The First Family).",
+      "fromTeam": "Karma from {name}",
+      "givenTo": "gave 1 Karma to {name}",
+      "borrowed": "borrowed",
+      "badGained": "Bad Karma: {bad}",
+      "paidBad": "Paid Bad Karma: {paid} ({bad} left).",
+      "awarded": "{name} gained {amount} Karma{reason}.",
+      "charged": "{name} suffered a Bad Karma repercussion. Bad Karma left: {bad}.",
+      "helpReason": "helping {name}",
+      "helpFlavor": "Karma paid by {helper}",
+      "sleepPaid": "Paid {paid} Bad Karma ({bad} left).",
+      "sleepLost": "Karma above the default lost: {lost}.",
+      "payerTitle": "Who spends the Karma?",
+      "payerHint": "{name} cannot act. An ally can spend 1 Karma and an action to give them a recovery check (Health: reach {name}; Focus: talk to {name}). The check uses {name}'s ability.",
+      "payerWho": "Karma from",
+      "payerSelf": "{name} themself (Karma {karma})",
+      "payerHelper": "{name} (Karma {karma})",
+      "awardTitle": "Give Karma",
+      "awardWho": "To",
+      "awardAll": "All player characters",
+      "awardAmount": "How many points",
+      "awardReason": "Reason",
+      "awardNote": "Detail (optional)",
+      "awardOk": "Give Karma",
+      "Reason": {
+        "roleplay": "Good roleplaying",
+        "saved": "Saved or helped someone",
+        "speech": "Inspiring speech",
+        "catchphrase": "Catchphrase",
+        "trait": "Challenging trait",
+        "other": "Other"
+      },
+      "no": {
+        "limit": "{name} already spent 1 Karma on this check. Only characters with the Weird trait can spend more.",
+        "borrowLimit": "{name} already borrowed all the Karma allowed today (Rank points).",
+        "none": "{name} has no Karma to spend.",
+        "recovery": "Recovery checks do not accept Karma re-rolls.",
+        "gmOnly": "Only the Narrator spends the target's Karma to give Trouble.",
+        "notOwner": "You do not control {name}.",
+        "noTargets": "Target a token on the map (or have player characters) to choose who spends the Karma."
+      },
+      "give": "Give Karma…",
+      "giveHint": "Narrator: award Karma for good roleplaying, helping someone, an inspiring speech, a catchphrase or a challenging trait. It can go above the default and pays Bad Karma first.",
+      "weirdNote": "Weird: spends more than 1 per check and borrows Karma",
+      "borrowedToday": "Borrowed today",
+      "badLabel": "Bad Karma",
+      "badHint": "Bad-luck debt (Spider-Verse). Each repercussion charges 1; Karma the character gains pays it first.",
+      "charge": "Charged −1",
+      "chargeHint": "A repercussion happened (Fantastic failure, tech that failed): lose 1 Bad Karma.",
+      "sharedOff": "Combat ended: The First Family (team Karma) was turned off."
+    },
     "Damage": {
       "title": "Damage",
       "button": "Damage",
@@ -182,11 +257,11 @@
       "noDamageAbility": "This card is not an attack with a damage ability (Melee, Agility, Ego or Logic).",
       "noRollActor": "Could not find the character who made this roll. Select their token and click Damage again.",
       "noMarvelDie": "Could not read the Marvel die of this roll.",
-      "retroUsed": "This die already got Edge or Trouble. Each die only gets one.",
       "retroNotYours": "Only the player who made the roll (or the GM) can apply Edge or Trouble to it.",
       "chatActionFailed": "That did not work: {error}",
       "macroOwnedOnly": "Macros can only be made from an item that is on a character sheet.",
-      "macroItemMissing": "Could not find the item \"{name}\" on a sheet. It was deleted, or the macro is old."
+      "macroItemMissing": "Could not find the item \"{name}\" on a sheet. It was deleted, or the macro is old.",
+      "supremeNoTrouble": "A Supreme Fantastic success (6, M, 6) is an automatic success and ignores Trouble."
     },
     "Sheet": {
       "Rank": "Rank",
@@ -512,7 +587,10 @@
         "condition": "Condition",
         "rest": "Rest",
         "note": "Note"
-      }
+      },
+      "karmaAward": "Gained {amount} Karma: {from} → {to}{reason}{extra}",
+      "badKarma": "Bad Karma repaid: {amount} ({from} → {to})",
+      "karmaSleep": "Good night's sleep: Karma {from} → {to}{details}"
     },
     "Vitals": {
       "tookDamage": "{name} lost {amount} {pool} ({value}/{max}).",
@@ -541,6 +619,10 @@
       "turnEndDamage": {
         "name": "Ablaze and Bleeding damage at end of turn",
         "hint": "When a turn ends in combat, applies 5 Health damage per condition, minus 5 per level of Damage Reduction. PENDING VALIDATION: the book does not say whether the protection applies per condition or in total (here: in total)."
+      },
+      "sharedKarma": {
+        "name": "The First Family (team Karma)",
+        "hint": "Secret Wars, level 2 Rally maneuver: during the battle, a team member with no Karma spends 1 Karma from another member. Turn it on when the maneuver starts; it turns itself off when combat ends."
       }
     },
     "Character": {
@@ -618,7 +700,7 @@
       "Spend": "Spend",
       "Gain": "Recover",
       "KarmaSpend": "Spend 1",
-      "KarmaGain": "Return 1",
+      "KarmaGain": "Gain 1",
       "RecoverHealth": "Recovery (Health)",
       "RecoverFocus": "Recovery (Focus)",
       "Rest": "Rest 1 h",

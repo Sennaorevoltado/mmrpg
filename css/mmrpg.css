@@ -331,7 +331,7 @@
   color: #6b6b72;
   font-size: 12px;
   height: 22px;
-  left: -10px;
+  left: calc(-10px + var(--slot, 0) * 15px);
   opacity: 0.95;
   position: absolute;
   text-decoration: line-through;
@@ -383,7 +383,20 @@
   opacity: 0.4;
 }
 
-/* Etiqueta do dado que já recebeu Edge ou Trouble (cada dado só recebe um). */
+/* Etiquetas do dado que já recebeu Edge ou Trouble (pode receber vários; a estrela marca o que foi pago com Karma). */
+.marvel-roll .mm-retro-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  max-width: 76px;
+}
+.marvel-roll .mm-retro-tag {
+  white-space: nowrap;
+}
+.marvel-roll .mm-retro-tag.is-karma::after {
+  content: " \2605";
+}
 .marvel-roll .mm-retro-tag {
   border-radius: 3px;
   font-size: 9px;
@@ -407,6 +420,64 @@
 }
 .marvel-roll .mm-retro-tag.-trouble::before {
   content: "\25BC  ";
+}
+
+/* Karma no cartão: quem já gastou e os botões de Edge (de quem rolou) e Trouble (do alvo, pelo Narrador). */
+.marvel-roll .mm-karma-spent {
+  color: #8b0502;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.marvel-roll .mm-karma-spent[hidden] {
+  display: none;
+}
+.marvel-roll .mm-karma-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.marvel-roll .mm-karma-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid #1b1b1f;
+  border-radius: 3px;
+  box-shadow: none;
+  color: #1b1b1f;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 0;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 6px;
+  height: auto;
+  justify-content: center;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin: 0;
+  min-width: 0;
+  padding: 5px 8px;
+  text-transform: uppercase;
+  transition: background 0.15s, color 0.15s;
+}
+.marvel-roll .mm-karma-btn i {
+  color: #f08a00;
+}
+.marvel-roll .mm-karma-btn.-trouble {
+  border-color: #8b0502;
+  color: #8b0502;
+}
+.marvel-roll .mm-karma-btn:hover {
+  background: #1b1b1f;
+  color: white;
+}
+.marvel-roll .mm-karma-btn.-trouble:hover {
+  background: #8b0502;
+  color: white;
+}
+.marvel-roll .mm-karma-btn:disabled {
+  cursor: wait;
+  opacity: 0.4;
 }
 
 /* Total e botão de Dano na mesma linha. */
@@ -2392,6 +2463,20 @@
 .mm-pool-actions .mm-amount::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+.mm-karma-extra {
+  border-top: 1px dashed rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.mm-bad-karma {
+  color: #8b0502;
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-weight: 700;
 }
 .mm-combat-actions {
   flex-direction: row;

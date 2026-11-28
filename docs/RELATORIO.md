@@ -78,3 +78,12 @@ Problema: poderes que mudam a velocidade (por exemplo Speed Run) não mudavam a 
 - Decisões de leitura do livro (confira com a mesa): a Corrida base para Voo, Salto, Planar etc. é a Corrida normal (sem Speed Run); Flight 2 e Speed Run 2 valem x50 sobre o valor já aumentado; poderes temporários (Stilt Steps, Possess Vehicle, Body Sheet) e o traço Unusual Size (que trata o Voo como tamanho Pequeno ou Grande) não entram na conta automática.
 - Testes: `tests/movement.test.mjs` (23 novos); total de 262 (261 passando, 1 pulado: conteúdo privado). Prévia do navegador conferida com os 8 modos.
 
+## 10. Atualização 1.2.2: rolagem nas abas (telas baixas)
+
+Problema: nas abas Construção, Combate, Condições, Efeitos e Histórico o conteúdo passava do fim da janela e não dava para rolar (o corpo da ficha cortava o excesso). Com o cabeçalho ocupando cerca de 450 px, em telas que não são gigantes sobrava pouco espaço e o resto ficava inalcançável.
+
+- Essas abas agora rolam dentro delas mesmas (`overflow-y: auto`). Poderes, Formas, Equipamento e Biografia já rolavam dentro dos seus blocos.
+- O corpo da ficha tem altura mínima de 320 px: em tela muito baixa a janela inteira passa a rolar, em vez de a aba sumir.
+- Conferido no navegador simulando janelas de 990 e 700 px de altura (antes: aba com 435 px visíveis e 910 de conteúdo sem rolagem; depois: rola). Teste de regressão em `tests/sheets.test.mjs`.
+- Não mexi no tamanho do cabeçalho (retrato, Dano e Atributos): é a parte que mais ocupa a tela e pode ser compactada em outra rodada, se ainda ficar apertado.
+

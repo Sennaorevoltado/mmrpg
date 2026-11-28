@@ -50,6 +50,15 @@
               </div>
             </div>
           </div>
+          {{#if activeForms.length}}
+          <div class="mm-active-forms">
+            <i class="fas fa-mask"></i>
+            <span>{{localize "MARVEL_MULTIVERSE.Form.ActiveNow"}}</span>
+            {{#each activeForms as |form|}}
+              <span class="mm-chip">{{form.name}}{{#if form.tokenName}} → {{form.tokenName}}{{/if}}</span>
+            {{/each}}
+          </div>
+          {{/if}}
           <div class="flexrow -gap-sm">
             {{!-- Saúde e Redução de Dano da Saúde --}}
             <div class="flexrow -relative">

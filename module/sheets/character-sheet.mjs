@@ -2,6 +2,7 @@ import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/
 import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
 import { grantItemData } from "../helpers/grants.mjs";
+import { askNewForm } from "../helpers/form-dialog.mjs";
 import { downloadCharacter, importCharacterFromFile } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
 import { focusSpendLimit } from "../helpers/rules.mjs";
@@ -213,6 +214,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       items: forms.get(kind),
     }));
     context.hasForms = context.formGroups.some((g) => g.items.length);
+    // Formas ligadas agora (aparecem no cabeçalho): o nome da forma e o do token, se ela trocar.
+    context.activeForms = (this.actor?.activeForms ?? []).map((f) => ({ name: f.name, tokenName: f.system.tokenName || "" }));
   }
 
   /**
@@ -407,6 +410,9 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       const id = el.closest(".item")?.dataset.itemId;
       const form = id ? this.actor.items.get(id) : null;
       if (form) this.actor.setFormActive(form, !form.system.active);
+    } else if ((el = pick(".form-duplicate"))) {
+      event.preventDefault();
+      this._duplicateForm(el.closest(".item")?.dataset.itemId);
     } else if ((el = pick(".item-edit"))) {
       event.preventDefault();
       const id = el.closest(".item")?.dataset.itemId;
@@ -464,8 +470,39 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
   async _onItemCreate(event, control) {
     event.preventDefault();
     const { type, ...data } = control.dataset;
-    const name = game.i18n.format("MARVEL_MULTIVERSE.NewItem", { type: localize(`TYPES.Item.${type}`) });
-    return Item.create({ name, type, system: { ...data } }, { parent: this.actor });
+    let name = game.i18n.format("MARVEL_MULTIVERSE.NewItem", { type: localize(`TYPES.Item.${type}`) });
+
+    // Forma nova: pergunta o nome, a categoria e o nome do token, e já abre a ficha dela para preencher os valores.
+    let asked = null;
+    if (type === "form") {
+      asked = await askNewForm({ kind: data.kind });
+      if (asked === null) return null;
+      if (asked) {
+        name = asked.name || name;
+        data.kind = asked.kind;
+        if (asked.tokenName) data.tokenName = asked.tokenName;
+      }
+    }
+
+    const item = await Item.create({ name, type, system: { ...data } }, { parent: this.actor });
+    if (asked && item) item.sheet?.render?.(true);
+    return item;
+  }
+
+  /**
+   * Cópia de uma forma (desligada), para fazer formas parecidas, como as elementais, sem recomeçar.
+   * @param {string} id
+   * @protected
+   */
+  async _duplicateForm(id) {
+    const source = id ? this.actor.items.get(id) : null;
+    if (!source || source.type !== "form") return null;
+    const data = source.toObject();
+    delete data._id;
+    data.name = game.i18n.format("MARVEL_MULTIVERSE.Form.CopyName", { name: source.name });
+    data.system.active = false;
+    data.system.activatedAt = 0;
+    return Item.create(data, { parent: this.actor });
   }
 
   /* -------------------------------------------- */

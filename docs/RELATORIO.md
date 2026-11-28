@@ -50,7 +50,19 @@ Listas de armaduras e equipamentos do livro (só as 12 armas foram importadas); 
 
 ## 7. Instalar e usar
 
-1. Instalação: use o `system.json` do release do GitHub, ou descompacte `mmrpg-1.2.0.zip` em `Data/systems/mmrpg`.
+1. Instalação: use o `system.json` do release do GitHub, ou descompacte o `.zip` da versão (por exemplo `mmrpg-1.2.1.zip`) em `Data/systems/mmrpg`.
 2. Crie um mundo com o sistema, entre como Narrador e, na aba Itens, clique em **Importar conteúdo** e escolha o arquivo `.privado.json` (não publique esse arquivo).
 3. Crie um personagem: ele já nasce com Saúde, Foco e Karma cheios. Preencha Rank e atributos; na aba Construção confira os avisos, escolha origem e ocupação e adicione poderes pela biblioteca.
 4. Em jogo: aba Combate para dano, cura, Foco, Karma, recuperação e descanso; aba Condições para ligar e desligar condições; aba Histórico para o registro. Para fazer backup do personagem, use Exportar em Histórico.
+
+## 8. Atualização 1.2.1: formas mais fáceis de criar
+
+Problema: para montar uma forma era preciso digitar o caminho técnico do campo (`system.abilities.mle.value`) e escolher um tipo de alteração, e o nome do personagem não mudava ao ligar a forma. O que mudou:
+
+- A aba **Alterações** da ficha da forma virou **Valores**: uma tabela com uma linha por atributo (valor e bônus de Defesa) e por reserva (Saúde máx., Foco máx., redução de dano, Corrida, Iniciativa). A tabela grava as mesmas alterações de antes (nada muda nos dados já salvos), e o que não cabe nela fica no bloco recolhido **Avançado**.
+- Novo campo **Nome do token enquanto ligada**: troca o nome do token-modelo e dos tokens do personagem; ao desligar, devolve o nome. Token renomeado à mão não é mexido. O nome do personagem na ficha não muda; o cabeçalho mostra "Forma ligada: ...".
+- O botão **+** pergunta nome, categoria e nome do token, cria a forma e já abre a ficha dela. Novo botão **Duplicar** na lista.
+- Testes: 21 novos (`tests/forms-sheet.test.mjs`) e 2 antigos ajustados; total de 238 passando (1 pulado: conteúdo privado). Prévia no navegador conferida, com prints.
+- Decisão de projeto: em vez de uma segunda ficha de personagem (que duplicaria dados e quebraria o dano, o Karma e o Rank compartilhados), a forma continua dentro do personagem e a ficha dela virou uma mini-ficha.
+- Ainda sem teste no Foundry de verdade: troca do nome dos tokens na cena e o diálogo "Nova forma" (usa o `DialogV2`).
+

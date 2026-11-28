@@ -70,6 +70,91 @@ export function putChangeRows(data, rows) {
   return data;
 }
 
+/* -------------------------------------------- */
+/*  Tabela de valores (linhas fixas)            */
+/* -------------------------------------------- */
+
+/** Prefixo dos campos da tabela no formulário: `mmStat.mel.type`, `mmStat.mel.value`... */
+export const STAT_FIELD = "mmStat";
+
+/**
+ * Tira de `data` os campos da tabela de valores (achatados ou já em objeto) e devolve
+ * `{ [id]: { type, value } }`. Devolve `null` se o formulário não trouxe a tabela.
+ *
+ * @param {object} data   Dados do formulário (modificado: os campos da tabela saem)
+ * @returns {Object<string, {type?: string, value?: *}>|null}
+ */
+export function takeStatFields(data) {
+  if (!data || typeof data !== "object") return null;
+  const stats = {};
+  let found = false;
+  const flat = new RegExp(`^${STAT_FIELD}\\.(\\w+)\\.(type|value)$`);
+  for (const key of Object.keys(data)) {
+    const match = key.match(flat);
+    if (!match) continue;
+    (stats[match[1]] ??= {})[match[2]] = data[key];
+    delete data[key];
+    found = true;
+  }
+  const nested = data[STAT_FIELD];
+  if (nested && typeof nested === "object") {
+    for (const [id, value] of Object.entries(nested)) {
+      if (!value || typeof value !== "object") continue;
+      Object.assign((stats[id] ??= {}), value);
+      found = true;
+    }
+    delete data[STAT_FIELD];
+  }
+  return found ? stats : null;
+}
+
+/**
+ * Separa as alterações guardadas em linhas da tabela (uma por campo conhecido) e "outras"
+ * (campos fora da tabela, repetidos ou com prioridade própria, que continuam na lista avançada).
+ *
+ * @param {object[]} changes
+ * @param {ReturnType<typeof import("./forms.mjs").formStatDefs>} defs
+ * @returns {{stats: Object<string, {type: string, value: string}>, extra: object[]}}
+ */
+export function splitChanges(changes, defs) {
+  const byKey = new Map(defs.map((def) => [def.key, def]));
+  const stats = {};
+  const extra = [];
+  for (const raw of Array.isArray(changes) ? changes : []) {
+    const change = cleanChange(raw);
+    const def = byKey.get(change.key);
+    const free = def && !stats[def.id] && change.priority === null && (!def.forceType || change.type === def.forceType);
+    if (free) stats[def.id] = { type: change.type, value: change.value };
+    else extra.push(change);
+  }
+  return { stats, extra };
+}
+
+/**
+ * Junta a tabela e a lista avançada na lista de alterações da forma. Linha em branco (ou que não
+ * é número) não vira alteração. As linhas da tabela vêm primeiro, na ordem da tabela.
+ *
+ * @param {Object<string, {type?: string, value?: *}>} stats
+ * @param {object[]} extra
+ * @param {ReturnType<typeof import("./forms.mjs").formStatDefs>} defs
+ * @returns {object[]}
+ */
+export function joinChanges(stats, extra, defs) {
+  const out = [];
+  for (const def of defs) {
+    const row = stats?.[def.id];
+    if (!row) continue;
+    const raw = String(row.value ?? "").trim();
+    if (raw === "") continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) continue;
+    const type = def.forceType ?? (FORM_CHANGE_TYPES.includes(row.type) ? row.type : FORM_CHANGE_TYPES[0]);
+    out.push({ key: def.key, type, value: String(n), priority: null });
+  }
+  for (const row of Array.isArray(extra) ? extra : []) out.push(cleanChange(row));
+  return out;
+}
+
 /** Nova lista de alterações sem a linha `index`. */
 export function withoutRow(list, index) {
   return (Array.isArray(list) ? list : []).filter((_, i) => i !== index).map(cleanChange);

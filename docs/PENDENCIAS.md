@@ -1,0 +1,38 @@
+# Pendências e pontos "pendente de validação"
+
+Esta lista diz o que o sistema **assume** onde o livro deixa dúvida e o que **ainda não foi conferido**. Nada aqui foi inventado: onde o texto do livro não responde com clareza, a ficha usa a leitura mais provável e marca o ponto abaixo. Quando o seu grupo decidir de outro jeito, o Narrador muda a configuração (quando existe) ou edita o item.
+
+## Não testado no Foundry de verdade
+
+Os testes automáticos rodam num Foundry **simulado**. A demonstração interativa roda o mesmo código (modelos de dados, regras, ficha e modelos Handlebars) num navegador, também sobre o Foundry simulado. Falta confirmar, abrindo o sistema no Foundry v13 e no v14:
+
+- carregar o sistema, criar personagem, abrir todas as abas, arrastar itens;
+- ícones das condições no token (`CONFIG.statusEffects`) e o seletor de status do Foundry;
+- dano de fim de turno no combate (`combatTurnChange`), que só roda para o Narrador;
+- janela de diálogo de quantidade (usa o diálogo do Foundry; `prompt` do navegador só como reserva);
+- cor do texto herdada da janela do Foundry: a ficha foi vista com texto escuro nas caixas claras (janelas antigas do Foundry); se o seu tema deixar o texto claro, avise;
+- exportar e importar o arquivo do personagem pelo navegador;
+- importar o conteúdo pelo botão **Importar conteúdo** (é o caminho oficial; pacotes LevelDB não foram gerados).
+
+## Regras com leitura assumida
+
+| Ponto | O que a ficha faz | Como mudar |
+|---|---|---|
+| Bônus temático sem nenhum conjunto de poderes | Calcula Rank − número de conjuntos; sem conjunto, não dá bônus | Edite o poder/ficha à mão |
+| Redução de Dano contra dano contínuo (Em Chamas, Sangrando) | Cada nível de RD de Saúde protege 5 do **total** do fim de turno | Configurações do Jogo: desligue "Dano de Em Chamas e Sangrando no fim do turno" e aplique à mão |
+| Recuperação soma o atributo | Recupera dado Marvel × Rank **mais** Resiliência/Vigilância | Configurações do Jogo: "Recuperação com Karma soma o atributo" |
+| Mighty (multiplicador) | Tratado como poder comum; o multiplicador do poder vem do texto | Edite o multiplicador do item (`+N` ou `xN`) |
+| Sentidos Aguçados (Heightened Senses) numerados em Atlantes e Lobisomens | Importados como no texto da origem | Confira a origem |
+| Mudanças de Rank de Vampiro, Lobisomem, Simbionte e Venom | Ficam no texto da origem; **não** sobem o Rank sozinhas | Use uma **Forma** com Rank "pelo menos"/"soma" |
+| Ficha de Rank X | Fora do cálculo automático | Modo manual |
+| Origens Cria (Brood), Marginais (Marginalians) e Artificiais | Importadas só com o texto | Confira |
+| Poderes narrativos | Marcados como "decisão do Narrador"; não entram no cálculo | — |
+| Perfis do capítulo 8 e apêndices | Conferidos por amostra, não um por um | Confira o que for usar |
+| Armaduras e listas de equipamento | Não estão no conteúdo importado (só armas) | Cadastre à mão ou com uma Forma |
+
+## Limitações conhecidas
+
+- Poderes importados não trazem atributo de ataque nem multiplicador de dano. Para rolar o ataque de um poder, edite o poder (campos **Atributo do ataque** e **Multiplicador**) ou role o atributo direto.
+- O cálculo automático vale para personagens. NPCs ficam manuais (ligue **Calcular Saúde, Foco e Karma** se quiser).
+- A ficha usa a janela antiga do Foundry (ApplicationV1), aceita na v13 e v14 e prevista para sair na v15.
+- O arquivo de conteúdo completo (poderes, traços, origens... do livro) é **privado**: não vai no pacote do sistema nem no GitHub.

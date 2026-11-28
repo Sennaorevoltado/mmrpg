@@ -1,0 +1,123 @@
+{{!-- Construção: pontos, cotas, conferência, origem, ocupação, traços, tags e biblioteca de poderes --}}
+<div class="mm-build">
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Build.Title"}}</h3>
+    <div class="mm-styled-container-body">
+      <ul class="mm-meters">
+        {{#each build.meters as |meter|}}
+          <li class="mm-meter {{#if meter.over}}-over{{/if}}" data-meter="{{meter.key}}">
+            <span class="mm-meter-label">{{meter.label}}</span>
+            <span class="mm-meter-text">{{meter.text}}</span>
+            <span class="mm-bar"><i style="width: {{meter.pct}}%"></i></span>
+          </li>
+        {{/each}}
+      </ul>
+      <p class="mm-note">{{build.capText}}{{#if build.thematicText}} · {{build.thematicText}}{{/if}}</p>
+
+      <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Build.Check"}}</h4>
+      {{#if build.hasMessages}}
+        <ul class="mm-messages">
+          {{#each build.messages as |message|}}
+            <li class="mm-message -{{message.level}}">
+              <i class="fas {{message.icon}}" title="{{message.levelLabel}}"></i>
+              <span>{{message.text}}</span>
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="mm-message -ok"><i class="fas fa-circle-check"></i> <span>{{localize "MARVEL_MULTIVERSE.Build.OK"}}</span></p>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Build.Extra"}}</h3>
+    <div class="mm-styled-container-body mm-build-options">
+      <label class="mm-check">
+        <input type="checkbox" name="system.autoResources" {{checked system.autoResources}}/>
+        <span>{{localize "MARVEL_MULTIVERSE.Sheet.AutoResources"}}</span>
+      </label>
+      <p class="mm-note">{{autoHint}}</p>
+      <label class="mm-check">
+        <input type="checkbox" name="system.heroic" {{checked system.heroic}}/>
+        <span>{{localize "MARVEL_MULTIVERSE.Sheet.Heroic"}}</span>
+      </label>
+      <div class="flexrow -gap-sm">
+        <label class="mm-inline">
+          <span>{{localize "MARVEL_MULTIVERSE.Build.PowerTraitSwaps"}}</span>
+          <input type="number" name="system.powerTraitSwaps" value="{{system.powerTraitSwaps}}" data-dtype="Number"/>
+        </label>
+        <label class="mm-inline">
+          <span>{{localize "MARVEL_MULTIVERSE.Build.ExtraPoints"}}</span>
+          <input type="number" name="system.extraPoints" value="{{system.extraPoints}}" data-dtype="Number"/>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Build.OriginsOccupations"}}</h3>
+    <div class="mm-styled-container-body">
+      <div class="flexrow -gap-md -nowrap mm-pickers">
+        <div class="flexcol -gap-sm mm-picker-col">
+          <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Build.Origins"}}</h4>
+          {{> "systems/mmrpg/templates/actor/parts/actor-origin.hbs"}}
+          {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="origin" choices=worldOrigins}}
+        </div>
+        <div class="flexcol -gap-sm mm-picker-col">
+          <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Build.Occupations"}}</h4>
+          {{> "systems/mmrpg/templates/actor/parts/actor-occupation.hbs"}}
+          {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="occupation" choices=worldOccupations}}
+        </div>
+      </div>
+      <div class="flexrow -gap-md -nowrap mm-pickers">
+        <div class="flexcol -gap-sm mm-picker-col">
+          <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}}</h4>
+          {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="trait" choices=worldTraits}}
+        </div>
+        <div class="flexcol -gap-sm mm-picker-col">
+          <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}}</h4>
+          {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="tag" choices=worldTags}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mm-styled-container mm-library-block">
+    <h3>{{localize "MARVEL_MULTIVERSE.Build.Library"}}</h3>
+    <div class="mm-styled-container-body">
+      {{#if library.rows.length}}
+        <div class="flexrow -gap-sm mm-library-filters">
+          <input type="search" class="mm-lib-search" placeholder="{{localize 'MARVEL_MULTIVERSE.Build.Search'}}"/>
+          <select class="mm-lib-set">
+            <option value="">{{localize "MARVEL_MULTIVERSE.Build.AllSets"}}</option>
+            {{#each library.sets as |set|}}<option value="{{set.label}}">{{set.name}}</option>{{/each}}
+          </select>
+          <label class="mm-check -inline">
+            <input type="checkbox" class="mm-lib-available"/>
+            <span>{{localize "MARVEL_MULTIVERSE.Build.OnlyAvailable"}}</span>
+          </label>
+        </div>
+        <ol class="mm-item-list mm-library">
+          {{#each library.rows as |row|}}
+            <li class="flexrow mm-item mm-lib-row -{{row.status}}" data-id="{{row.id}}" data-uuid="{{row.uuid}}" data-set="{{row.set}}" data-key="{{row.key}}" data-status="{{row.status}}">
+              <div class="mm-lib-main">
+                <span class="mm-lib-name">{{row.name}}</span>
+                <span class="mm-lib-set">{{row.setName}}{{#if row.cost}} · {{localize "MARVEL_MULTIVERSE.Build.Cost"}} {{row.cost}}{{/if}}</span>
+                <span class="mm-lib-status">{{row.statusText}}{{#if row.manual}} ({{row.manual}}){{/if}}</span>
+              </div>
+              <div class="item-controls">
+                {{#unless row.owned}}
+                  <a class="item-control lib-add" title="{{localize 'MARVEL_MULTIVERSE.Build.Add'}}"><i class="fas fa-plus"></i></a>
+                {{/unless}}
+              </div>
+            </li>
+          {{/each}}
+        </ol>
+        <p class="mm-empty mm-lib-empty" hidden>{{localize "MARVEL_MULTIVERSE.Build.NoMatches"}}</p>
+      {{else}}
+        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Build.NoWorld"}}</p>
+      {{/if}}
+    </div>
+  </div>
+</div>

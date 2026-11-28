@@ -17,6 +17,9 @@ import { preloadHandlebarsTemplates } from "./module/helpers/templates.mjs";
 import { registerDocumentSheet, unregisterCoreSheets, foundryGeneration, rootOf } from "./module/helpers/compat.mjs";
 import { addImportButton, importContent } from "./module/helpers/importer.mjs";
 import { registerFormHooks, registerFormSettings } from "./module/helpers/form-hooks.mjs";
+import { registerRuleSettings, turnEndDamageEnabled } from "./module/helpers/settings.mjs";
+import { applyTurnEndDamage } from "./module/helpers/vitals.mjs";
+import { statusEffectDefs } from "./module/helpers/rules.mjs";
 import { MARVEL_MULTIVERSE } from "./module/config.mjs";
 // Modelos de dados e dados
 import * as models from "./module/data/_module.mjs";
@@ -90,6 +93,10 @@ Hooks.once("init", () => {
   registerFormSettings();
   registerFormHooks();
 
+  // Regras da mesa (multiplicador de Saúde/Foco, recuperação, dano no fim do turno) e condições.
+  registerRuleSettings();
+  _configureConditions();
+
   // Fichas: tira as do núcleo e registra as do sistema.
   unregisterCoreSheets("Actor");
   unregisterCoreSheets("Item");
@@ -118,6 +125,15 @@ Hooks.once("init", () => {
 Handlebars.registerHelper("toLowerCase", (value) => String(value ?? "").toLowerCase());
 
 /* -------------------------------------------- */
+
+/**
+ * As 14 condições do jogo viram efeitos de status do Foundry (ícones no token e na ficha).
+ * Morto marca o combatente como derrotado; Cego liga a visão cega do token.
+ */
+function _configureConditions() {
+  CONFIG.statusEffects = statusEffectDefs();
+  CONFIG.specialStatusEffects = Object.assign(CONFIG.specialStatusEffects ?? {}, { DEFEATED: "killed", BLIND: "blinded" });
+}
 
 /** Fontes do sistema (disponíveis também nos editores de texto). */
 function _configureFonts() {
@@ -157,6 +173,20 @@ function _configureFonts() {
 
 Hooks.once("ready", () => {
   Hooks.on("hotbarDrop", (bar, data, slot) => createItemMacro(data, slot));
+});
+
+// Fim do turno: Em Chamas e Sangrando tiram Saúde (só o Narrador ativo aplica, para não repetir).
+Hooks.on("combatTurnChange", async (combat, prior) => {
+  if (!turnEndDamageEnabled()) return;
+  const active = game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM;
+  if (!active || !prior?.combatantId) return;
+  const actor = combat.combatants.get(prior.combatantId)?.actor;
+  if (!actor) return;
+  try {
+    await applyTurnEndDamage(actor);
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | dano de fim de turno`, err);
+  }
 });
 
 // Botões de Edge, Trouble e Dano nos cartões de rolagem.

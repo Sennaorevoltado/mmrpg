@@ -163,7 +163,9 @@
       "button": "Dano",
       "generic": "{amount} de dano em {type}",
       "target": "{name}: {amount} de dano em {type}",
-      "breakdown": "dado Marvel {die} x {net} (multiplicador {multiplier} - redução de dano {reduction}) + {ability} {score}"
+      "breakdown": "dado Marvel {die} x {net} (multiplicador {multiplier} - redução de dano {reduction}) + {ability} {score}",
+      "apply": "Aplicar",
+      "noTarget": "Marque um alvo ou selecione um token para aplicar o dano."
     },
     "Warn": {
       "noAbility": "Atributo desconhecido para esta rolagem.",
@@ -223,7 +225,18 @@
       "Weapons": "Armas",
       "Items": "Itens",
       "DropOccupation": "Arraste uma ocupação para cá",
-      "DropOrigin": "Arraste uma origem para cá"
+      "DropOrigin": "Arraste uma origem para cá",
+      "TabBuild": "Construção",
+      "TabCombat": "Combate",
+      "TabConditions": "Condições",
+      "TabHistory": "Histórico",
+      "Export": "Exportar",
+      "Import": "Importar",
+      "Auto": "automático",
+      "AutoResources": "Calcular Saúde, Foco, Karma e Corrida sozinho",
+      "AutoResourcesHint": "Saúde = Resiliência × {mult}, Foco = Vigilância × {mult}, Karma = Rank (só heróis), Corrida = 5 + 1 a cada 5 de Agilidade. Desligue para digitar à mão.",
+      "Heroic": "Herói (tem Karma)",
+      "Max": "máx."
     },
     "Import": {
       "Button": "Importar conteúdo",
@@ -371,7 +384,237 @@
         "duration": "Duração",
         "range": "Alcance",
         "cost": "Custo"
+      },
+      "FocusCost": "Custo de Foco",
+      "FocusVariable": "Custo variável (pergunta ao usar)",
+      "MinRank": "Rank mínimo",
+      "Narrative": "Poder narrativo (decisão do Narrador)",
+      "SpecialTraining": "Treinamento especial"
+    },
+    "FantasticSupreme": "Fantástico Supremo (6, M, 6)",
+    "Condition": {
+      "ablaze": {
+        "name": "Em Chamas",
+        "text": "Perde 5 de Saúde no fim de cada turno. Apaga com água, extintor ou rolando no chão (ação + teste de Agilidade NA 10)."
+      },
+      "bleeding": {
+        "name": "Sangrando",
+        "text": "Perde 5 de Saúde no fim de cada turno. Estanca com uma ação e um teste de Lógica NA 10, ou ao recuperar 1 ou mais de Saúde."
+      },
+      "blinded": {
+        "name": "Cego",
+        "text": "Velocidade pela metade em todos os modos; Desvantagem em testes que dependem de visão; poderes de concentração que exigem visão terminam."
+      },
+      "deafened": {
+        "name": "Surdo",
+        "text": "Desvantagem em testes que exigem ouvir; poderes de concentração que exigem audição terminam."
+      },
+      "demoralized": {
+        "name": "Desmoralizado",
+        "text": "Foco em 0 ou menos. Desvantagem em todos os testes; poderes de concentração terminam. Acaba quando o Foco passa de 0."
+      },
+      "grabbed": {
+        "name": "Agarrado",
+        "text": "Seguro por outro personagem (veja Agarrar no livro)."
+      },
+      "pinned": {
+        "name": "Imobilizado",
+        "text": "Como agarrado, mas com Desvantagem em Corpo a Corpo e Agilidade e sem ações de movimento."
+      },
+      "paralyzed": {
+        "name": "Paralisado",
+        "text": "Não se move nem faz ações que pedem teste de Corpo a Corpo ou Agilidade. Defesa de Agilidade 10 contra ataques à distância; ataques corpo a corpo acertam sozinhos."
+      },
+      "prone": {
+        "name": "Caído",
+        "text": "Veja Caindo no chão no livro."
+      },
+      "stunned": {
+        "name": "Atordoado",
+        "text": "Sem ações; todos os ataques contra ele têm Vantagem; poderes de concentração terminam. Dura 1 rodada, salvo indicação em contrário."
+      },
+      "surprised": {
+        "name": "Surpreso",
+        "text": "Não age na rodada bônus; quem o surpreendeu tem Vantagem nos ataques por uma rodada."
+      },
+      "unconscious": {
+        "name": "Inconsciente",
+        "text": "Saúde abaixo de 1. Sem ações; todas as defesas caem para 10; ataques corpo a corpo acertam sozinhos. Acorda quando a Saúde passa de 0."
+      },
+      "shattered": {
+        "name": "Abalado",
+        "text": "Foco no negativo igual ou pior que o máximo. Fica atordoado de forma permanente, sem ações; só fala frases curtas."
+      },
+      "killed": {
+        "name": "Morto",
+        "text": "Saúde no negativo igual ou pior que o máximo. Fora do jogo, salvo poderes de retorno ou decisão do Narrador."
       }
+    },
+    "History": {
+      "roll": "Teste de {ability}{item}: {total} (dados {dice}; Marvel {marvel}){fantastic}",
+      "damage": "Perdeu {amount} de {pool}: {from} → {to}{source}",
+      "heal": "Recuperou {amount} de {pool}: {from} → {to}{reason}",
+      "focus": "Gastou {amount} de Foco: {from} → {to}{reason}",
+      "karma": "Gastou {amount} de Karma: {from} → {to}{reason}",
+      "conditionOn": "Condição ligada: {name}",
+      "conditionOff": "Condição desligada: {name}",
+      "restoreAll": "Saúde, Foco e Karma restaurados ao máximo.",
+      "Title": "Histórico",
+      "Empty": "Nada registrado ainda. Rolagens, dano, cura, gasto de Foco e Karma e condições aparecem aqui.",
+      "Clear": "Limpar histórico",
+      "ClearConfirm": "Apagar todo o histórico desta ficha?",
+      "File": "Arquivo",
+      "FileHint": "Exporta a ficha inteira (atributos, poderes, traços, formas, efeitos e histórico) num arquivo JSON, ou substitui esta ficha por um arquivo exportado.",
+      "Type": {
+        "roll": "Rolagem",
+        "damage": "Dano",
+        "heal": "Cura",
+        "focus": "Foco",
+        "karma": "Karma",
+        "condition": "Condição",
+        "rest": "Descanso",
+        "note": "Nota"
+      }
+    },
+    "Vitals": {
+      "tookDamage": "{name} perdeu {amount} de {pool} ({value}/{max}).",
+      "focusLimit": "Não dá para gastar {amount} de Foco de uma vez: o limite é {limit} (5 × Rank).",
+      "focusLow": "Gastar {amount} de Foco deixaria o Foco abaixo de 1 (agora: {current}). Não se gasta Foco assim de propósito.",
+      "noKarma": "Sem Karma para gastar.",
+      "askFocus": "Quanto Foco gastar? (mínimo {min})",
+      "confirm": "Confirmar",
+      "recovery": "Recuperação com Karma",
+      "recoveryFlavor": "Recuperação de {pool} (NA 10)",
+      "recoveryFail": "{name} não conseguiu recuperar {pool} (teste abaixo de NA 10). O Karma foi gasto.",
+      "recoveryOk": "{name} recuperou {amount} de {pool}.",
+      "restReason": "descanso: {rest} h leve, {sleep} h de sono",
+      "rested": "{name} descansou e recuperou {amount} de Saúde e de Foco. Karma devolvido: {karma}.",
+      "noActions": "Sem ações nesta condição."
+    },
+    "Settings": {
+      "battleMultiplier": {
+        "name": "Multiplicador de Saúde e Foco",
+        "hint": "Saúde = Resiliência × este valor e Foco = Vigilância × este valor (padrão 30; nunca menos de 10). Só vale para fichas com cálculo automático."
+      },
+      "recoveryAddsAbility": {
+        "name": "Recuperação com Karma soma o atributo",
+        "hint": "O texto do livro diz dado Marvel × Rank, mas o exemplo do próprio livro soma o atributo do teste (6 × 4 + 3 = 27). Ligado: soma, como no exemplo. PENDENTE DE VALIDAÇÃO."
+      },
+      "turnEndDamage": {
+        "name": "Dano de Em Chamas e Sangrando no fim do turno",
+        "hint": "Ao passar o turno no combate, aplica 5 de dano de Saúde por condição, menos 5 por nível de Redução de Dano. PENDENTE DE VALIDAÇÃO: o livro não diz se a proteção vale por condição ou no total (aqui vale no total)."
+      }
+    },
+    "Character": {
+      "BadFile": "Não foi possível ler o arquivo: {error}",
+      "NotCharacter": "Este arquivo não é um personagem exportado por este sistema.",
+      "ImportTitle": "Importar personagem",
+      "ImportConfirm": "Substituir a ficha de {actor} por \"{name}\" ({count} itens)? Poderes, traços, formas e efeitos atuais serão apagados.",
+      "ImportDone": "{name}: personagem importado ({count} itens).",
+      "ImportedLog": "Personagem importado de arquivo ({count} itens).",
+      "Export": "Exportar personagem (JSON)",
+      "Import": "Importar personagem (JSON)"
+    },
+    "Build": {
+      "Title": "Construção",
+      "Points": "Pontos de atributo",
+      "PointsLine": "{spent} de {allowed} gastos",
+      "Powers": "Escolhas de poder",
+      "Traits": "Traços escolhidos",
+      "Of": "{used} de {allowed}",
+      "AbilityCap": "Teto de atributo neste Rank: {cap}",
+      "Thematic": "Bônus temático: +{bonus} (usa {sets} conjunto(s))",
+      "OK": "Tudo certo: nenhum problema encontrado.",
+      "Check": "Conferência",
+      "Level": {
+        "error": "Erro",
+        "warn": "Confira",
+        "info": "Aviso"
+      },
+      "Problem": {
+        "pointsOver": "Os atributos passam {by} ponto(s) do limite.",
+        "pointsLeft": "Sobram {left} ponto(s) de atributo.",
+        "abilityCap": "{ability} está em {value}, acima do teto {cap} deste Rank.",
+        "abilityMin": "{ability} está em {value}, abaixo do mínimo (-3).",
+        "powersOver": "Poderes escolhidos: {used}; o limite é {allowed}.",
+        "traitsOver": "Traços escolhidos: {used}; o limite é {allowed}.",
+        "prereq": "{power}: falta {kind} {value}.",
+        "prereqManual": "{power}: confira à mão: {value}",
+        "specialTraining": "{power} ({set}): Special Training só permite Artes Marciais, Armas Corpo a Corpo, Armas à Distância, Portador de Escudo, Tática e poderes básicos marcados."
+      },
+      "Kind": {
+        "rank": "Rank",
+        "power": "o poder",
+        "powerAny": "um destes poderes:",
+        "tag": "a tag",
+        "trait": "o traço",
+        "origin": "a origem"
+      },
+      "Extra": "Ajustes",
+      "PowerTraitSwaps": "Escolhas de poder trocadas por traço",
+      "ExtraPoints": "Pontos de atributo extras",
+      "OriginsOccupations": "Escolhas",
+      "Origins": "Origens",
+      "Occupations": "Ocupações",
+      "TraitsTags": "Traços e tags",
+      "Add": "Adicionar",
+      "Choose": "Escolher...",
+      "NoWorld": "Nenhum item deste tipo no mundo. O Narrador importa o conteúdo na aba Itens (botão Importar conteúdo).",
+      "Library": "Biblioteca",
+      "Search": "Buscar poder",
+      "AllSets": "Todos os conjuntos",
+      "OnlyAvailable": "Só os disponíveis",
+      "Available": "Pode escolher",
+      "Missing": "Falta: {list}",
+      "Have": "Já tem",
+      "Narrative": "Narrativo (só o Narrador concede)",
+      "NoMatches": "Nenhum poder encontrado.",
+      "Cost": "Custo",
+      "Granted": "concedido"
+    },
+    "Combat": {
+      "Title": "Combate",
+      "Amount": "Quantidade",
+      "Damage": "Dano",
+      "Heal": "Curar",
+      "Spend": "Gastar",
+      "Gain": "Recuperar",
+      "KarmaSpend": "Gastar 1",
+      "KarmaGain": "Devolver 1",
+      "RecoverHealth": "Recuperação (Saúde)",
+      "RecoverFocus": "Recuperação (Foco)",
+      "Rest": "Descansar 1 h",
+      "Sleep": "Dormir 8 h",
+      "RestoreAll": "Restaurar tudo",
+      "Hint": "O dano aqui entra como está (já com a Redução de Dano). O cartão de dano do chat tem o botão Aplicar, que já desconta a Redução de Dano do alvo.",
+      "FocusLimit": "Foco: no máximo {limit} por vez (5 × Rank).",
+      "RecoveryHint": "Recuperação com Karma: gasta 1 de Karma e testa Resiliência (Saúde) ou Vigilância (Foco) contra NA 10.",
+      "Attacks": "Ataques",
+      "NoAttacks": "Nenhuma arma nem poder de ataque na ficha.",
+      "Defenses": "Defesas",
+      "State": {
+        "health": {
+          "ok": "Em pé",
+          "down": "Inconsciente",
+          "gone": "Morto"
+        },
+        "focus": {
+          "ok": "Firme",
+          "down": "Desmoralizado",
+          "gone": "Abalado"
+        }
+      },
+      "Pools": "Recuperação",
+      "AmountShort": "Qtd."
+    },
+    "Conditions": {
+      "Title": "Condições",
+      "Auto": "automática",
+      "None": "Nenhuma condição ativa.",
+      "Active": "Ativas agora",
+      "EndTurn": "Dano no fim do turno: {amount}",
+      "Toggle": "Ligar ou desligar",
+      "Hint": "As condições ligam e desligam também pelos ícones de status do token. Inconsciente, Morto, Desmoralizado e Abalado ligam sozinhas quando Saúde ou Foco chegam ao limite."
     }
   },
   "TYPES": {

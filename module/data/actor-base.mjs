@@ -1,3 +1,15 @@
+import { battleMultiplier } from "../helpers/settings.mjs";
+import {
+  conditionEffects,
+  defenseOf,
+  focusMax,
+  healthMax,
+  karmaMax,
+  numberedName,
+  runSpeed,
+  toInt,
+} from "../helpers/rules.mjs";
+
 export default class MarvelMultiverseActorBase extends foundry.abstract
   .TypeDataModel {
   static defineSchema() {
@@ -192,14 +204,71 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
       blank: true,
     });
 
+    /** Saúde máxima, Foco máximo, Karma máximo e Corrida calculados pelas regras (desligue para digitar à mão). */
+    schema.autoResources = new fields.BooleanField({ required: true, initial: true });
+    /** Herói (tag Heroic): só heróis têm Karma, igual ao Rank. */
+    schema.heroic = new fields.BooleanField({ required: true, initial: true });
+    /** Escolhas de poder trocadas por traços extras (o livro permite). */
+    schema.powerTraitSwaps = new fields.NumberField({ ...requiredInteger, initial: 0 });
+    /** Pontos de atributo extras (origem que sobe de Rank, por exemplo). */
+    schema.extraPoints = new fields.NumberField({ ...requiredInteger, initial: 0 });
+    /** Registro de rolagens, dano, mudanças de Saúde/Foco/Karma e condições (não confundir com `history`, o texto da biografia). */
+    schema.activityLog = new fields.ArrayField(new fields.ObjectField());
+
     return schema;
   }
 
+  /** Fichas antigas, com Saúde e Foco máximos digitados, continuam manuais. */
+  static migrateData(source) {
+    if (source.autoResources === undefined && (Number(source.health?.max) > 0 || Number(source.focus?.max) > 0)) {
+      source.autoResources = false;
+    }
+    return super.migrateData(source);
+  }
+
+  /** Antes dos efeitos: os máximos saem dos valores gravados dos atributos. */
+  prepareBaseData() {
+    if (!this.autoResources) return;
+    const mult = battleMultiplier();
+    this._auto = {
+      mult,
+      res: toInt(this.abilities.res.value),
+      vig: toInt(this.abilities.vig.value),
+      agl: toInt(this.abilities.agl.value),
+      rank: toInt(this.attributes.rank.value),
+    };
+    this.health.max = healthMax(this._auto.res, mult);
+    this.focus.max = focusMax(this._auto.vig, mult);
+    this.karma.max = karmaMax(this._auto.rank, this.heroic);
+    this.movement.run.value = runSpeed(this._auto.agl);
+  }
+
   prepareDerivedData() {
+    // Valores finais (depois dos efeitos): o que mudou nos atributos e no Rank muda os máximos junto.
+    if (this.autoResources && this._auto) {
+      const a = this._auto;
+      this.health.max += healthMax(this.abilities.res.value, a.mult) - healthMax(a.res, a.mult);
+      this.focus.max += focusMax(this.abilities.vig.value, a.mult) - focusMax(a.vig, a.mult);
+      this.karma.max += karmaMax(this.attributes.rank.value, this.heroic) - karmaMax(a.rank, this.heroic);
+      this.movement.run.value += runSpeed(this.abilities.agl.value) - runSpeed(a.agl);
+    }
+
+    // Sturdy N: Redução de Dano de Saúde N (bônus de poderes diferentes não somam: vale o maior).
+    const owner = this.parent;
+    if (this.autoResources && owner?.items) {
+      let sturdy = 0;
+      for (const item of owner.items) {
+        if (item.type !== "power") continue;
+        const { base, level } = numberedName(item.name);
+        if (base.toLowerCase() === "sturdy") sturdy = Math.max(sturdy, level);
+      }
+      this.healthDamageReduction = Math.max(toInt(this.healthDamageReduction), sturdy);
+    }
+
     // Loop through ability scores, and add their modifiers to our sheet output.
     for (const key in this.abilities) {
       // Caclulate the defense score using mmrpg rules.
-      this.abilities[key].defense += this.abilities[key].value + 10;
+      this.abilities[key].defense += defenseOf(this.abilities[key].value);
       // Damage Multiplier rank to apply effect changes.
       this.abilities[key].damageMultiplier += this.attributes.rank.value;
       // Non-combat checks base to apply effect changes.
@@ -214,6 +283,12 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     this.movement.swim.value = Math.ceil(this.movement.run.value * 0.5);
 
     this.attributes.init.value += this.abilities.vig.value;
+
+    // Condições ativas: Inconsciente derruba todas as defesas para 10.
+    const effects = conditionEffects(owner?.statuses ?? []);
+    if (effects.defenseTo10) {
+      for (const key in this.abilities) this.abilities[key].defense = 10;
+    }
 
     for (const key in this.movement) {
       this.movement[key].label =
@@ -241,6 +316,9 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
           break;
         }
       }
+      // Cego: velocidade pela metade; Paralisado, Imobilizado, Atordoado, Inconsciente: sem movimento.
+      if (effects.speed === "half") this.movement[key].value = Math.ceil(this.movement[key].value * 0.5);
+      else if (effects.speed === "zero") this.movement[key].value = 0;
     }
   }
 }

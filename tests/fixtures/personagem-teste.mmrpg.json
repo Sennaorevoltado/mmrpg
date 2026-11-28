@@ -1,0 +1,1064 @@
+{
+  "format": "mmrpg-character",
+  "version": 1,
+  "system": "mmrpg",
+  "systemVersion": "test",
+  "exportedAt": "2026-11-28T00:00:00.000Z",
+  "actor": {
+    "name": "Aranha de Teste (Spider-Hero)",
+    "type": "character",
+    "img": null,
+    "system": {
+      "attributes": {
+        "init": {
+          "value": 0,
+          "edge": false,
+          "trouble": false
+        },
+        "rank": {
+          "value": 3
+        }
+      },
+      "abilities": {
+        "mle": {
+          "value": 4,
+          "defense": 0,
+          "noncom": 0,
+          "edge": false,
+          "damageMultiplier": 0,
+          "label": ""
+        },
+        "agl": {
+          "value": 5,
+          "defense": 0,
+          "noncom": 0,
+          "edge": false,
+          "damageMultiplier": 0,
+          "label": ""
+        },
+        "res": {
+          "value": 2,
+          "defense": 0,
+          "noncom": 0,
+          "edge": false,
+          "damageMultiplier": 0,
+          "label": ""
+        },
+        "vig": {
+          "value": 1,
+          "defense": 0,
+          "noncom": 0,
+          "edge": false,
+          "damageMultiplier": 0,
+          "label": ""
+        },
+        "ego": {
+          "value": 1,
+          "defense": 0,
+          "noncom": 0,
+          "edge": false,
+          "damageMultiplier": 0,
+          "label": ""
+        },
+        "log": {
+          "value": 2,
+          "defense": 0,
+          "noncom": 0,
+          "edge": false,
+          "damageMultiplier": 0,
+          "label": ""
+        }
+      },
+      "health": {
+        "value": 48,
+        "max": 0
+      },
+      "healthDamageReduction": 0,
+      "focus": {
+        "value": 25,
+        "max": 0
+      },
+      "focusDamageReduction": 0,
+      "karma": {
+        "value": 3,
+        "max": 0
+      },
+      "codename": "Aranha de Teste",
+      "realname": "Fulano de Tal",
+      "height": "",
+      "weight": "",
+      "gender": "",
+      "eyes": "",
+      "hair": "",
+      "size": "average",
+      "distinguishingFeatures": "",
+      "teams": "",
+      "history": "",
+      "personality": "",
+      "actorSizes": {
+        "microscopic": {
+          "label": "MARVEL_MULTIVERSE.Size.Microscopic"
+        },
+        "miniature": {
+          "label": "MARVEL_MULTIVERSE.Size.Miniature"
+        },
+        "tiny": {
+          "label": "MARVEL_MULTIVERSE.Size.Tiny"
+        },
+        "little": {
+          "label": "MARVEL_MULTIVERSE.Size.Little"
+        },
+        "small": {
+          "label": "MARVEL_MULTIVERSE.Size.Small"
+        },
+        "average": {
+          "label": "MARVEL_MULTIVERSE.Size.Average"
+        },
+        "big": {
+          "label": "MARVEL_MULTIVERSE.Size.Big"
+        },
+        "huge": {
+          "label": "MARVEL_MULTIVERSE.Size.Huge"
+        },
+        "gigantic": {
+          "label": "MARVEL_MULTIVERSE.Size.Gigantic"
+        },
+        "titanic": {
+          "label": "MARVEL_MULTIVERSE.Size.Titanic"
+        },
+        "gargantuan": {
+          "label": "MARVEL_MULTIVERSE.Size.Gargantuan"
+        }
+      },
+      "movement": {
+        "run": {
+          "label": "MARVEL_MULTIVERSE.Movement.Run",
+          "value": 5,
+          "noncom": 5,
+          "active": true,
+          "rankMode": "",
+          "calc": ""
+        },
+        "climb": {
+          "label": "MARVEL_MULTIVERSE.Movement.Climb",
+          "value": 5,
+          "noncom": 5,
+          "active": true,
+          "rankMode": "",
+          "calc": ""
+        },
+        "swim": {
+          "label": "MARVEL_MULTIVERSE.Movement.Swim",
+          "value": 5,
+          "noncom": 5,
+          "active": true,
+          "rankMode": "",
+          "calc": ""
+        },
+        "jump": {
+          "label": "MARVEL_MULTIVERSE.Movement.Jump",
+          "value": 5,
+          "noncom": 5,
+          "active": true,
+          "rankMode": "",
+          "calc": ""
+        },
+        "flight": {
+          "label": "MARVEL_MULTIVERSE.Movement.Flight",
+          "value": 5,
+          "noncom": 5,
+          "active": false,
+          "rankMode": "",
+          "calc": ""
+        },
+        "glide": {
+          "label": "MARVEL_MULTIVERSE.Movement.Glide",
+          "value": 5,
+          "noncom": 5,
+          "active": false,
+          "rankMode": "",
+          "calc": ""
+        },
+        "swingline": {
+          "label": "MARVEL_MULTIVERSE.Movement.Swingline",
+          "value": 5,
+          "noncom": 5,
+          "active": false,
+          "rankMode": "",
+          "calc": ""
+        },
+        "levitation": {
+          "label": "MARVEL_MULTIVERSE.Movement.Levitation",
+          "value": 5,
+          "noncom": 5,
+          "active": false,
+          "rankMode": "",
+          "calc": ""
+        }
+      },
+      "base": "",
+      "occupations": [],
+      "weapons": [],
+      "origins": [],
+      "gear": [],
+      "tags": [],
+      "traits": [],
+      "powers": {
+        "basic": [],
+        "elementalControl": [],
+        "healing": [],
+        "illusion": [],
+        "luck": [],
+        "magic": [],
+        "martialArts": [],
+        "meleeWeapons": [],
+        "narrative": [],
+        "omniversalTravel": [],
+        "phasing": [],
+        "plasticity": [],
+        "powerControl": [],
+        "rangedWeapons": [],
+        "resize": [],
+        "shieldBearer": [],
+        "sixthSense": [],
+        "spiderPowers": [],
+        "superSpeed": [],
+        "superStrength": [],
+        "tactics": [],
+        "telekinesis": [],
+        "telepathy": [],
+        "teleportation": [],
+        "translation": [],
+        "weatherControl": []
+      },
+      "reach": 1,
+      "defaultElement": "",
+      "autoResources": true,
+      "heroic": true,
+      "powerTraitSwaps": 0,
+      "extraPoints": 0,
+      "activityLog": [
+        {
+          "ts": 0,
+          "type": "damage",
+          "delta": -12,
+          "text": "Perdeu 12 de Saúde: 60 → 48 (Capanga)"
+        },
+        {
+          "ts": 0,
+          "type": "focus",
+          "delta": -5,
+          "text": "Gastou 5 de Foco: 30 → 25 (Webslinging)"
+        }
+      ],
+      "teamManeuver": {
+        "maneuverType": ""
+      }
+    },
+    "items": [
+      {
+        "name": "Extreme Appearance (comum na forma gama)",
+        "type": "tag",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "origin"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "",
+          "rarity": "",
+          "multiple": false
+        },
+        "effects": []
+      },
+      {
+        "name": "Green Door",
+        "type": "tag",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "origin"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "Só mutantes gama (gamma mutates)",
+          "rarity": "",
+          "multiple": false
+        },
+        "effects": []
+      },
+      {
+        "name": "Immunity (Gamma Radiation)",
+        "type": "tag",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "origin"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "Pode ser repetida",
+          "rarity": "",
+          "multiple": true
+        },
+        "effects": []
+      },
+      {
+        "name": "Radioactive",
+        "type": "tag",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "origin"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "",
+          "rarity": "",
+          "multiple": false
+        },
+        "effects": []
+      },
+      {
+        "name": "Weird",
+        "type": "trait",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "origin"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "",
+          "multiple": false
+        },
+        "effects": []
+      },
+      {
+        "name": "Weird Science: Gamma Mutate",
+        "type": "origin",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "examples": "",
+          "suggestedOccupation": "",
+          "suggestedTags": [],
+          "minimumRank": 0,
+          "tags": [
+            {
+              "name": "Extreme Appearance",
+              "note": "comum na forma gama"
+            },
+            {
+              "name": "Green Door"
+            },
+            {
+              "name": "Immunity",
+              "note": "Gamma Radiation"
+            },
+            {
+              "name": "Radioactive"
+            }
+          ],
+          "traits": [
+            {
+              "name": "Weird"
+            }
+          ],
+          "powers": [],
+          "limitation": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Mentor",
+        "type": "tag",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "occupation"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "Pode ser repetida",
+          "rarity": "",
+          "multiple": true
+        },
+        "effects": []
+      },
+      {
+        "name": "Obligation (School)",
+        "type": "tag",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "occupation"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "Pode ser repetida em categorias diferentes",
+          "rarity": "",
+          "multiple": true
+        },
+        "effects": []
+      },
+      {
+        "name": "Quick Learner",
+        "type": "trait",
+        "img": null,
+        "sort": 0,
+        "flags": {
+          "mmrpg": {
+            "granted": "occupation"
+          }
+        },
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "restriction": "",
+          "multiple": false
+        },
+        "effects": []
+      },
+      {
+        "name": "Student",
+        "type": "occupation",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "examples": "",
+          "tags": [
+            {
+              "name": "Mentor"
+            },
+            {
+              "name": "Obligation",
+              "note": "School"
+            }
+          ],
+          "traits": [
+            {
+              "name": "Quick Learner"
+            }
+          ]
+        },
+        "effects": []
+      },
+      {
+        "name": "Spider-Sense",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Spider-Powers",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Wallcrawling",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Spider-Powers",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Webcasting",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Spider-Powers",
+          "prerequisites": "",
+          "action": "Padrão",
+          "trigger": "",
+          "duration": "Instantâneo",
+          "range": "10 casas",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Webslinging",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Spider-Powers",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 2,
+          "prereqPowers": [
+            "Webcasting"
+          ],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Spider-Strike",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Spider-Powers",
+          "prerequisites": "",
+          "action": "Padrão",
+          "trigger": "",
+          "duration": "Instantâneo",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Spider-Dodge",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Spider-Powers",
+          "prerequisites": "",
+          "action": "Reação",
+          "trigger": "Alguém realiza um ataque de Agilidade contra o personagem",
+          "duration": "Instantâneo",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Mighty 1",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Basic",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": true,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Mighty 2",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Basic",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 2,
+          "prereqPowers": [
+            "Mighty 1"
+          ],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": true,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Sturdy 1",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Basic",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": true,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Evasion",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Basic",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": true,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      },
+      {
+        "name": "Heightened Senses 1",
+        "type": "power",
+        "img": null,
+        "sort": 0,
+        "flags": {},
+        "system": {
+          "description": "",
+          "size": "",
+          "quantity": 1,
+          "ability": "",
+          "attack": false,
+          "formula": "{1d6,1dm,1d6}",
+          "powerSet": "Basic",
+          "prerequisites": "",
+          "action": "",
+          "trigger": "",
+          "duration": "Permanente",
+          "range": "",
+          "cost": "",
+          "effect": "",
+          "modifiers": [],
+          "numbered": 0,
+          "attackTarget": "",
+          "attackRange": 0,
+          "attackKind": "",
+          "damageType": "",
+          "attackEdgeMode": "",
+          "attackMultiplier": 0,
+          "subSet": "",
+          "minRank": 0,
+          "prereqPowers": [],
+          "prereqAny": [],
+          "prereqTags": [],
+          "prereqTraits": [],
+          "prereqOrigins": [],
+          "prereqOther": [],
+          "focusCost": 0,
+          "focusVariable": false,
+          "specialTraining": false,
+          "narrative": false,
+          "limitation": false,
+          "examples": "",
+          "source": "",
+          "isElemental": false,
+          "element": ""
+        },
+        "effects": []
+      }
+    ],
+    "effects": [],
+    "flags": {
+      "mmrpg": {}
+    }
+  }
+}

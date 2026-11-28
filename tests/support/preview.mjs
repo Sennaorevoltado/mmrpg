@@ -13,6 +13,9 @@ import { renderTemplate, ROOT, ChatMessage } from "./foundry-stub.mjs";
 
 const out = path.resolve(process.argv[2] ?? "preview");
 const hostile = process.argv.includes("--hostile");
+// --content <arquivo>: carrega no mundo de mentira um arquivo de conteúdo (formato do botão Importar conteúdo).
+const contentFlag = process.argv.indexOf("--content");
+const contentFile = contentFlag > -1 ? process.argv[contentFlag + 1] : null;
 fs.mkdirSync(out, { recursive: true });
 
 const sys = await loadSystem();
@@ -26,16 +29,40 @@ const avatar = (bg, fg) =>
 
 const power = (name, set, system = {}) => ({ name, type: "power", system: { powerSet: set, ...system } });
 
+// Itens de exemplo no mundo (para os seletores e a biblioteca de poderes). Com --content, vem do arquivo.
+if (contentFile) {
+  const content = JSON.parse(fs.readFileSync(contentFile, "utf8"));
+  for (const item of content.items) await Item.create({ name: item.name, type: item.type, system: item.system });
+} else {
+  const world = [
+    { name: "Mutação", type: "origin", system: { traits: [{ name: "Durão" }], tags: [{ name: "Urbano" }] } },
+    { name: "Treinamento Especial", type: "origin" },
+    { name: "Estudante", type: "occupation" },
+    { name: "Detetive", type: "occupation" },
+    { name: "Durão", type: "trait" },
+    { name: "Reflexos Rápidos", type: "trait" },
+    { name: "Urbano", type: "tag" },
+    { name: "Herói de Rua", type: "tag" },
+    power("Super-Força 1", "Super-Strength", { cost: "1", focusCost: 1 }),
+    power("Super-Força 2", "Super-Strength", { minRank: 2, prereqPowers: ["Super-Força 1"] }),
+    power("Super-Força 3", "Super-Strength", { minRank: 4, prereqPowers: ["Super-Força 2"] }),
+    power("Voo 1", "Basic", { focusCost: 2, focusVariable: true }),
+    power("Telepatia Básica", "Telepathy", { prereqTags: ["Mental"] }),
+    power("Destino Cósmico", "Narrative", { narrative: true }),
+  ];
+  for (const item of world) await Item.create(item);
+}
+
 const hero = new CONFIG.Actor.documentClass({
   name: "Aranha de Teste",
   type: "character",
   img: avatar("#4a4a62", "#b9b9d0"),
   system: {
     attributes: { rank: { value: 3 } },
-    abilities: { mle: { value: 4 }, agl: { value: 5 }, res: { value: 2 }, vig: { value: 3 }, ego: { value: 1 }, log: { value: 2 } },
-    health: { value: 38, max: 50 },
-    focus: { value: 12, max: 20 },
-    karma: { value: 3, max: 3 },
+    abilities: { mle: { value: 4 }, agl: { value: 5 }, res: { value: 2 }, vig: { value: 1 }, ego: { value: 1 }, log: { value: 2 } },
+    health: { value: 45 },
+    focus: { value: 22 },
+    karma: { value: 2 },
     realname: "Fulano de Tal",
     gender: "Livre",
     height: "1,75 m",
@@ -51,16 +78,17 @@ const hero = new CONFIG.Actor.documentClass({
     movement: { flight: { active: true } },
   },
   items: [
-    power("Ataque Surpresa", "Basic", { ability: "mle", cost: "1", damageType: "health", description: "<p>Descrição.</p>" }),
+    power("Ataque Surpresa", "Basic", { ability: "mle", attack: true, cost: "1", damageType: "health", description: "<p>Descrição.</p>" }),
     power("Esquiva", "Basic", { ability: "agl" }),
-    power("Descarga", "Elemental Control", { ability: "ego", cost: "2", isElemental: true, element: "electricity", damageType: "focus" }),
+    power("Descarga", "Elemental Control", { ability: "ego", attack: true, cost: "2", focusCost: 2, isElemental: true, element: "electricity", damageType: "focus" }),
     power("Escudo de Energia", "Elemental Control", { cost: "3" }),
     power("Teia Resistente", "Spider-Powers", { ability: "agl", cost: "1" }),
     { name: "Reflexos Rápidos", type: "trait", system: { description: "<p>Sempre o primeiro.</p>" } },
     { name: "Durão", type: "trait" },
     { name: "Urbano", type: "tag" },
     { name: "Herói de Rua", type: "tag" },
-    { name: "Escudo Improvisado", type: "weapon", system: { ability: "mle" } },
+    { name: "Escudo Improvisado", type: "weapon", system: { ability: "mle", attack: true, damageMultiplierBonus: "+1" } },
+    { name: "Pistola (Pistol)", type: "weapon", system: { ability: "agl", attack: true, kind: "ranged", range: "10", damageMultiplierBonus: "+1" } },
     { name: "Corda", type: "item", system: { quantity: 2 } },
     { name: "Comunicador", type: "item" },
     { name: "Mutação", type: "origin" },
@@ -70,13 +98,12 @@ const hero = new CONFIG.Actor.documentClass({
       type: "form",
       system: {
         kind: "suit",
-        active: true,
-        activatedAt: 1,
+        active: false,
+        activatedAt: 0,
         rank: { mode: "set", value: 5 },
         restrictions: "Precisa de energia no reator",
         changes: [
           { key: "system.health.max", type: "add", value: "20" },
-          { key: "system.abilities.res.value", type: "upgrade", value: "6" },
         ],
         powers: [{ name: "Flight 2" }, { name: "Elemental Blast", note: "Energy" }, { name: "Sturdy 1" }],
         traits: [{ name: "Tech Reliance" }],
@@ -89,6 +116,13 @@ const hero = new CONFIG.Actor.documentClass({
     { name: "Simbionte", type: "form", system: { kind: "transformation", rank: { mode: "add", value: 2 } } },
   ],
 });
+
+// Uma sessão de jogo de mentira: dano, gasto de Foco, condições e rolagens (para o histórico e as abas).
+await hero.logHistory({ type: "roll", text: "Teste de Agilidade (Esquiva): 15 (dados 4 · 3 · 3; Marvel 3)" });
+await hero.applyDamage(15, "health", { source: "Rinoceronte" });
+await hero.spendFocus(8, { reason: "Descarga" });
+await hero.setCondition("bleeding", true);
+await hero.logHistory({ type: "roll", text: "Teste de Corpo a Corpo: 22 (dados 6 · M · 6; Marvel M) Fantástico Supremo (6, M, 6)" });
 
 const npc = new CONFIG.Actor.documentClass({
   name: "Brutamontes",
@@ -124,12 +158,18 @@ const core = hostile ? fs.readFileSync(new URL("./preview-core.css", import.meta
 const withLocalPaths = (html) =>
   html
     .replaceAll('src="systems/mmrpg/', `src="file://${ROOT}/`)
+    // Os ícones de condição (icons/svg/*.svg) são do Foundry: na prévia viram um círculo.
+    .replace(/src="icons\/svg\/[^"]+"/g, `src="${statusDot}"`)
     // O <file-picker> é do Foundry (campo de texto com botão de procurar): aqui vira um campo simples.
     .replace(/<file-picker[^>]*name="([^"]+)"[^>]*value="([^"]*)"[^>]*><\/file-picker>/g, '<input type="text" name="$1" value="$2"/>');
 
+const statusDot =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#8b0502"/><circle cx="12" cy="12" r="4" fill="#fff2ec"/></svg>');
+
 /** Ícones do Font Awesome (que o Foundry traz) trocados por símbolos simples. */
 const iconCss = `.fas::before{font-style:normal;font-family:Arial,sans-serif;font-weight:bold}
-.fa-toggle-on::before{content:"\\25CF"}.fa-toggle-off::before{content:"\\25CB"}.fa-plus::before{content:"+"}.fa-edit::before{content:"\\270E"}.fa-trash::before{content:"\\2715"}.fa-times::before{content:"\\2715"}.fa-check::before{content:"\\2713"}`;
+.fa-toggle-on::before{content:"\\25CF"}.fa-circle-check::before{content:"\\2713"}.fa-circle-xmark::before{content:"\\2715"}.fa-triangle-exclamation::before{content:"!"}.fa-circle-info::before{content:"i"}.fa-burst::before{content:"\\2738"}.fa-heart-pulse::before{content:"\\2665"}.fa-brain::before{content:"\\2699"}.fa-star::before{content:"\\2605"}.fa-bolt::before{content:"\\26A1"}.fa-dice::before{content:"\\2684"}.fa-bed::before{content:"z"}.fa-couch::before{content:"~"}.fa-kit-medical::before{content:"+"}.fa-spa::before{content:"*"}.fa-rotate::before{content:"\\21BB"}.fa-arrow-up::before{content:"\\2191"}.fa-eraser::before{content:"\\232B"}.fa-file-export::before{content:"\\2197"}.fa-file-import::before{content:"\\2199"}.fa-note-sticky::before{content:"\\270E"}.fa-toggle-off::before{content:"\\25CB"}.fa-plus::before{content:"+"}.fa-edit::before{content:"\\270E"}.fa-trash::before{content:"\\2715"}.fa-times::before{content:"\\2715"}.fa-check::before{content:"\\2713"}`;
 
 /** Envolve o formulário da ficha na "janela" do Foundry. */
 function windowHtml({ title, classes, width, height, body, tab }) {
@@ -137,7 +177,7 @@ function windowHtml({ title, classes, width, height, body, tab }) {
 ${fontFaces}
 ${iconCss}
 ${core}
-${hostile ? "" : "body{margin:0;background:#2b2b30}.tab{display:none}.tab.active{display:block}.flexrow{display:flex;flex-direction:row;flex-wrap:wrap}.flexcol{display:flex;flex-direction:column}.window-app{margin:8px;display:flex;flex-direction:column;width:" + width + "px;height:" + height + "px}.window-content{flex:1;overflow-y:auto}"}
+${hostile ? "" : "*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#2b2b30}.tab{display:none}.tab.active{display:block}.flexrow{display:flex;flex-direction:row;flex-wrap:wrap}.flexcol{display:flex;flex-direction:column}.window-app{margin:8px;display:flex;flex-direction:column;width:" + width + "px;height:" + height + "px}.window-content{flex:1;overflow-y:auto;padding:8px}"}
 .window-app { width: ${width}px; height: ${height}px; }
 ${css}
 </style></head><body>
@@ -170,6 +210,10 @@ async function sheetPage(name, SheetClass, doc, { tab, title } = {}) {
 }
 
 await sheetPage("personagem-poderes", MarvelMultiverseCharacterSheet, hero, { tab: "abilities" });
+await sheetPage("personagem-construcao", MarvelMultiverseCharacterSheet, hero, { tab: "build" });
+await sheetPage("personagem-combate", MarvelMultiverseCharacterSheet, hero, { tab: "combat" });
+await sheetPage("personagem-condicoes", MarvelMultiverseCharacterSheet, hero, { tab: "conditions" });
+await sheetPage("personagem-historico", MarvelMultiverseCharacterSheet, hero, { tab: "history" });
 await sheetPage("personagem-biografia", MarvelMultiverseCharacterSheet, hero, { tab: "biography" });
 await sheetPage("personagem-equipamento", MarvelMultiverseCharacterSheet, hero, { tab: "gear" });
 await sheetPage("personagem-efeitos", MarvelMultiverseCharacterSheet, hero, { tab: "effects" });

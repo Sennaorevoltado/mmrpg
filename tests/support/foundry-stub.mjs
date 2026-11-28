@@ -215,8 +215,13 @@ class EmbeddedDataField extends DataField {
 class DataModel {
   constructor(data = {}, { parent = null } = {}) {
     this.parent = parent;
-    this._source = this.constructor.schema.clean(data);
+    // Como no Foundry, os dados de origem passam por `migrateData` antes de serem conferidos.
+    this._source = this.constructor.schema.clean(this.constructor.migrateData(deepClone(data)));
     this.#build();
+  }
+
+  static migrateData(source) {
+    return source;
   }
 
   static get schema() {
@@ -410,6 +415,10 @@ class BaseDocument {
   get documentName() {
     return this.constructor.documentName;
   }
+  /** Dados de origem (sem os valores calculados), como `Document#_source`. */
+  get _source() {
+    return { name: this.name, system: this.system._source };
+  }
   get uuid() {
     return this.parent ? `${this.parent.uuid}.${this.constructor.documentName}.${this.id}` : `${this.constructor.documentName}.${this.id}`;
   }
@@ -419,6 +428,10 @@ class BaseDocument {
   getFlag(scope, key) {
     return getProperty(this.flags, `${scope}.${key}`);
   }
+  async _preUpdate() {
+    return true;
+  }
+  _onUpdate() {}
   getRollData() {
     return deepClone(this.system.liveObject());
   }
@@ -498,12 +511,42 @@ class BaseDocument {
     return ids;
   }
 
-  async update(changes) {
+  /** As condições ligadas (um efeito de status ligado e não desativado conta). */
+  get statuses() {
+    const out = new Set();
+    for (const effect of this.effects) {
+      if (effect.disabled) continue;
+      for (const id of effect.statuses ?? []) out.add(id);
+    }
+    return out;
+  }
+
+  /** Liga, desliga ou alterna uma condição, como `Actor#toggleStatusEffect` do Foundry. */
+  async toggleStatusEffect(statusId, { active } = {}) {
+    const known = (CONFIG.statusEffects ?? []).find((s) => s.id === statusId);
+    if (!known) return false;
+    const existing = this.effects.find((e) => (e.statuses ?? []).includes(statusId));
+    const want = active === undefined ? !existing : !!active;
+    if (!want) {
+      if (!existing) return false;
+      await this.deleteEmbeddedDocuments("ActiveEffect", [existing.id]);
+      return false;
+    }
+    if (existing) return true;
+    const [effect] = await this.createEmbeddedDocuments("ActiveEffect", [
+      { name: game.i18n.localize(known.name), img: known.img, statuses: [statusId], flags: { core: { statusId } } },
+    ]);
+    return effect;
+  }
+
+  async update(changes, options = {}) {
     const expanded = expandObject(changes);
+    await this._preUpdate(expanded, options, game.user.id);
     const { system, ...rest } = expanded;
     mergeObject(this, rest);
     if (system) this.system.updateSource(system);
     this.prepareData();
+    this._onUpdate(expanded, options, game.user.id);
     return this;
   }
 }
@@ -838,10 +881,28 @@ export function installFoundry({ lang = "pt-BR", generation = 14 } = {}) {
   g.ActiveEffect = ActiveEffect;
   g.ActorSheet = ActorSheet;
   g.ItemSheet = ItemSheet;
-  g.Hooks = { once() {}, on() {}, callAll() {} };
+  const hooks = [];
+  g.Hooks = {
+    once() {},
+    on(name, fn) {
+      hooks.push({ name, fn });
+    },
+    callAll(name, ...args) {
+      for (const hook of hooks) if (hook.name === name) hook.fn(...args);
+    },
+    registered: hooks,
+  };
 
   g.foundry = {
-    utils: { randomID, deepClone, getProperty, setProperty, mergeObject, expandObject },
+    utils: {
+      randomID,
+      deepClone,
+      getProperty,
+      setProperty,
+      mergeObject,
+      expandObject,
+      hasProperty: (obj, key) => getProperty(obj, key) !== undefined,
+    },
     abstract: { DataModel, TypeDataModel },
     data: { fields: { DataField, StringField, HTMLField, NumberField, BooleanField, ObjectField, SchemaField, ArrayField, EmbeddedDataField } },
     dice: { terms: { Die, PoolTerm, ParentheticalTerm } },
@@ -856,6 +917,7 @@ export function installFoundry({ lang = "pt-BR", generation = 14 } = {}) {
   };
 
   g.CONFIG = {
+    statusEffects: [],
     Actor: { dataModels: {}, documentClass: Actor },
     Item: { dataModels: {}, documentClass: Item },
     ChatMessage: {},

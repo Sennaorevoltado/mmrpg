@@ -1,7 +1,22 @@
 import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
-import { legacySheets, rootOf } from "../helpers/compat.mjs";
+import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
 import { grantItemData } from "../helpers/grants.mjs";
+import { downloadCharacter, importCharacterFromFile } from "../helpers/character-io.mjs";
+import { battleMultiplier } from "../helpers/settings.mjs";
+import { focusSpendLimit } from "../helpers/rules.mjs";
+import { askNumber } from "../helpers/vitals.mjs";
+import {
+  attackRows,
+  buildSummary,
+  conditionRows,
+  conditionSummary,
+  defenseRows,
+  historyRows,
+  poolRows,
+  powerLibrary,
+  worldChoices,
+} from "../helpers/sheet-data.mjs";
 
 const { ActorSheet } = legacySheets();
 
@@ -85,7 +100,53 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     context.rollData = context.actor.getRollData();
     context.effects = prepareActiveEffectCategories(this.actor.allApplicableEffects());
 
+    if (this.actor.type === "character") this._prepareAutomation(context);
+
     return context;
+  }
+
+  /**
+   * Dados das abas Construção, Combate, Condições e Histórico.
+   * @param {object} context
+   * @protected
+   */
+  _prepareAutomation(context) {
+    const actor = this.actor;
+    context.build = buildSummary(actor);
+    context.autoHint = game.i18n.format("MARVEL_MULTIVERSE.Sheet.AutoResourcesHint", { mult: battleMultiplier() });
+    context.worldOrigins = worldChoices("origin");
+    context.worldOccupations = worldChoices("occupation");
+    context.worldTraits = worldChoices("trait");
+    context.worldTags = worldChoices("tag");
+    context.library = powerLibrary(actor);
+    context.pools = poolRows(actor);
+    context.defenses = defenseRows(actor);
+    context.attacks = attackRows(actor);
+    context.focusLimitText = game.i18n.format("MARVEL_MULTIVERSE.Combat.FocusLimit", { limit: focusSpendLimit(actor.system.attributes.rank.value) });
+    context.conditions = conditionRows(actor);
+    context.conditionSummary = conditionSummary(actor);
+    context.history = historyRows(actor.system.activityLog);
+  }
+
+  /** Botões da barra da janela: exportar e importar o personagem em JSON. */
+  _getHeaderButtons() {
+    const buttons = super._getHeaderButtons?.() ?? [];
+    if (!this.actor.isOwner || this.actor.type !== "character") return buttons;
+    return [
+      {
+        label: localize("MARVEL_MULTIVERSE.Sheet.Export"),
+        class: "mm-export-json",
+        icon: "fas fa-file-export",
+        onclick: () => downloadCharacter(this.actor),
+      },
+      {
+        label: localize("MARVEL_MULTIVERSE.Sheet.Import"),
+        class: "mm-import-json",
+        icon: "fas fa-file-import",
+        onclick: () => importCharacterFromFile(this.actor),
+      },
+      ...buttons,
+    ];
   }
 
   /**
@@ -186,6 +247,12 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       if (event.target.matches?.('select[name="system.size"]')) this._onSizeChange(event);
     });
 
+    // Campos que só servem à tela (quantidade, seletor, filtros) não gravam nada na ficha.
+    for (const el of root.querySelectorAll(".mm-amount, .mm-pick-select, .mm-lib-search, .mm-lib-set, .mm-lib-available")) {
+      el.addEventListener("change", (event) => event.stopPropagation());
+    }
+    this._activateLibrary(root);
+
     // Itens podem ser arrastados (para a barra de macros ou para outra ficha).
     if (this.actor.isOwner) {
       for (const li of root.querySelectorAll("li.item")) {
@@ -194,6 +261,113 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
         li.addEventListener("dragstart", (event) => this._onDragStart(event), false);
       }
     }
+  }
+
+  /**
+   * Filtros da biblioteca de poderes: texto, conjunto e "só os que posso escolher". O estado dos filtros
+   * sobrevive às atualizações da ficha.
+   * @param {HTMLElement} root
+   * @protected
+   */
+  _activateLibrary(root) {
+    const search = root.querySelector(".mm-lib-search");
+    const set = root.querySelector(".mm-lib-set");
+    const available = root.querySelector(".mm-lib-available");
+    if (!search || !set || !available) return;
+    const state = (this._libraryFilter ??= { text: "", set: "", available: false });
+    search.value = state.text;
+    set.value = state.set;
+    available.checked = state.available;
+
+    const apply = () => {
+      state.text = search.value.trim().toLowerCase();
+      state.set = set.value;
+      state.available = !!available.checked;
+      let shown = 0;
+      for (const row of root.querySelectorAll(".mm-lib-row")) {
+        const visible =
+          (!state.text || row.dataset.key.includes(state.text)) &&
+          (!state.set || row.dataset.set === state.set) &&
+          (!state.available || row.dataset.status === "ok");
+        row.hidden = !visible;
+        if (visible) shown++;
+      }
+      const empty = root.querySelector(".mm-lib-empty");
+      if (empty) empty.hidden = shown > 0;
+    };
+    for (const el of [search, set, available]) {
+      el.addEventListener("input", apply);
+      el.addEventListener("change", apply);
+    }
+    apply();
+  }
+
+  /**
+   * Quantidade digitada ao lado do botão (ou pergunta, se estiver vazia).
+   * @param {HTMLElement} button
+   * @param {string} label
+   * @returns {Promise<number|null>}
+   * @protected
+   */
+  async _amountFor(button, label) {
+    const input = button.closest(".mm-pool")?.querySelector(".mm-amount");
+    const typed = Number(input?.value);
+    if (Number.isFinite(typed) && typed > 0) {
+      input.value = "";
+      return Math.trunc(typed);
+    }
+    const asked = await askNumber({ title: this.actor.name, label, value: 0 });
+    return asked && asked > 0 ? Math.trunc(asked) : null;
+  }
+
+  /**
+   * Botões de Saúde, Foco e Karma da aba Combate.
+   * @param {HTMLElement} button
+   * @protected
+   */
+  async _onVitalClick(button) {
+    const { action, pool } = button.dataset;
+    const actor = this.actor;
+    const label = localize("MARVEL_MULTIVERSE.Combat.Amount");
+    switch (action) {
+      case "damage": {
+        const amount = await this._amountFor(button, label);
+        if (amount) await actor.applyDamage(amount, "health");
+        break;
+      }
+      case "heal": {
+        if (pool === "karma") return actor.heal("karma", 1);
+        const amount = await this._amountFor(button, label);
+        if (amount) await actor.heal(pool, amount);
+        break;
+      }
+      case "spend": {
+        if (pool === "karma") return actor.spendKarma(1);
+        const amount = await this._amountFor(button, label);
+        if (amount) await actor.spendFocus(amount);
+        break;
+      }
+      case "recover":
+        return actor.recover(pool);
+      case "rest":
+        return actor.rest({ restHours: toInt(button.dataset.hours, 1) });
+      case "sleep":
+        return actor.rest({ sleepHours: toInt(button.dataset.hours, 8) });
+      case "restore":
+        return actor.restoreAll();
+    }
+  }
+
+  /**
+   * Adiciona à ficha um item do mundo (origem, ocupação, traço, tag ou poder), com o que ele concede.
+   * @param {string} id
+   * @param {Event} event
+   * @protected
+   */
+  async _addWorldItem(id, event) {
+    const item = id ? game.items.get(id) : null;
+    if (!item) return [];
+    return this._onDropItemCreate(item.toObject(), event);
   }
 
   /**
@@ -206,7 +380,29 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     const pick = (selector) => target.closest?.(selector);
 
     let el;
-    if ((el = pick(".form-toggle"))) {
+    if ((el = pick(".mm-vital"))) {
+      event.preventDefault();
+      this._onVitalClick(el);
+    } else if ((el = pick(".mm-condition-toggle"))) {
+      event.preventDefault();
+      this.actor.setCondition(el.dataset.condition);
+    } else if ((el = pick(".mm-pick-add"))) {
+      event.preventDefault();
+      const select = el.closest(".mm-picker")?.querySelector(".mm-pick-select");
+      this._addWorldItem(select?.value, event);
+    } else if ((el = pick(".lib-add"))) {
+      event.preventDefault();
+      this._addWorldItem(el.closest(".mm-lib-row")?.dataset.id, event);
+    } else if ((el = pick(".mm-history-clear"))) {
+      event.preventDefault();
+      confirmDialog({ title: localize("MARVEL_MULTIVERSE.History.Title"), content: localize("MARVEL_MULTIVERSE.History.ClearConfirm") }).then((ok) => ok && this.actor.clearHistory());
+    } else if ((el = pick(".mm-export"))) {
+      event.preventDefault();
+      downloadCharacter(this.actor);
+    } else if ((el = pick(".mm-import"))) {
+      event.preventDefault();
+      importCharacterFromFile(this.actor);
+    } else if ((el = pick(".form-toggle"))) {
       event.preventDefault();
       const id = el.closest(".item")?.dataset.itemId;
       const form = id ? this.actor.items.get(id) : null;
@@ -286,7 +482,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
    * @param {"trait"|"tag"|"power"} type
    * @protected
    */
-  async _grantItems(entries = [], type) {
+  async _grantItems(entries = [], type, { granted = "" } = {}) {
     const have = new Set(this.actor.items.map((i) => `${i.type}:${i.name.toLowerCase()}`));
     const toCreate = [];
 
@@ -296,6 +492,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       const key = `${type}:${data.name.toLowerCase()}`;
       if (have.has(key) && !data.system.multiple) continue;
       have.add(key);
+      // O que a origem ou a ocupação dá não gasta escolha de poder nem de traço na construção.
+      if (granted) foundry.utils.setProperty(data, "flags.mmrpg.granted", granted);
       toCreate.push(data);
     }
 
@@ -322,9 +520,10 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     }
 
     if (itemData.type === "occupation" || itemData.type === "origin") {
-      await this._grantItems(itemData.system?.tags, "tag");
-      await this._grantItems(itemData.system?.traits, "trait");
-      if (itemData.type === "origin") await this._grantItems(itemData.system?.powers, "power");
+      const granted = itemData.type;
+      await this._grantItems(itemData.system?.tags, "tag", { granted });
+      await this._grantItems(itemData.system?.traits, "trait", { granted });
+      if (itemData.type === "origin") await this._grantItems(itemData.system?.powers, "power", { granted });
     }
 
     if (itemData.type === "trait") {

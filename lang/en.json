@@ -158,18 +158,33 @@
       "Edit": "Edit effect",
       "Delete": "Delete effect"
     },
+    "Roll": {
+      "total": "Total",
+      "edgeApplied": "Edge",
+      "troubleApplied": "Trouble",
+      "kept": "kept",
+      "discarded": "discarded"
+    },
     "Damage": {
       "title": "Damage",
       "button": "Damage",
-      "generic": "{amount} damage to {type}",
-      "target": "{name}: {amount} damage to {type}",
-      "breakdown": "Marvel die {die} x {net} (multiplier {multiplier} - damage reduction {reduction}) + {ability} {score}",
+      "to": "damage to {type}",
+      "badgeFantastic": "Fantastic ×2",
+      "calc": "Marvel die {die} × {net} + {ability} {score} = {base}",
+      "calcReduced": "Marvel die {die} × {net} (multiplier {multiplier} − Damage Reduction {reduction}) + {ability} {score} = {base}",
+      "calcFantastic": "Fantastic doubles the damage: {base} × 2 = {total}",
+      "calcBlocked": "Damage Reduction {reduction} leaves the multiplier at {net}: the attack does no damage.",
       "apply": "Apply",
       "noTarget": "Target a token or select one to apply the damage."
     },
     "Warn": {
       "noAbility": "Unknown ability for this roll.",
       "noDamageAbility": "This card is not an attack with a damage ability (Melee, Agility, Ego or Logic).",
+      "noRollActor": "Could not find the character who made this roll. Select their token and click Damage again.",
+      "noMarvelDie": "Could not read the Marvel die of this roll.",
+      "retroUsed": "This die already got Edge or Trouble. Each die only gets one.",
+      "retroNotYours": "Only the player who made the roll (or the GM) can apply Edge or Trouble to it.",
+      "chatActionFailed": "That did not work: {error}",
       "macroOwnedOnly": "Macros can only be made from an item that is on a character sheet.",
       "macroItemMissing": "Could not find the item \"{name}\" on a sheet. It was deleted, or the macro is old."
     },

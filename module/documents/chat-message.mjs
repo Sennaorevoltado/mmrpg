@@ -1,7 +1,16 @@
-import { MarvelMultiverseRoll } from "../dice/roll.mjs";
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
 import { rootOf } from "../helpers/compat.mjs";
-import { weaponMultiplier } from "../helpers/rules.mjs";
+import { damageOf, toInt, weaponMultiplier } from "../helpers/rules.mjs";
+import {
+  MARVEL_INDEX,
+  RETRO_MODIFIER,
+  activeResult,
+  applyRetro,
+  retroKind,
+  retroUsed,
+  rewriteFormula,
+  summarizeD616,
+} from "../helpers/d616.mjs";
 
 /** O grupo de dados {d6, dM, d6} de uma rolagem d616, ou null se não for uma. */
 export function d616Pool(roll) {
@@ -14,22 +23,25 @@ export function d616Pool(roll) {
   return pool.rolls[1]?.terms?.[0] instanceof MarvelDie ? pool : null;
 }
 
+/** Os três dados do grupo, na ordem {d6, dM, d6} (null onde faltar). */
+export function poolDice(pool) {
+  return [0, 1, 2].map((i) => pool?.rolls?.[i]?.dice?.[0] ?? pool?.rolls?.[i]?.terms?.[0] ?? null);
+}
+
 /** O dado Marvel do grupo mostra o resultado Fantástico (o "M")? */
 export function isFantasticPool(pool) {
-  const marvelDie = pool?.rolls?.[1]?.dice?.[0];
-  return !!marvelDie?.results?.some((r) => r.active && r.result === 1);
+  return summarizeD616(poolDice(pool)).fantastic;
 }
 
 /** Fantástico Supremo: 6, M, 6 (total 18). */
 export function isSupremePool(pool) {
-  if (!isFantasticPool(pool)) return false;
-  const [first, , third] = pool.rolls;
-  return first?.total === 6 && third?.total === 6;
+  return summarizeD616(poolDice(pool)).supreme;
 }
 
 /**
  * Dano de um ataque: dado Marvel x (multiplicador - Redução de Dano do alvo) + valor do atributo,
- * dobrado num Sucesso Fantástico. Se a Redução de Dano zera o multiplicador, não há dano.
+ * dobrado num Sucesso Fantástico. Se a Redução de Dano deixa o multiplicador abaixo de 1, não há dano
+ * (nem o do atributo).
  *
  * @param {object} input
  * @param {number} input.marvelValue    Resultado do dado Marvel (o "M" vale 6)
@@ -39,12 +51,110 @@ export function isSupremePool(pool) {
  * @param {boolean} [input.fantastic=false]
  * @returns {{net: number, dmg: number}}
  */
-export function computeDamage({ marvelValue, multiplier, reduction = 0, abilityScore, fantastic = false }) {
-  const net = multiplier - reduction;
-  let dmg = net === 0 ? 0 : marvelValue * net + abilityScore;
-  if (fantastic) dmg *= 2;
-  return { net, dmg: Math.max(0, dmg) };
+export function computeDamage(input) {
+  return damageOf(input);
 }
+
+/* -------------------------------------------- */
+/*  Edge e Trouble numa rolagem                 */
+/* -------------------------------------------- */
+
+/**
+ * Aplica Edge ou Trouble a um dos dados de uma rolagem d616 já feita, na própria rolagem
+ * (resultados, fórmula e total). Não mexe em mensagem nenhuma.
+ *
+ * @param {Roll} roll          A rolagem (use uma cópia: ela é alterada)
+ * @param {PoolTerm} pool      O grupo de dados da rolagem
+ * @param {number} dieIndex    0 = primeiro d6, 1 = dado Marvel, 2 = segundo d6
+ * @param {"edge"|"trouble"} action
+ * @param {number} rolledFace  Face que saiu na nova rolagem do dado
+ * @returns {{kept: "current"|"rolled", before: number, after: number, delta: number}}
+ */
+export function applyRetroToRoll(roll, pool, dieIndex, action, rolledFace) {
+  const die = poolDice(pool)[dieIndex];
+  if (!die) throw new Error("Dado não encontrado na rolagem.");
+  const marvel = dieIndex === MARVEL_INDEX;
+  const out = applyRetro(die.results, action, rolledFace, { marvel });
+  const modifier = RETRO_MODIFIER[action];
+
+  // O dado passa a mostrar "2d6kh" (ou "kl") com os dois resultados, um deles descartado.
+  die.results.splice(0, die.results.length, ...out.results);
+  die.number = 2;
+  die.modifiers = [modifier];
+  const expression = `2d${marvel ? "m" : "6"}${modifier}`;
+  if (Array.isArray(pool.terms)) pool.terms[dieIndex] = expression;
+  const subRoll = pool.rolls[dieIndex];
+  subRoll._formula = expression;
+  if (subRoll._total !== undefined) subRoll._total = out.after;
+
+  // O total da rolagem muda só pela diferença entre o resultado que ficou e o que estava.
+  const total = Number.isFinite(Number(roll._total)) ? Number(roll._total) : Number(roll.total);
+  roll._total = total + out.delta;
+  roll._formula = rewriteFormula(roll._formula ?? roll.formula, dieIndex, action);
+  return { kept: out.kept, before: out.before, after: out.after, delta: out.delta };
+}
+
+/* -------------------------------------------- */
+/*  Cartão de dano                              */
+/* -------------------------------------------- */
+
+/**
+ * Monta o HTML do cartão de dano (um bloco por alvo, ou um só se não há alvo).
+ *
+ * @param {object} input
+ * @param {string} input.attackerName
+ * @param {string} input.abilityName
+ * @param {number} input.abilityScore
+ * @param {string} input.typeName         "Saúde" ou "Foco"
+ * @param {string} input.damageType       "health" ou "focus"
+ * @param {number} input.marvelValue
+ * @param {boolean} input.fantastic
+ * @param {number} input.multiplier
+ * @param {Array<{uuid?:string, name:string, reduction:number}>} [input.targets]
+ * @returns {string}
+ */
+export function buildDamageCard({ attackerName, abilityName, abilityScore, typeName, damageType, marvelValue, fantastic, multiplier, targets = [] }) {
+  const i18n = game.i18n;
+  const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
+  const rowsFor = targets.length ? targets : [{ uuid: "", name: "", reduction: 0 }];
+
+  const rows = rowsFor.map(({ uuid, name, reduction }) => {
+    const { net, dmg } = computeDamage({ marvelValue, multiplier, reduction, abilityScore, fantastic });
+    const base = fantastic ? dmg / 2 : dmg;
+
+    const calc = [];
+    if (net < 1) {
+      calc.push(i18n.format("MARVEL_MULTIVERSE.Damage.calcBlocked", { reduction, net }));
+    } else {
+      const key = reduction > 0 ? "calcReduced" : "calc";
+      calc.push(
+        i18n.format(`MARVEL_MULTIVERSE.Damage.${key}`, { die: marvelValue, net, multiplier, reduction, ability: abilityName, score: abilityScore, base })
+      );
+      if (fantastic) calc.push(i18n.format("MARVEL_MULTIVERSE.Damage.calcFantastic", { base, total: dmg }));
+    }
+
+    const apply =
+      dmg > 0
+        ? `<button type="button" class="mm-apply-damage" data-uuid="${esc(uuid)}" data-amount="${dmg}" data-type="${esc(damageType)}" data-source="${esc(attackerName)}"><i class="fas fa-burst"></i> ${esc(i18n.localize("MARVEL_MULTIVERSE.Damage.apply"))}</button>`
+        : "";
+    const badge = fantastic && dmg > 0 ? `<span class="mm-damage-badge">${esc(i18n.localize("MARVEL_MULTIVERSE.Damage.badgeFantastic"))}</span>` : "";
+
+    // Com alvo, o nome e o botão ficam na primeira linha; sem alvo, o botão vai na linha do dano.
+    const head = name ? `<div class="mm-damage-head"><span class="mm-damage-target">${esc(name)}</span>${apply}</div>` : "";
+    return (
+      `<div class="mm-damage-row${dmg > 0 ? "" : " -none"}">${head}` +
+      `<div class="mm-damage-main"><span class="mm-damage-amount">${dmg}</span>` +
+      `<span class="mm-damage-type">${esc(i18n.format("MARVEL_MULTIVERSE.Damage.to", { type: typeName }))}</span>${badge}${name ? "" : apply}</div>` +
+      `<p class="mm-damage-calc">${calc.map(esc).join("<br/>")}</p>` +
+      `</div>`
+    );
+  });
+  return `<div class="mm-damage-card">${rows.join("")}</div>`;
+}
+
+/* -------------------------------------------- */
+/*  Mensagem                                    */
+/* -------------------------------------------- */
 
 /**
  * Mensagem de chat do sistema: liga os botões do cartão de rolagem (Edge, Trouble e Dano).
@@ -66,15 +176,20 @@ export class ChatMessageMarvel extends ChatMessage {
     return ChatMessage.getSpeakerActor(this.speaker);
   }
 
-  /** O usuário atual pode mexer nos botões desta rolagem? */
+  /** O usuário atual pode usar o botão de Dano desta rolagem? */
   get canUseRollButtons() {
     return game.user.isGM || this.isAuthor || !!this.speakerActor?.isOwner;
+  }
+
+  /** O usuário atual pode mudar esta rolagem (Edge e Trouble)? Só quem fez a rolagem e o Narrador podem editar a mensagem. */
+  get canEditRoll() {
+    return game.user.isGM || !!this.isAuthor;
   }
 
   /* -------------------------------------------- */
 
   /**
-   * Liga ou esconde os botões do cartão.
+   * Liga ou esconde os botões do cartão e completa o que o modelo não sabe (Fantástico, soma, Edge/Trouble já usados).
    * @param {HTMLElement} html
    * @protected
    */
@@ -86,19 +201,7 @@ export class ChatMessageMarvel extends ChatMessage {
     const buttons = [...html.querySelectorAll("button.retroEdgeMode, button.damage")];
     const pool = d616Pool(this.rolls?.[0]);
     const isD616 = !!pool;
-
-    // Aviso de Sucesso Fantástico no cartão (todos veem, mesmo sem poder mexer nos botões).
-    if (isD616 && isFantasticPool(pool) && !html.querySelector(".mm-fantastic")) {
-      const total = html.querySelector(".dice-total");
-      if (total) {
-        const badge = document.createElement("div");
-        badge.className = "mm-fantastic";
-        const supreme = isSupremePool(pool);
-        badge.textContent = game.i18n.localize(supreme ? "MARVEL_MULTIVERSE.FantasticSupreme" : "MARVEL_MULTIVERSE.Fantastic");
-        if (supreme) badge.classList.add("-supreme");
-        total.before(badge);
-      }
-    }
+    if (isD616) this._decorateRollCard(html, pool);
 
     // Os botões só fazem sentido numa rolagem d616 e para quem pode usá-los.
     if (!isD616 || !this.canUseRollButtons) {
@@ -106,6 +209,7 @@ export class ChatMessageMarvel extends ChatMessage {
       html.querySelectorAll(".reroll-buttons").forEach((el) => el.remove());
       return;
     }
+    if (!this.canEditRoll) html.querySelectorAll(".reroll-buttons").forEach((el) => el.remove());
 
     const isInitiative = !!this.getFlag("core", "initiativeRoll");
 
@@ -119,6 +223,61 @@ export class ChatMessageMarvel extends ChatMessage {
       el.addEventListener("click", (event) => this._onClickRetroButton(event));
     }
     html.querySelector("button.damage")?.addEventListener("click", (event) => this._onClickDamageButton(event));
+  }
+
+  /**
+   * Completa o cartão de uma rolagem d616: aviso de Fantástico, a conta da soma e o que cada dado já recebeu de Edge ou Trouble.
+   * Todos veem isto, mesmo sem poder mexer nos botões.
+   * @param {HTMLElement} html
+   * @param {PoolTerm} pool
+   * @protected
+   */
+  _decorateRollCard(html, pool) {
+    const root = html.querySelector(".marvel-roll");
+    const dice = poolDice(pool);
+    const summary = summarizeD616(dice);
+    const i18n = game.i18n;
+
+    root?.classList.toggle("is-fantastic", summary.fantastic);
+    root?.classList.toggle("is-supreme", summary.supreme);
+
+    // Aviso de Sucesso Fantástico, antes do total.
+    if (summary.fantastic && !html.querySelector(".mm-fantastic")) {
+      const anchor = html.querySelector(".mm-roll-foot") ?? html.querySelector(".dice-total");
+      if (anchor) {
+        const badge = document.createElement("div");
+        badge.className = "mm-fantastic";
+        badge.textContent = i18n.localize(summary.supreme ? "MARVEL_MULTIVERSE.FantasticSupreme" : "MARVEL_MULTIVERSE.Fantastic");
+        if (summary.supreme) badge.classList.add("-supreme");
+        anchor.before(badge);
+      }
+    }
+
+    // A conta: o que cada dado soma e o bônus do atributo.
+    const total = Number(this.rolls?.[0]?.total);
+    const totalEl = html.querySelector(".dice-total");
+    if (totalEl && Number.isFinite(total) && !totalEl.querySelector(".mm-total-sum")) {
+      const bonus = total - summary.sum;
+      const sum = document.createElement("span");
+      sum.className = "mm-total-sum";
+      sum.textContent = `${summary.values.join(" + ")}${bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : ""}`;
+      totalEl.append(sum);
+    }
+
+    // Dado que já recebeu Edge ou Trouble: some o par de botões e fica uma etiqueta.
+    html.querySelectorAll(".mm-die").forEach((section, index) => {
+      const die = dice[Number(section.dataset.dieIndex ?? index)];
+      if (!retroUsed(die?.results)) return;
+      section.classList.add("has-retro");
+      section.querySelector(".reroll-buttons")?.remove();
+      const kind = retroKind(die.modifiers);
+      if (kind && !section.querySelector(".mm-retro-tag")) {
+        const tag = document.createElement("span");
+        tag.className = `mm-retro-tag -${kind}`;
+        tag.textContent = i18n.localize(kind === "edge" ? "MARVEL_MULTIVERSE.Roll.edgeApplied" : "MARVEL_MULTIVERSE.Roll.troubleApplied");
+        section.append(tag);
+      }
+    });
   }
 
   /**
@@ -169,6 +328,12 @@ export class ChatMessageMarvel extends ChatMessage {
     }
   }
 
+  /** Mostra na tela o que deu errado num botão do cartão (antes o erro sumia sem aviso). */
+  _reportChatError(error) {
+    console.error("mmrpg | erro no botão do cartão de rolagem", error);
+    ui.notifications?.error(game.i18n.format("MARVEL_MULTIVERSE.Warn.chatActionFailed", { error: error?.message ?? String(error) }));
+  }
+
   /* -------------------------------------------- */
   /*  Dano                                        */
   /* -------------------------------------------- */
@@ -178,92 +343,89 @@ export class ChatMessageMarvel extends ChatMessage {
    * @param {PointerEvent} event
    * @protected
    */
-  _onClickDamageButton(event) {
+  async _onClickDamageButton(event) {
     event.stopPropagation();
-    return this._handleDamageChatButton();
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await this._handleDamageChatButton();
+    } catch (error) {
+      this._reportChatError(error);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  /**
+   * O personagem que fez a rolagem: pelo que a mensagem diz (token ou ator) e, se isso falhar, pelo token selecionado.
+   * @param {object} info   Dados da rolagem guardados na mensagem
+   * @returns {Promise<Actor|null>}
+   * @protected
+   */
+  async _resolveRollActor(info = {}) {
+    let actor = this.speakerActor;
+    if (!actor && info.actorUuid) {
+      const doc = await fromUuid(info.actorUuid);
+      actor = doc?.actor ?? doc ?? null;
+    }
+    if (!actor) actor = globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? null;
+    return actor;
   }
 
   /**
    * Calcula o dano da rolagem e o mostra no chat. Se há alvos marcados, mostra um por alvo.
+   * O dado Marvel que vale é o que está ativo na rolagem agora, depois de Edge ou Trouble.
    * @protected
    */
   async _handleDamageChatButton() {
     const config = CONFIG.MARVEL_MULTIVERSE;
     const info = this.getFlag("mmrpg", "roll") ?? {};
     const abilityKey = info.ability;
-    const actor = this.speakerActor;
+    const notify = (key) => ui.notifications.warn(game.i18n.localize(`MARVEL_MULTIVERSE.Warn.${key}`));
 
-    if (!actor || !config.damageAbilities.includes(abilityKey)) {
-      ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.noDamageAbility"));
-      return;
-    }
+    if (!config.damageAbilities.includes(abilityKey)) return notify("noDamageAbility");
+    const actor = await this._resolveRollActor(info);
+    if (!actor) return notify("noRollActor");
 
-    const pool = d616Pool(this.rolls[0]);
-    const [marvelDie] = pool.rolls[1].dice;
-    const fantastic = marvelDie.results.some((r) => r.active && r.result === 1);
-    const marvelValue = marvelDie.total;
+    const pool = d616Pool(this.rolls?.[0]);
+    const marvelDie = poolDice(pool)[MARVEL_INDEX];
+    if (!pool || !activeResult(marvelDie?.results)) return notify("noMarvelDie");
+    const { marvelValue, fantastic } = summarizeD616(poolDice(pool));
 
     const damageType = info.damageType in config.damageTypes ? info.damageType : "health";
     const ability = actor.system.abilities[abilityKey];
+    if (!ability) return notify("noDamageAbility");
     // Arma: o bônus dela entra no multiplicador (granada usa o próprio multiplicador).
     const weapon = info.itemId ? actor.items.get(info.itemId) : null;
-    const multiplier = weapon?.type === "weapon" ? weaponMultiplier(ability.damageMultiplier, weapon.system.damageMultiplierBonus) : ability.damageMultiplier;
+    const multiplier = weapon?.type === "weapon" ? weaponMultiplier(ability.damageMultiplier, weapon.system.damageMultiplierBonus) : toInt(ability.damageMultiplier);
+
+    const targets = [...game.user.targets]
+      .map((t) => t.actor)
+      .filter(Boolean)
+      .map((target) => ({
+        uuid: target.uuid,
+        name: target.name,
+        reduction: toInt(damageType === "focus" ? target.system?.focusDamageReduction : target.system?.healthDamageReduction),
+      }));
+
     const abilityName = game.i18n.localize(config.abilities[abilityKey]);
-    const typeName = game.i18n.localize(config.damageTypes[damageType]);
-    const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
-
-    const compute = (reduction = 0) => computeDamage({ marvelValue, multiplier, reduction, abilityScore: ability.value, fantastic });
-
-    const targets = [...game.user.targets].map((t) => t.actor).filter(Boolean);
-    const rows = [];
-    const applyButton = (uuid, dmg) =>
-      dmg > 0
-        ? ` <button type="button" class="mm-apply-damage" data-uuid="${esc(uuid)}" data-amount="${dmg}" data-type="${esc(damageType)}" data-source="${esc(actor.name)}"><i class="fas fa-burst"></i> ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Damage.apply"))}</button>`
-        : "";
-
-    if (targets.length === 0) {
-      const { dmg } = compute(0);
-      rows.push(
-        `<p>${game.i18n.format("MARVEL_MULTIVERSE.Damage.generic", {
-          amount: `<b>${dmg}${fantastic ? ` ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Fantastic"))}` : ""}</b>`,
-          type: esc(typeName),
-        })}${applyButton("", dmg)}<br/><small>${game.i18n.format("MARVEL_MULTIVERSE.Damage.breakdown", {
-          die: marvelValue,
-          multiplier,
-          reduction: 0,
-          net: multiplier,
-          ability: esc(abilityName),
-          score: ability.value,
-        })}</small></p>`
-      );
-    } else {
-      for (const target of targets) {
-        const reduction = Number(
-          damageType === "focus" ? target.system?.focusDamageReduction : target.system?.healthDamageReduction
-        ) || 0;
-        const { net, dmg } = compute(reduction);
-        rows.push(
-          `<p>${game.i18n.format("MARVEL_MULTIVERSE.Damage.target", {
-            name: `<b>${esc(target.name)}</b>`,
-            amount: `<b>${dmg}${fantastic ? ` ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Fantastic"))}` : ""}</b>`,
-            type: esc(typeName),
-          })}${applyButton(target.uuid, dmg)}<br/><small>${game.i18n.format("MARVEL_MULTIVERSE.Damage.breakdown", {
-            die: marvelValue,
-            multiplier,
-            reduction,
-            net,
-            ability: esc(abilityName),
-            score: ability.value,
-          })}</small></p>`
-        );
-      }
-    }
+    const content = buildDamageCard({
+      attackerName: actor.name,
+      abilityName,
+      abilityScore: toInt(ability.value),
+      typeName: game.i18n.localize(config.damageTypes[damageType]),
+      damageType,
+      marvelValue,
+      fantastic,
+      multiplier,
+      targets,
+    });
 
     return ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
       rollMode: game.settings.get("core", "rollMode"),
-      flavor: `${esc(abilityName)} &middot; ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Damage.title"))}`,
-      content: rows.join(""),
+      flavor: `${Handlebars.escapeExpression(abilityName)} &middot; ${Handlebars.escapeExpression(game.i18n.localize("MARVEL_MULTIVERSE.Damage.title"))}`,
+      content,
     });
   }
 
@@ -276,114 +438,51 @@ export class ChatMessageMarvel extends ChatMessage {
    * @param {PointerEvent} event
    * @protected
    */
-  _onClickRetroButton(event) {
+  async _onClickRetroButton(event) {
     event.stopPropagation();
     const target = event.currentTarget;
     const action = target.dataset.retroAction;
     const isInit = !!target.dataset.initiative;
     const dieIndex = Math.round(Number(target.dataset.index));
-    return this._handleChatButton(action, dieIndex, isInit);
-  }
 
-  async _handleEdge(active, rollResult) {
-    if (active) {
-      rollResult.active = true;
-      rollResult.discarded = undefined;
-    } else {
-      rollResult.active = false;
-      rollResult.discarded = true;
+    const group = target.closest(".reroll-buttons");
+    const buttons = [...(group?.querySelectorAll("button") ?? [target])];
+    for (const button of buttons) button.disabled = true;
+    try {
+      await this._handleChatButton(action, dieIndex, isInit);
+    } catch (error) {
+      this._reportChatError(error);
+    } finally {
+      for (const button of buttons) button.disabled = false;
     }
   }
 
   /**
    * Rola de novo um dos dados e fica com o melhor (Edge) ou o pior (Trouble).
+   * A rolagem da mensagem é copiada, alterada e gravada de volta; o resto da mensagem
+   * (quem falou, autor, flags) não é tocado.
    * @param {"edge"|"trouble"} action
    * @param {number} dieIndex   0 = primeiro d6, 1 = dado Marvel, 2 = segundo d6
    * @param {boolean} isInit    A rolagem é de iniciativa?
    * @protected
    */
   async _handleChatButton(action, dieIndex, isInit) {
-    if (!action || !Number.isInteger(dieIndex)) throw new Error("Missing Information");
+    if (!Object.hasOwn(RETRO_MODIFIER, action) || ![0, 1, 2].includes(dieIndex)) throw new Error("Missing Information");
+    if (!this.canEditRoll) return ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.retroNotYours"));
 
-    const modifier = action === "edge" ? "kh" : "kl";
-    const [roll] = this.rolls;
-    const rollTerm = d616Pool(roll);
-    if (!rollTerm) return;
+    const source = this.rolls?.[0];
+    if (!source) return;
+    const roll = source.constructor.fromData(source.toJSON());
+    const pool = d616Pool(roll);
+    if (!pool) return;
 
-    const targetRoll = rollTerm.rolls[dieIndex];
-    const targetDie = targetRoll.terms[0];
-    const targetIsMarvel = targetDie instanceof MarvelDie;
-    const formulaGroups = /(?<number>\d)d(?<dieType>\d|m).*/.exec(targetRoll._formula)?.groups;
-    if (!formulaGroups) return;
+    const die = poolDice(pool)[dieIndex];
+    if (retroUsed(die?.results)) return ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.retroUsed"));
 
-    const formulaDie = formulaGroups.dieType;
-
-    targetDie.number = 2;
-
-    const targetFormula = `${targetDie.number}d${formulaDie}`;
-
-    targetRoll._formula = `${targetFormula}${modifier}`;
-
-    rollTerm.terms[dieIndex] = targetRoll._formula;
-
-    targetDie.modifiers = [modifier];
-
-    const oldRollResult = targetDie.results.find((r) => r.active);
-    const oldFantastic = targetIsMarvel && oldRollResult.result === 1;
-    const oldResult = targetIsMarvel && oldRollResult.result === 1 ? 6 : oldRollResult.result;
-
-    const newRoll = new MarvelMultiverseRoll(targetRoll._formula, { ...targetRoll.data });
-    await newRoll.evaluate();
-
-    const newRollResult = newRoll.terms[0].results[0];
-    const newFantastic = targetIsMarvel && newRollResult.result === 1;
-    const newResult = targetIsMarvel && newRollResult.result === 1 ? 6 : newRollResult.result;
-
-    if (modifier === "kh") {
-      if (newFantastic || newResult >= oldResult) {
-        this._handleEdge(false, oldRollResult);
-        this._handleEdge(true, newRollResult);
-      } else if (oldFantastic || oldResult >= newResult) {
-        this._handleEdge(false, newRollResult);
-      }
-    } else if (modifier === "kl") {
-      if (newFantastic) {
-        this._handleEdge(false, newRollResult);
-        this._handleEdge(true, oldRollResult);
-      } else if (newResult <= oldResult) {
-        this._handleEdge(false, oldRollResult);
-        this._handleEdge(true, newRollResult);
-      } else if (newResult > oldResult) {
-        this._handleEdge(false, newRollResult);
-        this._handleEdge(true, oldRollResult);
-      }
-    }
-
-    targetDie.results.push(newRollResult);
-
-    const re = /(\(?{)(\dd\d),(\ddm),(\dd\d)(}.*)/;
-
-    let replacedFormula;
-    switch (dieIndex) {
-      case 0:
-        replacedFormula = roll.formula.replace(re, `$1${targetDie.number}d6${modifier},$3,$4$5`);
-        break;
-      case 1:
-        replacedFormula = roll.formula.replace(re, `$1$2,${targetDie.number}dm${modifier},$4$5`);
-        break;
-      case 2:
-        replacedFormula = roll.formula.replace(re, `$1$2,$3,${targetDie.number}d6${modifier}$5`);
-        break;
-    }
-
-    roll._formula = replacedFormula;
-
-    if (newRollResult.active) {
-      roll._total = roll.total - oldResult + newResult;
-    }
-
-    let update = await roll.toMessage({ flavor: this.flavor }, { create: false });
-    update = foundry.utils.mergeObject(this.toJSON(), update);
+    // Um dado novo só (o d6 ou o dado Marvel), em vez de rolar dois e descartar um.
+    const extra = await new Roll(dieIndex === MARVEL_INDEX ? "1dm" : "1d6").evaluate();
+    const rolledFace = extra.dice[0].results[0].result;
+    applyRetroToRoll(roll, pool, dieIndex, action, rolledFace);
 
     if (isInit) {
       const actorId = this.speakerActor?.id;
@@ -391,6 +490,7 @@ export class ChatMessageMarvel extends ChatMessage {
       if (combatant) await combatant.update({ initiative: roll.total });
     }
 
-    return this.update(update);
+    // Só a rolagem e o texto do total mudam.
+    return this.update({ rolls: [JSON.stringify(roll.toJSON())], content: String(roll.total) });
   }
 }

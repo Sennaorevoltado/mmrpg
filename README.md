@@ -50,8 +50,8 @@ Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIA
 
 A rolagem é `{1d6, 1dm, 1d6} + atributo`: o dado do meio é o **dado Marvel** (o 1 vale como "M" e conta 6, o **Sucesso Fantástico**). No cartão do chat:
 
-- **Edge** e **Trouble**: botões ao lado de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado.
-- **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat e, no botão **Aplicar** do cartão, tira a Saúde do alvo (confirme o resultado antes).
+- **Edge** e **Trouble**: dois botões pequenos embaixo de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado. No dado Marvel o "M" é o melhor resultado possível. Cada dado só recebe um deles; depois fica uma etiqueta (▲ Edge ou ▼ Trouble) e o resultado que saiu aparece riscado no canto do dado. Só quem fez a rolagem e o Narrador podem usar.
+- **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico; se a redução deixa o multiplicador abaixo de 1, não há dano nenhum (regra do Livro). Usa o dado Marvel que vale na rolagem agora, depois de Edge ou Trouble. O cartão de dano mostra a conta inteira, inclusive o dobro do Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat e, no botão **Aplicar** do cartão, tira a Saúde do alvo (confirme o resultado antes). Se algo falhar, o erro aparece na tela.
 
 ### Formas: armaduras, formas alternativas e transformações
 

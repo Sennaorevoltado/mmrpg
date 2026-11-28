@@ -158,18 +158,33 @@
       "Edit": "Editar efeito",
       "Delete": "Excluir efeito"
     },
+    "Roll": {
+      "total": "Total",
+      "edgeApplied": "Edge",
+      "troubleApplied": "Trouble",
+      "kept": "ficou",
+      "discarded": "descartado"
+    },
     "Damage": {
       "title": "Dano",
       "button": "Dano",
-      "generic": "{amount} de dano em {type}",
-      "target": "{name}: {amount} de dano em {type}",
-      "breakdown": "dado Marvel {die} x {net} (multiplicador {multiplier} - redução de dano {reduction}) + {ability} {score}",
+      "to": "de dano em {type}",
+      "badgeFantastic": "Fantástico ×2",
+      "calc": "Dado Marvel {die} × {net} + {ability} {score} = {base}",
+      "calcReduced": "Dado Marvel {die} × {net} (multiplicador {multiplier} − Redução de Dano {reduction}) + {ability} {score} = {base}",
+      "calcFantastic": "Fantástico dobra o dano: {base} × 2 = {total}",
+      "calcBlocked": "A Redução de Dano {reduction} deixa o multiplicador em {net}: o ataque não causa dano.",
       "apply": "Aplicar",
       "noTarget": "Marque um alvo ou selecione um token para aplicar o dano."
     },
     "Warn": {
       "noAbility": "Atributo desconhecido para esta rolagem.",
       "noDamageAbility": "Este cartão não é um ataque com atributo de dano (Corpo a Corpo, Agilidade, Ego ou Lógica).",
+      "noRollActor": "Não achei o personagem que fez esta rolagem. Selecione o token dele e clique em Dano de novo.",
+      "noMarvelDie": "Não consegui ler o dado Marvel desta rolagem.",
+      "retroUsed": "Este dado já recebeu Edge ou Trouble. Cada dado só recebe um.",
+      "retroNotYours": "Só quem fez a rolagem (ou o Narrador) pode aplicar Edge ou Trouble nela.",
+      "chatActionFailed": "Não deu certo: {error}",
       "macroOwnedOnly": "Só dá para criar macro de um item que está na ficha de um personagem.",
       "macroItemMissing": "Não achei o item \"{name}\" numa ficha. Ele foi apagado ou a macro é antiga."
     },

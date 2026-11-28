@@ -87,3 +87,19 @@ Problema: nas abas Construção, Combate, Condições, Efeitos e Histórico o co
 - Conferido no navegador simulando janelas de 990 e 700 px de altura (antes: aba com 435 px visíveis e 910 de conteúdo sem rolagem; depois: rola). Teste de regressão em `tests/sheets.test.mjs`.
 - Não mexi no tamanho do cabeçalho (retrato, Dano e Atributos): é a parte que mais ocupa a tela e pode ser compactada em outra rodada, se ainda ficar apertado.
 
+## 11. Atualização 1.2.3: Edge/Trouble e Dano no cartão de rolagem
+
+Problemas vistos nas duas gravações enviadas: (1) depois de aplicar Edge ou Trouble, o botão **Dano** não gerava nada; (2) o cartão ficava feio e confuso; (3) o cartão de dano mostrava "12 Fantástico" sem explicar o dobro.
+
+Causa do Dano: **não confirmada no Foundry de verdade** (não há Foundry aqui). O que se achou lendo o código e as gravações:
+
+- Edge/Trouble recriava a mensagem inteira (`roll.toMessage` + `mergeObject(this.toJSON(), ...)`), regravando autor, som e data, e o erro de qualquer etapa (inclusive o do botão Dano) sumia sem aviso. Agora só a rolagem e o texto do total são gravados, e todo erro do cartão aparece como aviso na tela.
+- O Dano lia o dado Marvel por um caminho que dependia de como o Foundry recompõe a rolagem. Agora lê o resultado **ativo** de cada dado, e o ator vem da mensagem (token), da rolagem (`actorUuid`, novo) ou do token selecionado.
+- A regra de escolha tinha um erro: com Edge, um 6 comum novo apagava o "M" (Fantástico). Agora o "M" é o melhor do dado Marvel (Edge o mantém, Trouble o tira).
+- Era possível aplicar Edge/Trouble várias vezes no mesmo dado, empilhando resultados (visto na gravação). Agora é uma vez por dado.
+- Edge/Trouble só aparece para quem pode editar a mensagem (autor e Narrador); antes outros donos do personagem viam o botão e o Foundry recusava.
+- Fantástico Supremo e Fantástico liam o total do d6 antigo depois do Edge; agora leem o resultado ativo.
+- Dano: Redução de Dano que deixa o multiplicador **abaixo de 1** (não só igual a 0) anula o dano inteiro, inclusive o do atributo (Livro Básico, "Damage Reduction"). Antes um multiplicador negativo com atributo alto ainda causava dano.
+- Visual: cartão novo (dados menores, Edge/Trouble discretos, total e Dano na mesma linha, a soma "5 + 6 + 4 + 2", Fantástico em dourado); o cartão de dano mostra a conta, a Redução de Dano e "Fantástico dobra o dano: 22 × 2 = 44".
+- Testes: `tests/chat-card.test.mjs` (23 novos, em funções puras e com objetos de mentira); total de 285 (284 passando, 1 pulado). Prévia visual conferida no Chromium com os modelos e o CSS reais.
+- A conferir no Foundry real: Edge e Trouble num d6 e no dado Marvel, o botão Dano depois disso (com e sem alvo marcado), e o aviso na tela se algo falhar. Se o Dano ainda falhar, a mensagem de erro que aparecer diz o motivo.

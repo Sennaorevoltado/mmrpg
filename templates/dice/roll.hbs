@@ -1,6 +1,17 @@
 <div class="marvel-multiverse dice-roll marvel-roll">
     <div class="dice-result">
         {{{tooltip}}}
+        <div class="mm-karma-spent" hidden></div>
+        <div class="mm-karma-row">
+            <button type="button" class="mm-karma-btn -edge" data-karma="edge" title="{{localize 'MARVEL_MULTIVERSE.Karma.EdgeHint'}}">
+                <i class="fas fa-star"></i>
+                <span>{{localize "MARVEL_MULTIVERSE.Karma.Edge"}}</span>
+            </button>
+            <button type="button" class="mm-karma-btn -trouble" data-karma="trouble" title="{{localize 'MARVEL_MULTIVERSE.Karma.TroubleHint'}}">
+                <i class="fas fa-star"></i>
+                <span>{{localize "MARVEL_MULTIVERSE.Karma.Trouble"}}</span>
+            </button>
+        </div>
         <div class="mm-roll-foot">
             <h4 class="dice-total" title="{{formula}}">
                 <span class="mm-total-label">{{localize "MARVEL_MULTIVERSE.Roll.total"}}</span>

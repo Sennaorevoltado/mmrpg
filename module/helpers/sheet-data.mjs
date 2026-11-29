@@ -14,6 +14,7 @@ import {
   toInt,
   turnEndDamage,
 } from "./rules.mjs";
+import { hasWeird } from "./karma.mjs";
 
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
@@ -222,15 +223,25 @@ export function poolRows(actor) {
   }
   const karma = toInt(s.karma.value);
   const karmaMax = toInt(s.karma.max);
+  const bad = toInt(s.karma.bad);
+  const borrowed = toInt(s.karma.borrowed);
+  const weird = hasWeird(actor.items.filter((i) => i.type === "trait").map((i) => i.name));
   rows.push({
     key: "karma",
     label: localize("MARVEL_MULTIVERSE.Resource.karma"),
     value: karma,
     max: karmaMax,
+    // O Karma pode passar do padrão (prêmio do Narrador): a barra enche até o máximo e para.
     pct: percent(karma, karmaMax),
     state: "ok",
     stateLabel: "",
     reduction: 0,
+    isKarma: true,
+    bad,
+    borrowed,
+    weird,
+    rank: Math.max(1, toInt(s.attributes.rank.value, 1)),
+    extra: weird || bad > 0 || borrowed > 0,
   });
   return rows;
 }

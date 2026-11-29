@@ -19,7 +19,15 @@ import {
   vitalConditions,
 } from "./rules.mjs";
 
-import { recoveryAddsAbility } from "./settings.mjs";
+import { askRecoveryPayer } from "./karma-dialogs.mjs";
+import { recoveryAddsAbility, sharedKarmaEnabled } from "./settings.mjs";
+import {
+  hasWeird,
+  karmaAfterAward,
+  karmaAfterSleep,
+  karmaAfterSpend,
+  planKarmaSpend,
+} from "./karma.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -198,6 +206,177 @@ export async function spendKarma(actor, amount = 1, { reason = "" } = {}) {
   return true;
 }
 
+/* -------------------------------------------- */
+/*  Karma: gasto num teste, Bad Karma, prêmio   */
+/* -------------------------------------------- */
+
+/** O personagem tem o traço Weird (Spider-Verse)? */
+export function actorIsWeird(actor) {
+  return hasWeird([...(actor?.items ?? [])].filter((item) => item.type === "trait").map((item) => item.name));
+}
+
+/** O que a ficha tem de Karma agora: valor, máximo, Bad Karma, pontos emprestados hoje, Rank e se é Weird. */
+export function karmaState(actor) {
+  const k = actor?.system?.karma ?? {};
+  return {
+    value: toInt(k.value),
+    max: toInt(k.max),
+    bad: toInt(k.bad),
+    borrowed: toInt(k.borrowed),
+    rank: clampRank(actor?.system?.attributes?.rank?.value),
+    weird: actorIsWeird(actor),
+  };
+}
+
+/**
+ * Personagens que podem dar 1 Karma por A Primeira Família (Rally nível 2): outros personagens de jogadores
+ * com Karma que o usuário pode alterar. Vazio se a manobra não está valendo.
+ * @param {Actor} actor   Quem vai gastar (não entra na lista)
+ * @returns {Actor[]}     Do que tem mais Karma para o que tem menos
+ */
+export function karmaDonors(actor) {
+  if (!sharedKarmaEnabled()) return [];
+  const owner = (a) => a.isOwner || a.testUserPermission?.(game.user, "OWNER");
+  return [...(game.actors ?? [])]
+    .filter((a) => a.id !== actor.id && a.type === "character" && a.hasPlayerOwner && toInt(a.system?.karma?.value) > 0 && owner(a))
+    .sort((a, b) => toInt(b.system.karma.value) - toInt(a.system.karma.value));
+}
+
+/**
+ * Como o personagem pode pagar 1 ponto de Karma agora. Ainda não gasta nada.
+ * @param {Actor} actor
+ * @param {number} [spentOnCheck]   Pontos que ele já gastou no teste em questão
+ * @returns {{plan: object, state: object, donor: Actor|null}}
+ */
+export function planKarma(actor, spentOnCheck = 0) {
+  const state = karmaState(actor);
+  const donors = karmaDonors(actor);
+  const plan = planKarmaSpend({
+    available: state.value,
+    spentOnCheck,
+    weird: state.weird,
+    borrowedToday: state.borrowed,
+    rank: state.rank,
+    shared: sharedKarmaEnabled(),
+    donors: donors.length,
+  });
+  return { plan, state, donor: plan.source === "team" ? (donors[0] ?? null) : null };
+}
+
+/** Avisa na tela por que o Karma não pôde ser gasto. Devolve true se o plano vale. */
+export function karmaPlanOk({ plan }, name = "") {
+  if (plan.ok) return true;
+  const key = { limit: "limit", borrowLimit: "borrowLimit" }[plan.reason] ?? "none";
+  ui.notifications.warn(format(`MARVEL_MULTIVERSE.Karma.no.${key}`, { name }));
+  return false;
+}
+
+/**
+ * Paga 1 ponto de Karma do jeito que o plano disse: do próprio Karma, do de um colega (A Primeira Família)
+ * ou emprestado (Weird, cria Bad Karma). Grava a ficha e o histórico.
+ *
+ * @param {Actor} actor
+ * @param {{plan: object, state: object, donor: Actor|null}} info   Resultado de `planKarma`
+ * @param {object} [options]
+ * @param {string} [options.reason]
+ * @returns {Promise<{remaining: number, bad: number, badGained: number, source: string, donor: Actor|null}>}
+ */
+export async function payKarma(actor, info, { reason = "" } = {}) {
+  const { plan, state, donor } = info;
+  const next = karmaAfterSpend(state, plan);
+  const update = {};
+  if (next.value !== state.value) update["system.karma.value"] = next.value;
+  if (next.bad !== state.bad) update["system.karma.bad"] = next.bad;
+  if (next.borrowed !== state.borrowed) update["system.karma.borrowed"] = next.borrowed;
+  if (Object.keys(update).length) await actor.update(update);
+
+  const notes = [];
+  if (reason) notes.push(reason);
+  if (plan.source === "team" && donor) {
+    const from = toInt(donor.system.karma.value);
+    await donor.update({ "system.karma.value": Math.max(0, from - 1) });
+    await logHistory(donor, {
+      type: "karma",
+      delta: -1,
+      text: format("MARVEL_MULTIVERSE.History.karma", {
+        amount: 1,
+        from,
+        to: Math.max(0, from - 1),
+        reason: ` (${format("MARVEL_MULTIVERSE.Karma.givenTo", { name: actor.name })})`,
+      }),
+    });
+    notes.push(format("MARVEL_MULTIVERSE.Karma.fromTeam", { name: donor.name }));
+  }
+  if (plan.source === "borrowed") notes.push(localize("MARVEL_MULTIVERSE.Karma.borrowed"));
+  if (plan.bad) notes.push(format("MARVEL_MULTIVERSE.Karma.badGained", { bad: next.bad }));
+
+  await logHistory(actor, {
+    type: "karma",
+    delta: plan.source === "own" ? -1 : 0,
+    text: format("MARVEL_MULTIVERSE.History.karma", {
+      amount: 1,
+      from: state.value,
+      to: next.value,
+      reason: notes.length ? ` (${notes.join("; ")})` : "",
+    }),
+  });
+  return { remaining: next.value, bad: next.bad, badGained: plan.bad, source: plan.source, donor };
+}
+
+/**
+ * O Narrador dá Karma (ou o personagem ganha por outro motivo). O Karma pode passar do número padrão;
+ * ele paga Bad Karma antes, 1 por ponto.
+ *
+ * @param {Actor} actor
+ * @param {number} amount
+ * @param {object} [options]
+ * @param {string} [options.reason]     Motivo (boa interpretação, ajudar alguém, discurso, frase de efeito, traço desafiador...)
+ * @param {boolean} [options.announce]  Avisar no chat
+ * @returns {Promise<{from: number, to: number, gained: number, paid: number}|null>}
+ */
+export async function awardKarma(actor, amount, { reason = "", announce = false } = {}) {
+  const give = Math.max(0, toInt(amount));
+  if (!give) return null;
+  const state = karmaState(actor);
+  const out = karmaAfterAward({ value: state.value, bad: state.bad }, give);
+  await actor.update({ "system.karma.value": out.value, "system.karma.bad": out.bad });
+  const extra = out.paid ? ` ${format("MARVEL_MULTIVERSE.Karma.paidBad", { paid: out.paid, bad: out.bad })}` : "";
+  await logHistory(actor, {
+    type: "karma",
+    delta: out.gained,
+    text: format("MARVEL_MULTIVERSE.History.karmaAward", { amount: give, from: state.value, to: out.value, reason: reason ? ` (${reason})` : "", extra }),
+  });
+  if (announce) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<p>${format("MARVEL_MULTIVERSE.Karma.awarded", {
+        name: `<b>${esc(actor.name)}</b>`,
+        amount: `<b>${give}</b>`,
+        reason: reason ? ` (${esc(reason)})` : "",
+      })}${extra ? ` ${esc(extra.trim())}` : ""}</p>`,
+    });
+  }
+  return { from: state.value, to: out.value, gained: out.gained, paid: out.paid };
+}
+
+/** Uma consequência do Bad Karma aconteceu (Fantástico de falha, tecnologia que falha): o personagem perde 1 ponto de Bad Karma. */
+export async function chargeBadKarma(actor, amount = 1) {
+  const state = karmaState(actor);
+  const take = Math.min(state.bad, Math.max(1, toInt(amount)));
+  if (!take) return null;
+  await actor.update({ "system.karma.bad": state.bad - take });
+  await logHistory(actor, {
+    type: "karma",
+    delta: 0,
+    text: format("MARVEL_MULTIVERSE.History.badKarma", { amount: take, from: state.bad, to: state.bad - take }),
+  });
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<p>${format("MARVEL_MULTIVERSE.Karma.charged", { name: `<b>${esc(actor.name)}</b>`, bad: `<b>${state.bad - take}</b>` })}</p>`,
+  });
+  return { from: state.bad, to: state.bad - take };
+}
+
 /**
  * Usa um poder: gasta o Foco do custo (pergunta o valor quando o custo é "ou mais" ou variável).
  * @param {Actor} actor
@@ -246,15 +425,31 @@ export async function askNumber({ title, label, value = 0 }) {
  * Recuperação com Karma: gasta 1 Karma e faz um teste de Resiliência (Saúde) ou Vigilância (Foco) contra
  * NA 10. Passando, recupera dado Marvel x Rank (dobra no Fantástico). Não dá para usar Karma no teste.
  *
+ * Um aliado também pode pagar o Karma e dar a ação (Livro Básico): quem está inconsciente ou desmoralizado
+ * não age, então o Karma é de quem ajuda e o teste usa o atributo de quem se recupera.
+ *
  * @param {Actor} actor
  * @param {"health"|"focus"} type
+ * @param {object} [options]
+ * @param {Actor|null} [options.helper]   Quem paga o Karma; `null` é o próprio personagem. Sem valor, pergunta quando há quem ajude.
  */
-export async function recoveryCheck(actor, type) {
+export async function recoveryCheck(actor, type, { helper } = {}) {
   const key = type === "focus" ? "focus" : "health";
   const abilityKey = key === "focus" ? "vig" : "res";
-  if (!(await spendKarma(actor, 1, { reason: localize("MARVEL_MULTIVERSE.Vitals.recovery") }))) return null;
 
-  const roll = await actor.rollAbility(abilityKey, { flavorExtra: format("MARVEL_MULTIVERSE.Vitals.recoveryFlavor", { pool: poolName(key) }) });
+  let payer = helper === undefined ? await chooseRecoveryPayer(actor) : helper;
+  if (payer === false) return null;
+  if (!payer || payer.id === actor.id) payer = null;
+  const spender = payer ?? actor;
+
+  const info = planKarma(spender, 0);
+  if (!karmaPlanOk(info, spender.name)) return null;
+  const recoveryName = localize("MARVEL_MULTIVERSE.Vitals.recovery");
+  await payKarma(spender, info, { reason: payer ? format("MARVEL_MULTIVERSE.Karma.helpReason", { name: actor.name }) : recoveryName });
+
+  const helpNote = payer ? format("MARVEL_MULTIVERSE.Karma.helpFlavor", { helper: payer.name }) : "";
+  const flavor = [format("MARVEL_MULTIVERSE.Vitals.recoveryFlavor", { pool: poolName(key) }), helpNote].filter(Boolean).join(" · ");
+  const roll = await actor.rollAbility(abilityKey, { flavorExtra: flavor, noKarma: true });
   if (!roll) return null;
 
   const { marvelValue, fantastic } = d616Summary(roll);
@@ -283,6 +478,30 @@ export async function recoveryCheck(actor, type) {
   return { passed, amount };
 }
 
+/**
+ * Quem gasta o Karma da recuperação. Só pergunta quando o personagem está inconsciente ou desmoralizado
+ * (não age sozinho) e há um aliado com Karma que o usuário pode controlar.
+ * @returns {Promise<Actor|null|false>}  O aliado, `null` para o próprio personagem ou `false` se cancelou.
+ */
+async function chooseRecoveryPayer(actor) {
+  if (!hasCondition(actor, "unconscious") && !hasCondition(actor, "demoralized")) return null;
+  const helpers = [...(game.actors ?? [])].filter((a) => {
+    if (a.id === actor.id || a.type !== "character" || !a.hasPlayerOwner || !a.isOwner) return false;
+    const state = karmaState(a);
+    return state.value > 0 || state.weird;
+  });
+  if (!helpers.length) return null;
+  const choice = await askRecoveryPayer({
+    name: actor.name,
+    selfKarma: toInt(actor.system.karma.value),
+    helpers: helpers.map((a) => ({ id: a.id, name: a.name, karma: toInt(a.system.karma.value) })),
+  });
+  if (choice === undefined) return null;
+  if (choice === null) return false;
+  if (choice === "") return null;
+  return helpers.find((a) => a.id === choice) ?? null;
+}
+
 /** Valor do dado Marvel (o "M" vale 6) e se foi Fantástico, de uma rolagem d616 já feita. */
 export function d616Summary(roll) {
   const die = roll?.dice?.[1];
@@ -306,17 +525,26 @@ export async function rest(actor, { restHours = 0, sleepHours = 0 } = {}) {
     await healPool(actor, "focus", amount, { reason });
   }
   let karmaBack = 0;
+  const details = [];
   if (toInt(sleepHours) >= 8) {
-    const max = toInt(actor.system.karma.max);
-    const cur = toInt(actor.system.karma.value);
-    if (cur < max) {
-      karmaBack = max - cur;
-      await healPool(actor, "karma", karmaBack, { reason });
+    // Boa noite de sono: o Karma volta ao padrão (o que passa disso some), paga Bad Karma antes e o empréstimo do dia zera.
+    const state = karmaState(actor);
+    const out = karmaAfterSleep({ value: state.value, max: state.max, bad: state.bad });
+    await actor.update({ "system.karma.value": out.value, "system.karma.bad": out.bad, "system.karma.borrowed": 0 });
+    karmaBack = out.gained;
+    if (out.paid) details.push(format("MARVEL_MULTIVERSE.Karma.sleepPaid", { paid: out.paid, bad: out.bad }));
+    if (out.lost) details.push(format("MARVEL_MULTIVERSE.Karma.sleepLost", { lost: out.lost }));
+    if (out.gained || out.paid || out.lost || state.borrowed) {
+      await logHistory(actor, {
+        type: "karma",
+        delta: out.value - state.value,
+        text: format("MARVEL_MULTIVERSE.History.karmaSleep", { from: state.value, to: out.value, details: details.length ? ` (${details.join("; ")})` : "" }),
+      });
     }
   }
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<p>${format("MARVEL_MULTIVERSE.Vitals.rested", { name: `<b>${esc(actor.name)}</b>`, amount: `<b>${amount}</b>`, karma: karmaBack })}</p>`,
+    content: `<p>${format("MARVEL_MULTIVERSE.Vitals.rested", { name: `<b>${esc(actor.name)}</b>`, amount: `<b>${amount}</b>`, karma: karmaBack })}${details.length ? ` ${esc(details.join(" "))}` : ""}</p>`,
   });
   return { amount, karmaBack, before };
 }
@@ -328,6 +556,7 @@ export async function restoreAll(actor) {
     "system.health.value": toInt(s.health.max),
     "system.focus.value": toInt(s.focus.max),
     "system.karma.value": toInt(s.karma.max),
+    "system.karma.borrowed": 0,
   });
   for (const id of ["unconscious", "demoralized", "killed", "shattered"]) if (hasCondition(actor, id)) await setCondition(actor, id, false, { log: false });
   await logHistory(actor, { type: "rest", text: localize("MARVEL_MULTIVERSE.History.restoreAll") });

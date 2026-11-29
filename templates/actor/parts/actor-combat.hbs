@@ -25,6 +25,24 @@
             <button type="button" class="mm-vital" data-action="heal" data-pool="karma"><i class="fas fa-arrow-up"></i> {{localize "MARVEL_MULTIVERSE.Combat.KarmaGain"}}</button>
           {{/if}}
         </div>
+        {{#if pool.isKarma}}
+          {{#if @root.isGM}}
+            <div class="flexrow -gap-sm -nowrap mm-pool-actions">
+              <button type="button" class="mm-vital" data-action="give" data-pool="karma" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Karma.giveHint'}}"><i class="fas fa-gift"></i> {{localize "MARVEL_MULTIVERSE.Karma.give"}}</button>
+            </div>
+          {{/if}}
+          {{#if pool.extra}}
+            <div class="mm-karma-extra">
+              {{#if pool.weird}}<p class="mm-note" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Karma.weirdNote'}}">{{localize "MARVEL_MULTIVERSE.Karma.borrowedToday"}}: <b>{{pool.borrowed}}/{{pool.rank}}</b></p>{{else if pool.borrowed}}<p class="mm-note">{{localize "MARVEL_MULTIVERSE.Karma.borrowedToday"}}: <b>{{pool.borrowed}}</b></p>{{/if}}
+              <div class="flexrow -gap-sm -nowrap mm-pool-actions">
+                <span class="mm-bad-karma" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Karma.badHint'}}"><i class="fas fa-skull-crossbones"></i> {{localize "MARVEL_MULTIVERSE.Karma.badLabel"}}: <b>{{pool.bad}}</b></span>
+                {{#if pool.bad}}
+                  <button type="button" class="mm-vital" data-action="charge" data-pool="karma" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Karma.chargeHint'}}"><i class="fas fa-bolt"></i> {{localize "MARVEL_MULTIVERSE.Karma.charge"}}</button>
+                {{/if}}
+              </div>
+            </div>
+          {{/if}}
+        {{/if}}
       </div>
     {{/each}}
   </div>

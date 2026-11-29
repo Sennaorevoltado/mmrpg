@@ -74,13 +74,66 @@ test("applyRetro no dado Marvel: o M conta 6 e guarda o count", () => {
   assert.deepEqual([toM.before, toM.after, toM.delta], [2, 6, 4]);
 });
 
-test("cada dado só recebe Edge ou Trouble uma vez", () => {
-  const once = D.applyRetro([R(3)], "edge", 5).results;
-  assert.equal(D.retroUsed(once), true);
+test("applyRetro recusa ação desconhecida e dado ainda não rolado", () => {
+  assert.equal(D.retroUsed(D.applyRetro([R(3)], "edge", 5).results), true);
   assert.equal(D.retroUsed([R(3)]), false);
-  assert.throws(() => D.applyRetro(once, "trouble", 2), /já recebeu/);
   assert.throws(() => D.applyRetro([R(3)], "sorte", 2), /desconhecida/);
   assert.throws(() => D.applyRetro([], "edge", 2), /não foi rolado/);
+});
+
+test("Edge e Trouble se empilham no mesmo dado (Livro Básico): o que vale disputa com a nova rolagem", () => {
+  const first = D.applyRetro([R(3)], "edge", 5).results; // 3 -> 5
+  const second = D.applyRetro(first, "trouble", 2); // 5 -> 2
+  assert.equal(second.kept, "rolled");
+  assert.deepEqual([second.before, second.after, second.delta], [5, 2, -3]);
+  assert.equal(D.activeResult(second.results).result, 2);
+  assert.deepEqual(second.results.map((r) => !!r.discarded), [true, true, false]);
+
+  const third = D.applyRetro(second.results, "edge", 6);
+  assert.equal(D.activeResult(third.results).result, 6);
+  assert.equal(third.results.filter((r) => r.discarded).length, 3);
+});
+
+test("retroActions lê o que o dado guardou, e as rolagens antigas pelo modificador", () => {
+  assert.deepEqual(D.retroActions({ options: { retro: ["edge", "karma-trouble"] }, results: [R(1), R(2), R(3)] }), ["edge", "karma-trouble"]);
+  assert.deepEqual(D.retroActions({ modifiers: ["kh"], results: [R(1), R(2)] }), ["edge"]);
+  assert.deepEqual(D.retroActions({ modifiers: ["kl"], results: [R(1), R(2), R(3)] }), ["trouble", "trouble"]);
+  assert.deepEqual(D.retroActions({ modifiers: [], results: [R(1)] }), []);
+  assert.deepEqual(D.retroActions(null), []);
+});
+
+test("o Fantástico Supremo ignora Trouble, mas não Edge", () => {
+  const supreme = D.summarizeD616([{ results: [R(6)] }, { results: [M()] }, { results: [R(6)] }]);
+  assert.equal(D.retroBlockedReason("trouble", supreme), "supreme");
+  assert.equal(D.retroBlockedReason("edge", supreme), null);
+  const normal = D.summarizeD616([{ results: [R(6)] }, { results: [M()] }, { results: [R(5)] }]);
+  assert.equal(D.retroBlockedReason("trouble", normal), null);
+});
+
+test("bestDieIndex: o M é sempre o melhor; empate vai primeiro para o dado Marvel", () => {
+  const dice = (a, m, b) => [{ results: [R(a)] }, { results: [m] }, { results: [R(b)] }];
+  assert.equal(D.bestDieIndex(dice(4, R(5), 3)), 1);
+  assert.equal(D.bestDieIndex(dice(6, R(2), 3)), 0);
+  assert.equal(D.bestDieIndex(dice(3, R(2), 6)), 2);
+  assert.equal(D.bestDieIndex(dice(6, M(), 6)), 1, "o M ganha do 6 comum");
+  assert.equal(D.bestDieIndex(dice(6, R(6), 2)), 1, "empate: dado Marvel primeiro");
+  assert.equal(D.bestDieIndex(dice(5, R(3), 5)), 0, "empate entre d6: o da esquerda");
+  assert.equal(D.bestDieIndex([]), -1);
+});
+
+test("bestDieIndex lê o resultado que vale depois de um re-roll", () => {
+  const first = D.applyRetro([R(6)], "trouble", 2).results; // 6 -> 2
+  const dice = [{ results: first }, { results: [R(4)] }, { results: [R(3)] }];
+  assert.equal(D.bestDieIndex(dice), 1);
+});
+
+test("worstDieIndex: o pior dado; o M nunca; empate vai para o d6 da esquerda", () => {
+  const dice = (a, m, b) => [{ results: [R(a)] }, { results: [m] }, { results: [R(b)] }];
+  assert.equal(D.worstDieIndex(dice(4, R(5), 2)), 2);
+  assert.equal(D.worstDieIndex(dice(1, R(5), 2)), 0);
+  assert.equal(D.worstDieIndex(dice(3, M(), 3)), 0, "empate: esquerda");
+  assert.equal(D.worstDieIndex(dice(6, R(2), 6)), 1);
+  assert.equal(D.worstDieIndex(dice(6, M(), 5)), 2);
 });
 
 test("applyRetro não altera a lista original", () => {
@@ -163,12 +216,43 @@ test("Trouble no dado Marvel escreve 2dmkl e mantém o pior", () => {
   assert.equal(D.retroKind(dice[1].modifiers), "trouble");
 });
 
-test("applyRetroToRoll recusa um dado que já recebeu Edge ou Trouble", () => {
-  const { roll, pool } = fakeRoll([R(3)], [R(5)], [R(4)]);
-  applyRetroToRoll(roll, pool, 2, "edge", 6);
-  const total = roll._total;
-  assert.throws(() => applyRetroToRoll(roll, pool, 2, "trouble", 1), /já recebeu/);
-  assert.equal(roll._total, total, "o total não muda numa recusa");
+test("applyRetroToRoll empilha: o mesmo dado pode receber Edge e depois Trouble", () => {
+  const { roll, pool, dice } = fakeRoll([R(3)], [R(5)], [R(4)], 2);
+  applyRetroToRoll(roll, pool, 2, "edge", 6); // 4 -> 6
+  assert.equal(roll._total, 3 + 5 + 6 + 2);
+  const out = applyRetroToRoll(roll, pool, 2, "trouble", 1); // 6 -> 1
+  assert.deepEqual([out.before, out.after, out.delta], [6, 1, -5]);
+  assert.equal(roll._total, 3 + 5 + 1 + 2);
+  assert.equal(roll._formula, "{1d6,1dm,3d6khkl} + 2");
+  assert.deepEqual(pool.terms, ["1d6", "1dm", "3d6khkl"]);
+  assert.equal(dice[2].number, 3);
+  assert.deepEqual(dice[2].modifiers, ["kh", "kl"]);
+  assert.deepEqual(D.retroActions(dice[2]), ["edge", "trouble"]);
+  assert.equal(dice[2].results.filter((r) => r.active).length, 1);
+});
+
+test("applyRetroToRoll guarda quais re-rolls foram pagos com Karma e devolve as faces", () => {
+  const { roll, pool, dice } = fakeRoll([R(3)], [R(5)], [R(4)]);
+  const free = applyRetroToRoll(roll, pool, 0, "edge", 6);
+  assert.deepEqual([free.beforeFace, free.afterFace], [3, 6]);
+  const paid = applyRetroToRoll(roll, pool, 0, "trouble", 2, { karma: true });
+  assert.deepEqual([paid.beforeFace, paid.afterFace], [6, 2]);
+  assert.deepEqual(dice[0].options.retro, ["edge", "karma-trouble"]);
+});
+
+test("Trouble de Karma no dado Marvel que mostra o M troca o M pelo pior", () => {
+  const { roll, pool, dice } = fakeRoll([R(2)], [M()], [R(3)], 1);
+  const out = applyRetroToRoll(roll, pool, 1, "trouble", 4, { karma: true });
+  assert.deepEqual([out.beforeFace, out.afterFace, out.delta], [1, 4, -2]);
+  assert.equal(D.summarizeD616(poolDice(pool)).fantastic, false);
+  assert.equal(roll._total, 2 + 4 + 3 + 1);
+  assert.deepEqual(D.retroActions(dice[1]), ["karma-trouble"]);
+});
+
+test("rewriteFormula escreve todas as ações empilhadas e ignora estrela de Karma", () => {
+  assert.equal(D.rewriteFormula("{2d6kh,1dm,1d6}+3", 0, ["edge", "karma-edge"]), "{3d6kh,1dm,1d6}+3");
+  assert.equal(D.rewriteFormula("{1d6,1dm,1d6}+3", 1, ["karma-trouble", "edge"]), "{1d6,3dmklkh,1d6}+3");
+  assert.equal(D.retroExpression("6", []), "1d6");
 });
 
 test("rewriteFormula troca só o dado pedido", () => {
@@ -251,7 +335,7 @@ test("os textos novos do cartão existem nos dois idiomas", async () => {
   for (const lang of ["pt-BR", "en"]) {
     const l = read(lang);
     for (const key of ["to", "badgeFantastic", "calc", "calcReduced", "calcFantastic", "calcBlocked", "apply", "noTarget"]) assert.ok(l.Damage[key], `${lang}: Damage.${key}`);
-    for (const key of ["noRollActor", "noMarvelDie", "retroUsed", "retroNotYours", "chatActionFailed"]) assert.ok(l.Warn[key], `${lang}: Warn.${key}`);
+    for (const key of ["noRollActor", "noMarvelDie", "supremeNoTrouble", "retroNotYours", "chatActionFailed"]) assert.ok(l.Warn[key], `${lang}: Warn.${key}`);
     for (const key of ["total", "edgeApplied", "troubleApplied"]) assert.ok(l.Roll[key], `${lang}: Roll.${key}`);
   }
 });

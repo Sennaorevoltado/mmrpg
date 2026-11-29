@@ -165,6 +165,81 @@
       "kept": "ficou",
       "discarded": "descartado"
     },
+    "Karma": {
+      "Edge": "Karma: Edge",
+      "EdgeHint": "Gasta 1 Karma: re-rola um dado à sua escolha e fica com o melhor.",
+      "Trouble": "Alvo: Trouble",
+      "TroubleHint": "O alvo gasta 1 Karma: o atacante re-rola o MELHOR dos dados dele e fica com o pior. Só o Narrador usa.",
+      "die": {
+        "0": "d6 da esquerda",
+        "1": "Dado Marvel",
+        "2": "d6 da direita"
+      },
+      "spentOnRoll": "★ Karma gasto: {names}",
+      "edgeReason": "Edge",
+      "troubleReason": "Trouble no atacante",
+      "confirm": "Confirmar",
+      "pickDieTitle": "Edge de Karma",
+      "pickDie": "Qual dado re-rolar? Você fica com o melhor resultado.",
+      "targetTitle": "Trouble de Karma",
+      "targetWho": "Quem gasta o Karma?",
+      "targetDie": "O atacante re-rola o melhor dado: {die}.",
+      "hasKarma": "Karma {karma}",
+      "noteEdge": "{name} gastou 1 Karma: Edge no {die} ({from} → {to}). Total {total}. Karma restante: {left}.",
+      "noteTrouble": "{name} gastou 1 Karma: Trouble no {die} do atacante ({from} → {to}). Total {total}. Karma restante: {left}.",
+      "noteExtra": "Este é o segundo ponto de Karma no mesmo teste: cria 1 de Bad Karma.",
+      "noteBorrowed": "Sem Karma: este ponto é emprestado e cria 1 de Bad Karma.",
+      "noteTeam": "Sem Karma: este ponto vem de {name} (A Primeira Família).",
+      "fromTeam": "Karma de {name}",
+      "givenTo": "deu 1 Karma a {name}",
+      "borrowed": "emprestado",
+      "badGained": "Bad Karma: {bad}",
+      "paidBad": "Pagou Bad Karma: {paid} (restam {bad}).",
+      "awarded": "{name} ganhou {amount} de Karma{reason}.",
+      "charged": "{name} sofreu uma consequência do Bad Karma. Bad Karma restante: {bad}.",
+      "helpReason": "ajudando {name}",
+      "helpFlavor": "Karma pago por {helper}",
+      "sleepPaid": "Pagou {paid} de Bad Karma (restam {bad}).",
+      "sleepLost": "Karma além do padrão perdido: {lost}.",
+      "payerTitle": "Quem gasta o Karma?",
+      "payerHint": "{name} não consegue agir. Um aliado pode gastar 1 Karma e uma ação para dar a recuperação (Saúde: alcançar {name}; Foco: falar com {name}). O teste usa o atributo de {name}.",
+      "payerWho": "Karma de",
+      "payerSelf": "{name} mesmo (Karma {karma})",
+      "payerHelper": "{name} (Karma {karma})",
+      "awardTitle": "Dar Karma",
+      "awardWho": "Para",
+      "awardAll": "Todos os personagens dos jogadores",
+      "awardAmount": "Quantos pontos",
+      "awardReason": "Motivo",
+      "awardNote": "Detalhe (opcional)",
+      "awardOk": "Dar Karma",
+      "Reason": {
+        "roleplay": "Boa interpretação",
+        "saved": "Salvou ou ajudou alguém",
+        "speech": "Discurso inspirador",
+        "catchphrase": "Frase de efeito",
+        "trait": "Traço desafiador",
+        "other": "Outro"
+      },
+      "no": {
+        "limit": "{name} já gastou 1 Karma neste teste. Só quem tem o traço Weird gasta mais.",
+        "borrowLimit": "{name} já pegou todo o Karma emprestado de hoje (Rank pontos).",
+        "none": "{name} está sem Karma para gastar.",
+        "recovery": "Recuperação com Karma não aceita Karma para re-rolar.",
+        "gmOnly": "Só o Narrador gasta o Karma do alvo para dar Trouble.",
+        "notOwner": "Você não controla {name}.",
+        "noTargets": "Marque o alvo no mapa (ou tenha personagens de jogadores) para escolher quem gasta o Karma."
+      },
+      "give": "Dar Karma…",
+      "giveHint": "Narrador: dá Karma por boa interpretação, ajuda a alguém, discurso inspirador, frase de efeito ou traço desafiador. Pode passar do padrão e paga Bad Karma antes.",
+      "weirdNote": "Weird: gasta mais de 1 por teste e pega Karma emprestado",
+      "borrowedToday": "Emprestado hoje",
+      "badLabel": "Bad Karma",
+      "badHint": "Dívida de sorte (Spider-Verse). Cada consequência cobra 1; o Karma que o personagem ganha paga antes.",
+      "charge": "Cobrou −1",
+      "chargeHint": "Uma consequência aconteceu (Fantástico de falha, tecnologia que falhou): perde 1 de Bad Karma.",
+      "sharedOff": "O combate acabou: A Primeira Família (Karma da equipe) foi desligada."
+    },
     "Damage": {
       "title": "Dano",
       "button": "Dano",
@@ -182,11 +257,11 @@
       "noDamageAbility": "Este cartão não é um ataque com atributo de dano (Corpo a Corpo, Agilidade, Ego ou Lógica).",
       "noRollActor": "Não achei o personagem que fez esta rolagem. Selecione o token dele e clique em Dano de novo.",
       "noMarvelDie": "Não consegui ler o dado Marvel desta rolagem.",
-      "retroUsed": "Este dado já recebeu Edge ou Trouble. Cada dado só recebe um.",
       "retroNotYours": "Só quem fez a rolagem (ou o Narrador) pode aplicar Edge ou Trouble nela.",
       "chatActionFailed": "Não deu certo: {error}",
       "macroOwnedOnly": "Só dá para criar macro de um item que está na ficha de um personagem.",
-      "macroItemMissing": "Não achei o item \"{name}\" numa ficha. Ele foi apagado ou a macro é antiga."
+      "macroItemMissing": "Não achei o item \"{name}\" numa ficha. Ele foi apagado ou a macro é antiga.",
+      "supremeNoTrouble": "Um Fantástico Supremo (6, M, 6) é sucesso automático e ignora Trouble."
     },
     "Sheet": {
       "Rank": "Rank",
@@ -512,7 +587,10 @@
         "condition": "Condição",
         "rest": "Descanso",
         "note": "Nota"
-      }
+      },
+      "karmaAward": "Ganhou {amount} de Karma: {from} → {to}{reason}{extra}",
+      "badKarma": "Bad Karma cobrado: {amount} ({from} → {to})",
+      "karmaSleep": "Boa noite de sono: Karma {from} → {to}{details}"
     },
     "Vitals": {
       "tookDamage": "{name} perdeu {amount} de {pool} ({value}/{max}).",
@@ -541,6 +619,10 @@
       "turnEndDamage": {
         "name": "Dano de Em Chamas e Sangrando no fim do turno",
         "hint": "Ao passar o turno no combate, aplica 5 de dano de Saúde por condição, menos 5 por nível de Redução de Dano. PENDENTE DE VALIDAÇÃO: o livro não diz se a proteção vale por condição ou no total (aqui vale no total)."
+      },
+      "sharedKarma": {
+        "name": "A Primeira Família (Karma da equipe)",
+        "hint": "Secret Wars, manobra Rally de nível 2: durante a batalha, quem ficou sem Karma gasta 1 Karma de outro membro da equipe. Liga quando a manobra começar; desliga sozinha ao fim do combate."
       }
     },
     "Character": {
@@ -618,7 +700,7 @@
       "Spend": "Gastar",
       "Gain": "Recuperar",
       "KarmaSpend": "Gastar 1",
-      "KarmaGain": "Devolver 1",
+      "KarmaGain": "Ganhar 1",
       "RecoverHealth": "Recuperação (Saúde)",
       "RecoverFocus": "Recuperação (Foco)",
       "Rest": "Descansar 1 h",

@@ -1,16 +1,23 @@
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
-import { rootOf } from "../helpers/compat.mjs";
+import { confirmDialog, rootOf } from "../helpers/compat.mjs";
 import { damageOf, toInt, weaponMultiplier } from "../helpers/rules.mjs";
 import {
   MARVEL_INDEX,
   RETRO_MODIFIER,
   activeResult,
   applyRetro,
-  retroKind,
-  retroUsed,
+  baseAction,
+  bestDieIndex,
+  retroActions,
+  retroBlockedReason,
+  retroExpression,
   rewriteFormula,
   summarizeD616,
+  worstDieIndex,
 } from "../helpers/d616.mjs";
+import { karmaSpentOn, withKarmaSpent } from "../helpers/karma.mjs";
+import { askKarmaDie, askKarmaTarget } from "../helpers/karma-dialogs.mjs";
+import { karmaPlanOk, payKarma, planKarma } from "../helpers/vitals.mjs";
 
 /** O grupo de dados {d6, dM, d6} de uma rolagem d616, ou null se não for uma. */
 export function d616Pool(roll) {
@@ -61,27 +68,38 @@ export function computeDamage(input) {
 
 /**
  * Aplica Edge ou Trouble a um dos dados de uma rolagem d616 já feita, na própria rolagem
- * (resultados, fórmula e total). Não mexe em mensagem nenhuma.
+ * (resultados, fórmula e total). Não mexe em mensagem nenhuma. Edges e troubles se empilham: o mesmo
+ * dado pode ser re-rolado de novo (o resultado que vale disputa com o novo; os antigos ficam descartados).
  *
  * @param {Roll} roll          A rolagem (use uma cópia: ela é alterada)
  * @param {PoolTerm} pool      O grupo de dados da rolagem
  * @param {number} dieIndex    0 = primeiro d6, 1 = dado Marvel, 2 = segundo d6
  * @param {"edge"|"trouble"} action
  * @param {number} rolledFace  Face que saiu na nova rolagem do dado
- * @returns {{kept: "current"|"rolled", before: number, after: number, delta: number}}
+ * @param {object} [options]
+ * @param {boolean} [options.karma=false]  O re-roll foi pago com Karma (aparece com uma estrela no cartão)
+ * @returns {{kept: "current"|"rolled", before: number, after: number, delta: number, beforeFace: number, afterFace: number}}
+ *   `before` e `after` são o que o dado somava (o "M" vale 6); `beforeFace` e `afterFace` são as faces (o "M" é 1).
  */
-export function applyRetroToRoll(roll, pool, dieIndex, action, rolledFace) {
+export function applyRetroToRoll(roll, pool, dieIndex, action, rolledFace, { karma = false } = {}) {
   const die = poolDice(pool)[dieIndex];
   if (!die) throw new Error("Dado não encontrado na rolagem.");
   const marvel = dieIndex === MARVEL_INDEX;
+  const beforeFace = toInt(activeResult(die.results)?.result);
   const out = applyRetro(die.results, action, rolledFace, { marvel });
-  const modifier = RETRO_MODIFIER[action];
+  const afterFace = toInt(activeResult(out.results)?.result);
 
-  // O dado passa a mostrar "2d6kh" (ou "kl") com os dois resultados, um deles descartado.
+  // O que o dado já recebeu e o que recebe agora, em ordem. Fica guardado no dado para o cartão mostrar.
+  const actions = [...retroActions(die), karma ? `karma-${action}` : action];
+  const expression = retroExpression(marvel ? "m" : "6", actions);
+  const modifiers = [];
+  for (const a of actions) if (modifiers.at(-1) !== RETRO_MODIFIER[baseAction(a)]) modifiers.push(RETRO_MODIFIER[baseAction(a)]);
+
+  // O dado passa a mostrar "2d6kh" (ou "kl") com os resultados, os que não valem descartados.
   die.results.splice(0, die.results.length, ...out.results);
-  die.number = 2;
-  die.modifiers = [modifier];
-  const expression = `2d${marvel ? "m" : "6"}${modifier}`;
+  die.number = actions.length + 1;
+  die.modifiers = modifiers;
+  die.options = { ...(die.options ?? {}), retro: actions };
   if (Array.isArray(pool.terms)) pool.terms[dieIndex] = expression;
   const subRoll = pool.rolls[dieIndex];
   subRoll._formula = expression;
@@ -90,8 +108,8 @@ export function applyRetroToRoll(roll, pool, dieIndex, action, rolledFace) {
   // O total da rolagem muda só pela diferença entre o resultado que ficou e o que estava.
   const total = Number.isFinite(Number(roll._total)) ? Number(roll._total) : Number(roll.total);
   roll._total = total + out.delta;
-  roll._formula = rewriteFormula(roll._formula ?? roll.formula, dieIndex, action);
-  return { kept: out.kept, before: out.before, after: out.after, delta: out.delta };
+  roll._formula = rewriteFormula(roll._formula ?? roll.formula, dieIndex, actions);
+  return { kept: out.kept, before: out.before, after: out.after, delta: out.delta, beforeFace, afterFace };
 }
 
 /* -------------------------------------------- */
@@ -198,7 +216,7 @@ export class ChatMessageMarvel extends ChatMessage {
 
     this._enrichApplyButtons(html);
 
-    const buttons = [...html.querySelectorAll("button.retroEdgeMode, button.damage")];
+    const buttons = [...html.querySelectorAll("button.retroEdgeMode, button.damage, button.mm-karma-btn")];
     const pool = d616Pool(this.rolls?.[0]);
     const isD616 = !!pool;
     if (isD616) this._decorateRollCard(html, pool);
@@ -206,7 +224,7 @@ export class ChatMessageMarvel extends ChatMessage {
     // Os botões só fazem sentido numa rolagem d616 e para quem pode usá-los.
     if (!isD616 || !this.canUseRollButtons) {
       for (const el of buttons) el.remove();
-      html.querySelectorAll(".reroll-buttons").forEach((el) => el.remove());
+      html.querySelectorAll(".reroll-buttons, .mm-karma-row").forEach((el) => el.remove());
       return;
     }
     if (!this.canEditRoll) html.querySelectorAll(".reroll-buttons").forEach((el) => el.remove());
@@ -218,10 +236,19 @@ export class ChatMessageMarvel extends ChatMessage {
     const canDamage = !isInitiative && info?.kind !== "noncom" && CONFIG.MARVEL_MULTIVERSE.damageAbilities.includes(info?.ability);
     if (!canDamage) html.querySelector("button.damage")?.remove();
 
+    // Karma: quem fez a rolagem gasta 1 Karma para um Edge; o Narrador gasta o do alvo para dar Trouble. Recuperação com Karma não aceita.
+    const karmaRow = html.querySelector(".mm-karma-row");
+    if (karmaRow) {
+      if (info?.noKarma || !this.canEditRoll) karmaRow.querySelector("button.mm-karma-btn.-edge")?.remove();
+      if (info?.noKarma || !game.user.isGM) karmaRow.querySelector("button.mm-karma-btn.-trouble")?.remove();
+      if (!karmaRow.querySelector("button")) karmaRow.remove();
+    }
+
     for (const el of html.querySelectorAll("button.retroEdgeMode")) {
       if (isInitiative) el.dataset.initiative = "true";
       el.addEventListener("click", (event) => this._onClickRetroButton(event));
     }
+    for (const el of html.querySelectorAll("button.mm-karma-btn")) el.addEventListener("click", (event) => this._onClickKarmaButton(event));
     html.querySelector("button.damage")?.addEventListener("click", (event) => this._onClickDamageButton(event));
   }
 
@@ -264,20 +291,39 @@ export class ChatMessageMarvel extends ChatMessage {
       totalEl.append(sum);
     }
 
-    // Dado que já recebeu Edge ou Trouble: some o par de botões e fica uma etiqueta.
+    // O que cada dado já recebeu de Edge e Trouble (um dado pode receber vários), com estrela se foi pago com Karma.
     html.querySelectorAll(".mm-die").forEach((section, index) => {
       const die = dice[Number(section.dataset.dieIndex ?? index)];
-      if (!retroUsed(die?.results)) return;
+      const actions = retroActions(die);
+      if (!actions.length) return;
       section.classList.add("has-retro");
-      section.querySelector(".reroll-buttons")?.remove();
-      const kind = retroKind(die.modifiers);
-      if (kind && !section.querySelector(".mm-retro-tag")) {
+      section.querySelectorAll(".dice-rolls .roll.discarded").forEach((chip, slot) => chip.style.setProperty("--slot", String(slot)));
+      if (section.querySelector(".mm-retro-tags")) return;
+      const tags = document.createElement("div");
+      tags.className = "mm-retro-tags";
+      for (const action of actions) {
+        const kind = baseAction(action);
+        if (!Object.hasOwn(RETRO_MODIFIER, kind)) continue;
         const tag = document.createElement("span");
-        tag.className = `mm-retro-tag -${kind}`;
+        tag.className = `mm-retro-tag -${kind}${action.startsWith("karma-") ? " is-karma" : ""}`;
         tag.textContent = i18n.localize(kind === "edge" ? "MARVEL_MULTIVERSE.Roll.edgeApplied" : "MARVEL_MULTIVERSE.Roll.troubleApplied");
-        section.append(tag);
+        tags.append(tag);
       }
+      section.append(tags);
     });
+
+    // Quem gastou Karma neste teste (todos veem).
+    const spent = this.getFlag("mmrpg", "roll")?.karma ?? {};
+    const names = Object.entries(spent)
+      .filter(([, n]) => toInt(n) > 0)
+      .map(([id, n]) => `${game.actors?.get(id)?.name ?? "?"}${toInt(n) > 1 ? ` ×${toInt(n)}` : ""}`);
+    const spentEl = html.querySelector(".mm-karma-spent");
+    if (spentEl) {
+      if (names.length) {
+        spentEl.textContent = i18n.format("MARVEL_MULTIVERSE.Karma.spentOnRoll", { names: names.join(", ") });
+        spentEl.hidden = false;
+      } else spentEl.remove();
+    }
   }
 
   /**
@@ -458,9 +504,7 @@ export class ChatMessageMarvel extends ChatMessage {
   }
 
   /**
-   * Rola de novo um dos dados e fica com o melhor (Edge) ou o pior (Trouble).
-   * A rolagem da mensagem é copiada, alterada e gravada de volta; o resto da mensagem
-   * (quem falou, autor, flags) não é tocado.
+   * Edge ou Trouble de graça (de um poder, do Narrador...) num dos dados.
    * @param {"edge"|"trouble"} action
    * @param {number} dieIndex   0 = primeiro d6, 1 = dado Marvel, 2 = segundo d6
    * @param {boolean} isInit    A rolagem é de iniciativa?
@@ -469,20 +513,40 @@ export class ChatMessageMarvel extends ChatMessage {
   async _handleChatButton(action, dieIndex, isInit) {
     if (!Object.hasOwn(RETRO_MODIFIER, action) || ![0, 1, 2].includes(dieIndex)) throw new Error("Missing Information");
     if (!this.canEditRoll) return ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.retroNotYours"));
+    return this._retroDie({ action, dieIndex, isInit });
+  }
 
+  /**
+   * Rola de novo um dos dados e fica com o melhor (Edge) ou o pior (Trouble).
+   * A rolagem da mensagem é copiada, alterada e gravada de volta; o resto da mensagem
+   * (quem falou, autor, flags) não é tocado. Edge e Trouble se empilham no mesmo dado; só o
+   * Trouble num Fantástico Supremo (6, M, 6) não vale, porque ele ignora Trouble.
+   *
+   * @param {object} input
+   * @param {"edge"|"trouble"} input.action
+   * @param {number} input.dieIndex
+   * @param {boolean} [input.isInit]
+   * @param {{actorId: string}|null} [input.karma]   Quem pagou com Karma (o gasto fica na mensagem)
+   * @returns {Promise<{kept: string, before: number, after: number, beforeFace: number, afterFace: number, total: number}|null>}
+   *   O que mudou, ou `null` se nada mudou.
+   * @protected
+   */
+  async _retroDie({ action, dieIndex, isInit = false, karma = null }) {
     const source = this.rolls?.[0];
-    if (!source) return;
+    if (!source) return null;
     const roll = source.constructor.fromData(source.toJSON());
     const pool = d616Pool(roll);
-    if (!pool) return;
+    if (!pool) return null;
 
-    const die = poolDice(pool)[dieIndex];
-    if (retroUsed(die?.results)) return ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.retroUsed"));
+    if (retroBlockedReason(action, summarizeD616(poolDice(pool))) === "supreme") {
+      ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.supremeNoTrouble"));
+      return null;
+    }
 
     // Um dado novo só (o d6 ou o dado Marvel), em vez de rolar dois e descartar um.
     const extra = await new Roll(dieIndex === MARVEL_INDEX ? "1dm" : "1d6").evaluate();
     const rolledFace = extra.dice[0].results[0].result;
-    applyRetroToRoll(roll, pool, dieIndex, action, rolledFace);
+    const out = applyRetroToRoll(roll, pool, dieIndex, action, rolledFace, { karma: !!karma });
 
     if (isInit) {
       const actorId = this.speakerActor?.id;
@@ -490,7 +554,139 @@ export class ChatMessageMarvel extends ChatMessage {
       if (combatant) await combatant.update({ initiative: roll.total });
     }
 
-    // Só a rolagem e o texto do total mudam.
-    return this.update({ rolls: [JSON.stringify(roll.toJSON())], content: String(roll.total) });
+    // Só a rolagem, o texto do total e (se foi Karma) quem já gastou neste teste mudam.
+    const data = { rolls: [JSON.stringify(roll.toJSON())], content: String(roll.total) };
+    if (karma) data.flags = { mmrpg: { roll: { karma: withKarmaSpent(this.getFlag("mmrpg", "roll"), karma.actorId) } } };
+    await this.update(data);
+    return { ...out, total: roll.total };
+  }
+
+  /* -------------------------------------------- */
+  /*  Karma                                       */
+  /* -------------------------------------------- */
+
+  /**
+   * Clique num botão de Karma do cartão.
+   * @param {PointerEvent} event
+   * @protected
+   */
+  async _onClickKarmaButton(event) {
+    event.stopPropagation();
+    const button = event.currentTarget;
+    const row = button.closest(".mm-karma-row");
+    const buttons = [...(row?.querySelectorAll("button") ?? [button])];
+    for (const el of buttons) el.disabled = true;
+    try {
+      await this._handleKarmaButton(button.dataset.karma === "trouble" ? "trouble" : "edge");
+    } catch (error) {
+      this._reportChatError(error);
+    } finally {
+      for (const el of buttons) el.disabled = false;
+    }
+  }
+
+  /**
+   * Gasta 1 Karma neste teste. Edge: quem fez a rolagem re-rola um dado à escolha e fica com o melhor.
+   * Trouble: o Narrador gasta o Karma do alvo, e o atacante re-rola o MELHOR dos dados e fica com o pior.
+   * Cada personagem gasta no máximo 1 Karma por teste (Weird pode mais, e cria Bad Karma).
+   * @param {"edge"|"trouble"} kind
+   * @protected
+   */
+  async _handleKarmaButton(kind) {
+    const i18n = game.i18n;
+    const warn = (key, data) => ui.notifications.warn(i18n.format(`MARVEL_MULTIVERSE.${key}`, data ?? {}));
+    const info = this.getFlag("mmrpg", "roll") ?? {};
+    if (info.noKarma) return warn("Karma.no.recovery");
+
+    const pool = d616Pool(this.rolls?.[0]);
+    if (!pool) return null;
+    const dice = poolDice(pool);
+    const summary = summarizeD616(dice);
+    const isInit = !!this.getFlag("core", "initiativeRoll");
+    const dieName = (index) => i18n.localize(`MARVEL_MULTIVERSE.Karma.die.${index}`);
+    const faceOf = (index) => {
+      const face = toInt(activeResult(dice[index]?.results)?.result);
+      return index === MARVEL_INDEX && face === 1 ? "M" : String(face);
+    };
+
+    if (kind === "trouble") {
+      if (!game.user.isGM) return warn("Karma.no.gmOnly");
+      if (retroBlockedReason("trouble", summary) === "supreme") return warn("Warn.supremeNoTrouble");
+    } else if (!this.canEditRoll) {
+      return warn("Warn.retroNotYours");
+    }
+
+    let spender;
+    let dieIndex;
+    let planInfo;
+    if (kind === "edge") {
+      spender = await this._resolveRollActor(info);
+      if (!spender) return warn("Warn.noRollActor");
+      if (!spender.isOwner) return warn("Karma.no.notOwner", { name: spender.name });
+      planInfo = planKarma(spender, karmaSpentOn(info, spender.id));
+      if (!karmaPlanOk(planInfo, spender.name)) return null;
+
+      const worst = worstDieIndex(dice);
+      const picked = await askKarmaDie({
+        dice: [0, 1, 2].map((index) => ({ index, name: dieName(index), value: faceOf(index) })),
+        defaultIndex: worst,
+        note: this._karmaPlanNote(planInfo),
+      });
+      if (picked === null) return null;
+      dieIndex = picked ?? worst;
+    } else {
+      const roller = await this._resolveRollActor(info);
+      const targeted = [...game.user.targets].map((t) => t.actor).filter(Boolean);
+      const pickFrom = targeted.length ? targeted : [...game.actors].filter((a) => a.type === "character" && a.hasPlayerOwner);
+      const candidates = [...new Map(pickFrom.filter((a) => a.id !== roller?.id).map((a) => [a.id, a])).values()];
+      if (!candidates.length) return warn("Karma.no.noTargets");
+
+      dieIndex = bestDieIndex(dice);
+      if (dieIndex < 0) return warn("Warn.noMarvelDie");
+      const chosen = await askKarmaTarget({
+        candidates: candidates.map((a) => ({ id: a.id, name: a.name, karma: toInt(a.system?.karma?.value) })),
+        dieName: `${dieName(dieIndex)} (${faceOf(dieIndex)})`,
+      });
+      if (chosen === null) return null;
+      spender = candidates.find((a) => a.id === chosen) ?? candidates[0];
+      planInfo = planKarma(spender, karmaSpentOn(info, spender.id));
+      if (!karmaPlanOk(planInfo, spender.name)) return null;
+      const note = this._karmaPlanNote(planInfo);
+      if (note && !(await confirmDialog({ title: i18n.localize("MARVEL_MULTIVERSE.Karma.targetTitle"), content: `<p>${Handlebars.escapeExpression(note)}</p>` }))) return null;
+    }
+
+    // Primeiro a rolagem muda; só depois o Karma é gasto (se a mensagem não atualizar, ninguém perde Karma).
+    const out = await this._retroDie({ action: kind, dieIndex, isInit, karma: { actorId: spender.id } });
+    if (!out) return null;
+    const paid = await payKarma(spender, planInfo, { reason: i18n.localize(kind === "edge" ? "MARVEL_MULTIVERSE.Karma.edgeReason" : "MARVEL_MULTIVERSE.Karma.troubleReason") });
+
+    const face = (value, index) => (index === MARVEL_INDEX && value === 1 ? "M" : String(value));
+    const text = i18n.format(`MARVEL_MULTIVERSE.Karma.${kind === "edge" ? "noteEdge" : "noteTrouble"}`, {
+      name: `<b>${Handlebars.escapeExpression(spender.name)}</b>`,
+      die: Handlebars.escapeExpression(dieName(dieIndex)),
+      from: face(out.beforeFace, dieIndex),
+      to: face(out.afterFace, dieIndex),
+      total: out.total,
+      left: paid.remaining,
+    });
+    const extra = [];
+    if (paid.source === "team" && paid.donor) extra.push(i18n.format("MARVEL_MULTIVERSE.Karma.fromTeam", { name: paid.donor.name }));
+    if (paid.source === "borrowed") extra.push(i18n.localize("MARVEL_MULTIVERSE.Karma.borrowed"));
+    if (paid.badGained) extra.push(i18n.format("MARVEL_MULTIVERSE.Karma.badGained", { bad: paid.bad }));
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: spender }),
+      whisper: this.whisper?.length ? this.whisper : undefined,
+      content: `<p>${text}${extra.length ? ` <i>${Handlebars.escapeExpression(extra.join("; "))}</i>` : ""}</p>`,
+    });
+    return out;
+  }
+
+  /** O aviso que vai no diálogo quando o ponto não é do Karma comum (de um colega, emprestado ou além de 1 no teste). */
+  _karmaPlanNote({ plan, donor }) {
+    const i18n = game.i18n;
+    if (plan.source === "team" && donor) return i18n.format("MARVEL_MULTIVERSE.Karma.noteTeam", { name: donor.name });
+    if (plan.source === "borrowed") return i18n.localize("MARVEL_MULTIVERSE.Karma.noteBorrowed");
+    if (plan.bad) return i18n.localize("MARVEL_MULTIVERSE.Karma.noteExtra");
+    return "";
   }
 }

@@ -3,6 +3,7 @@ import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
 import { grantItemData } from "../helpers/grants.mjs";
 import { askNewForm } from "../helpers/form-dialog.mjs";
+import { askKarmaAward } from "../helpers/karma-dialogs.mjs";
 import { downloadCharacter, importCharacterFromFile } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
 import { conditionEffects, focusSpendLimit } from "../helpers/rules.mjs";
@@ -144,6 +145,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     context.worldTags = worldChoices("tag");
     context.library = powerLibrary(actor);
     context.pools = poolRows(actor);
+    context.isGM = !!game.user?.isGM;
     context.defenses = defenseRows(actor);
     context.attacks = attackRows(actor);
     context.focusLimitText = game.i18n.format("MARVEL_MULTIVERSE.Combat.FocusLimit", { limit: focusSpendLimit(actor.system.attributes.rank.value) });
@@ -370,7 +372,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
         break;
       }
       case "heal": {
-        if (pool === "karma") return actor.heal("karma", 1);
+        // Karma ganho: pode passar do padrão (o Narrador deu) e paga Bad Karma antes.
+        if (pool === "karma") return actor.awardKarma(1);
         const amount = await this._amountFor(button, label);
         if (amount) await actor.heal(pool, amount);
         break;
@@ -381,6 +384,17 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
         if (amount) await actor.spendFocus(amount);
         break;
       }
+      case "give": {
+        // Só o Narrador dá Karma: para este personagem ou para todos os personagens dos jogadores.
+        if (!game.user.isGM) return;
+        const asked = await askKarmaAward({ name: actor.name });
+        if (!asked) return;
+        const who = asked.scope === "all" ? [...game.actors].filter((a) => a.type === "character" && a.hasPlayerOwner) : [actor];
+        for (const target of who) await target.awardKarma(asked.amount, { reason: asked.reason, announce: true });
+        break;
+      }
+      case "charge":
+        return actor.chargeBadKarma(1);
       case "recover":
         return actor.recover(pool);
       case "rest":

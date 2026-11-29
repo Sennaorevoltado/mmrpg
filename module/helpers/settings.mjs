@@ -33,6 +33,14 @@ export function registerRuleSettings() {
     type: Boolean,
     default: true,
   });
+  game.settings.register(SCOPE, "sharedKarma", {
+    name: "MARVEL_MULTIVERSE.Settings.sharedKarma.name",
+    hint: "MARVEL_MULTIVERSE.Settings.sharedKarma.hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+  });
 }
 
 /** Multiplicador de batalha da mesa (Saúde = Resiliência x M). Padrão 30. */
@@ -60,5 +68,14 @@ export function turnEndDamageEnabled() {
     return game.settings.get(SCOPE, "turnEndDamage") !== false;
   } catch (err) {
     return true;
+  }
+}
+
+/** A Primeira Família está valendo? (quem ficou sem Karma gasta o de outro membro da equipe; desliga ao fim do combate) */
+export function sharedKarmaEnabled() {
+  try {
+    return game.settings.get(SCOPE, "sharedKarma") === true;
+  } catch (err) {
+    return false;
   }
 }

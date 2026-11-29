@@ -74,9 +74,10 @@ export class MarvelMultiverseActor extends Actor {
    * @param {Item} [options.item]               Poder, arma ou item que originou a rolagem
    * @param {string} [options.damageType]       health ou focus, para o botão de dano
    * @param {string} [options.formula]          Dados da rolagem (padrão: {1d6,1dm,1d6})
+   * @param {boolean} [options.noKarma]         Teste que não aceita Karma para re-rolar (recuperação com Karma)
    * @returns {Promise<MarvelMultiverseRoll|null>}
    */
-  async rollAbility(abilityKey, { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "" } = {}) {
+  async rollAbility(abilityKey, { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false } = {}) {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
       ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.noAbility"));
@@ -114,7 +115,7 @@ export class MarvelMultiverseActor extends Actor {
       },
       {
         rollMode,
-        flags: { ability: abilityKey, kind, damageType, itemId: item?.id ?? null, actorUuid: this.uuid },
+        flags: { ability: abilityKey, kind, damageType, itemId: item?.id ?? null, actorUuid: this.uuid, noKarma: !!noKarma },
       }
     );
 
@@ -157,9 +158,19 @@ export class MarvelMultiverseActor extends Actor {
     return vitals.spendKarma(this, amount, options);
   }
 
-  /** Recuperação com Karma (teste de Resiliência para Saúde, Vigilância para Foco). */
-  recover(type) {
-    return vitals.recoveryCheck(this, type);
+  /** O Narrador dá Karma (pode passar do padrão; paga Bad Karma antes). */
+  awardKarma(amount, options = {}) {
+    return vitals.awardKarma(this, amount, options);
+  }
+
+  /** Uma consequência do Bad Karma aconteceu: perde 1 ponto dele. */
+  chargeBadKarma(amount = 1) {
+    return vitals.chargeBadKarma(this, amount);
+  }
+
+  /** Recuperação com Karma (teste de Resiliência para Saúde, Vigilância para Foco). Um aliado pode pagar o Karma. */
+  recover(type, options = {}) {
+    return vitals.recoveryCheck(this, type, options);
   }
 
   /** Descanso: horas de descanso e de sono. */

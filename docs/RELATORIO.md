@@ -96,10 +96,25 @@ Causa do Dano: **não confirmada no Foundry de verdade** (não há Foundry aqui)
 - Edge/Trouble recriava a mensagem inteira (`roll.toMessage` + `mergeObject(this.toJSON(), ...)`), regravando autor, som e data, e o erro de qualquer etapa (inclusive o do botão Dano) sumia sem aviso. Agora só a rolagem e o texto do total são gravados, e todo erro do cartão aparece como aviso na tela.
 - O Dano lia o dado Marvel por um caminho que dependia de como o Foundry recompõe a rolagem. Agora lê o resultado **ativo** de cada dado, e o ator vem da mensagem (token), da rolagem (`actorUuid`, novo) ou do token selecionado.
 - A regra de escolha tinha um erro: com Edge, um 6 comum novo apagava o "M" (Fantástico). Agora o "M" é o melhor do dado Marvel (Edge o mantém, Trouble o tira).
-- Era possível aplicar Edge/Trouble várias vezes no mesmo dado, empilhando resultados (visto na gravação). Agora é uma vez por dado.
+- Era possível aplicar Edge/Trouble várias vezes no mesmo dado, empilhando resultados (visto na gravação). Agora é uma vez por dado. (**Erro meu, corrigido na 1.3.0, seção 12:** o Livro Básico permite empilhar.)
 - Edge/Trouble só aparece para quem pode editar a mensagem (autor e Narrador); antes outros donos do personagem viam o botão e o Foundry recusava.
 - Fantástico Supremo e Fantástico liam o total do d6 antigo depois do Edge; agora leem o resultado ativo.
 - Dano: Redução de Dano que deixa o multiplicador **abaixo de 1** (não só igual a 0) anula o dano inteiro, inclusive o do atributo (Livro Básico, "Damage Reduction"). Antes um multiplicador negativo com atributo alto ainda causava dano.
 - Visual: cartão novo (dados menores, Edge/Trouble discretos, total e Dano na mesma linha, a soma "5 + 6 + 4 + 2", Fantástico em dourado); o cartão de dano mostra a conta, a Redução de Dano e "Fantástico dobra o dano: 22 × 2 = 44".
 - Testes: `tests/chat-card.test.mjs` (23 novos, em funções puras e com objetos de mentira); total de 285 (284 passando, 1 pulado). Prévia visual conferida no Chromium com os modelos e o CSS reais.
 - A conferir no Foundry real: Edge e Trouble num d6 e no dado Marvel, o botão Dano depois disso (com e sem alvo marcado), e o aviso na tela se algo falhar. Se o Dano ainda falhar, a mensagem de erro que aparecer diz o motivo.
+
+## 12. Atualização 1.3.0: gasto de Karma
+
+Pedido: "coisas pra gasto de karma". Escopo escolhido: Edge de Karma na rolagem, Trouble de Karma pelo alvo, Dar Karma (Narrador) e ajuda de aliado na recuperação, com o Livro Básico e duas regras de outros livros (Bad Karma / Karma emprestado, do Spider-Verse; A Primeira Família, do Secret Wars).
+
+**Correção de um erro meu da 1.2.3.** Eu tinha limitado Edge e Trouble a **um por dado**. O Livro Básico diz que eles se empilham (o mesmo dado pode ser re-rolado de novo) e que o Fantástico Supremo (6, M, 6) ignora Trouble. Agora: sem limite por dado, e o Trouble num 6, M, 6 é recusado com aviso. O dado guarda a lista do que recebeu (`options.retro`: edge, trouble, karma-edge, karma-trouble) e a etiqueta mostra cada um; o texto da fórmula vira `3d6khkl` etc.
+
+O que foi feito:
+
+- **Regras** em `module/helpers/karma.mjs` (funções puras): plano de gasto (`planKarmaSpend`: 1 por teste, Weird, empréstimo até o Rank por dia, Karma de colega), efeito na ficha (`karmaAfterSpend`), prêmio que paga Bad Karma antes (`karmaAfterAward`), sono (`karmaAfterSleep`: volta ao padrão, o excesso some, paga Bad Karma, zera o empréstimo).
+- **Ficha**: `karma.bad` e `karma.borrowed` (padrão 0). Ações em `vitals.mjs`: `planKarma`, `payKarma`, `awardKarma`, `chargeBadKarma`; `recoveryCheck(actor, type, {helper})`; `rest` usa o sono novo.
+- **Cartão**: botões `Karma: Edge` (quem rolou) e `Alvo: Trouble` (Narrador) em `templates/dice/roll.hbs`; o gasto fica em `flags.mmrpg.roll.karma` (por personagem), gravado na mesma atualização da rolagem. A rolagem muda primeiro e o Karma só é gasto depois, para uma falha ao gravar não custar Karma.
+- **Escolhas minhas onde o livro cala** (todas fáceis de mudar): o Edge de Karma sugere o pior dado, mas deixa escolher; o Trouble de Karma mira sozinho o melhor dado; com mais de um alvo possível, o Narrador escolhe quem gasta; A Primeira Família tira o ponto do colega com mais Karma; "Cobrou −1" é manual (o livro deixa as consequências do Bad Karma com o Narrador).
+- Testes: `tests/karma.test.mjs` (34 novos: regras, ficha, Weird, A Primeira Família, sono, ajuda de aliado, cartão de rolagem, diálogos, textos) e testes antigos de Edge/Trouble reescritos para o empilhamento; total de 328. Prévia visual conferida no Chromium com os modelos e o CSS reais.
+- A conferir no Foundry real: os diálogos (qual dado, quem gasta, Dar Karma), a atualização da mensagem com o Karma gasto (`flags.mmrpg.roll.karma`), o Edge/Trouble empilhado, e se o desligar sozinho de A Primeira Família ao fim do combate acontece.

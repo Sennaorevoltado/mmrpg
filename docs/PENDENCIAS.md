@@ -9,6 +9,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - carregar o sistema, criar personagem, abrir todas as abas, arrastar itens;
 - ícones das condições no token (`CONFIG.statusEffects`) e o seletor de status do Foundry;
 - dano de fim de turno no combate (`combatTurnChange`), que só roda para o Narrador;
+- janela **Rolar com opções** (Shift + clique, `DialogV2.prompt`) e o bloco de NA e Acerto/Erro no cartão (a lista de alvos vem da tecla T no momento da rolagem; o número da Defesa só aparece para o Narrador e o dono do alvo);
 - janela de diálogo de quantidade (usa o diálogo do Foundry; `prompt` do navegador só como reserva);
 - formas: troca do nome do token na cena (tokens já colocados e o token-modelo), diálogo "Nova forma" (`DialogV2.prompt`) e a tabela da aba **Valores** da ficha da forma;
 - cor do texto herdada da janela do Foundry: a ficha foi vista com texto escuro nas caixas claras (janelas antigas do Foundry); se o seu tema deixar o texto claro, avise;
@@ -27,6 +28,8 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 | Edge de Karma e Trouble de Karma: qual dado | Edge: quem rola escolhe (sugere o pior). Trouble: sempre o melhor dado (no empate, o dado Marvel) | Use os botões de Edge/Trouble de cada dado, sem Karma |
 | Bad Karma (Spider-Verse): consequências | A ficha conta o Bad Karma e o Karma emprestado; o Fantástico de falha e a falha de tecnologia ficam com o Narrador. O botão **Cobrou −1** tira 1 ponto | — |
 | A Primeira Família (Secret Wars) | Configuração do Jogo ligada à mão; quem não tem Karma gasta 1 do colega que tem mais; desliga ao acabar o combate | Configurações do Jogo: "A Primeira Família (Karma da equipe)" |
+| Acerto contra a Defesa (cartão de ataque) | Compara o total com a Defesa do **mesmo atributo** do ataque (Corpo a Corpo contra a Defesa de Corpo a Corpo); igualar acerta; o Fantástico Supremo (6, M, 6) acerta sempre. É só um aviso no cartão: não muda dano nem Saúde | Ignore o aviso e decida à mesa |
+| NA no cartão (Shift + clique) | Igualar a NA passa; o Fantástico Supremo passa sempre; o Fantástico comum não passa sozinho | Ignore o aviso e decida à mesa |
 | Mighty (multiplicador) | Tratado como poder comum; o multiplicador do poder vem do texto | Edite o multiplicador do item (`+N` ou `xN`) |
 | Sentidos Aguçados (Heightened Senses) numerados em Atlantes e Lobisomens | Importados como no texto da origem | Confira a origem |
 | Mudanças de Rank de Vampiro, Lobisomem, Simbionte e Venom | Ficam no texto da origem; **não** sobem o Rank sozinhas | Use uma **Forma** com Rank "pelo menos"/"soma" |

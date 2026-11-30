@@ -735,6 +735,25 @@
       "EndTurn": "Dano no fim do turno: {amount}",
       "Toggle": "Ligar ou desligar",
       "Hint": "As condições ligam e desligam também pelos ícones de status do token. Inconsciente, Morto, Desmoralizado e Abalado ligam sozinhas quando Saúde ou Foco chegam ao limite."
+    },
+    "RollOptions": {
+      "title": "Rolar com opções",
+      "titleFor": "Rolar com opções: {name}",
+      "bonus": "Bônus situacional",
+      "bonusHint": "Soma (ou subtrai, se negativo) ao total. Zero rola como de costume.",
+      "bonusShort": "Bônus",
+      "difficulty": "NA (dificuldade)",
+      "difficultyHint": "Opcional. O cartão diz se o total passou. Em branco, não compara.",
+      "roll": "Rolar"
+    },
+    "Check": {
+      "difficulty": "NA {na}",
+      "success": "Sucesso",
+      "fail": "Falha",
+      "auto": "automático",
+      "hit": "Acerto",
+      "miss": "Erro",
+      "defense": "Defesa {defense}"
     }
   },
   "TYPES": {

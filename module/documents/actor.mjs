@@ -1,3 +1,4 @@
+import { bonusFormula, formatSigned, parseDifficulty, parseModifier, snapshotTargets } from "../helpers/check.mjs";
 import { changeData } from "../helpers/compat.mjs";
 import { carryPoolValue, formChanges, toInt } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantItemData } from "../helpers/grants.mjs";
@@ -5,6 +6,7 @@ import { conditionEffects, focusMax, healthMax, karmaMax } from "../helpers/rule
 import * as vitals from "../helpers/vitals.mjs";
 import { exportCharacter, importCharacter } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
+import { askRollOptions } from "../helpers/roll-dialog.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -75,18 +77,32 @@ export class MarvelMultiverseActor extends Actor {
    * @param {string} [options.damageType]       health ou focus, para o botão de dano
    * @param {string} [options.formula]          Dados da rolagem (padrão: {1d6,1dm,1d6})
    * @param {boolean} [options.noKarma]         Teste que não aceita Karma para re-rolar (recuperação com Karma)
+   * @param {number} [options.bonus]            Bônus (ou penalidade) situacional somado ao total
+   * @param {number|null} [options.difficulty]  NA: o cartão diz se o total passou
+   * @param {boolean} [options.ask]             Abre antes a janela "Rolar com opções" (bônus e NA)
    * @returns {Promise<MarvelMultiverseRoll|null>}
    */
-  async rollAbility(abilityKey, { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false } = {}) {
+  async rollAbility(
+    abilityKey,
+    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, ask = false } = {}
+  ) {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
       ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.noAbility"));
       return null;
     }
 
+    if (ask) {
+      const chosen = await askRollOptions({ abilityName: game.i18n.localize(config.abilities[abilityKey]) });
+      if (chosen === null) return null;
+      if (chosen) ({ bonus, difficulty } = chosen);
+    }
+    bonus = parseModifier(bonus);
+    difficulty = parseDifficulty(difficulty);
+
     const field = kind === "noncom" ? "noncom" : "value";
     const roll = new CONFIG.Dice.MarvelMultiverseRoll(
-      `${formula || "{1d6,1dm,1d6}"}+@abilities.${abilityKey}.${field}`,
+      `${formula || "{1d6,1dm,1d6}"}+@abilities.${abilityKey}.${field}${bonusFormula(bonus)}`,
       this.getRollData()
     );
 
@@ -98,6 +114,7 @@ export class MarvelMultiverseActor extends Actor {
       parts.push(`${esc(game.i18n.localize("MARVEL_MULTIVERSE.DamageType"))}: ${esc(game.i18n.localize(config.damageTypes[damageType]))}`);
     }
 
+    if (bonus) parts.push(`${esc(game.i18n.localize("MARVEL_MULTIVERSE.RollOptions.bonusShort"))} ${esc(formatSigned(bonus))}`);
     if (flavorExtra) parts.push(esc(flavorExtra));
 
     // Condições que mexem no teste: lembra no cartão (Edge e Trouble continuam nos botões do cartão).
@@ -107,6 +124,10 @@ export class MarvelMultiverseActor extends Actor {
     }
     if (effects.noActions) parts.push(esc(game.i18n.localize("MARVEL_MULTIVERSE.Vitals.noActions")));
 
+    // Um ataque (atributo de dano, fora a recuperação) guarda quem estava marcado: o cartão confere o total contra a Defesa deles.
+    const isAttack = kind !== "noncom" && !noKarma && config.damageAbilities.includes(abilityKey);
+    const targets = isAttack ? snapshotTargets(game.user?.targets) : [];
+
     const rollMode = game.settings.get("core", "rollMode");
     await roll.toMessage(
       {
@@ -115,7 +136,17 @@ export class MarvelMultiverseActor extends Actor {
       },
       {
         rollMode,
-        flags: { ability: abilityKey, kind, damageType, itemId: item?.id ?? null, actorUuid: this.uuid, noKarma: !!noKarma },
+        flags: {
+          ability: abilityKey,
+          kind,
+          damageType,
+          itemId: item?.id ?? null,
+          actorUuid: this.uuid,
+          noKarma: !!noKarma,
+          bonus,
+          difficulty,
+          targets,
+        },
       }
     );
 

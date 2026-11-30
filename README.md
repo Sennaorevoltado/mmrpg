@@ -24,7 +24,7 @@ Compatível com Foundry **v13 e v14**. As fichas usam a API de janelas antiga do
 - Abas de **Atributos**, **Construção**, **Combate**, **Condições**, **Formas**, **Equipamento**, **Biografia**, **Efeitos** e **Histórico**. Poderes, traços e tags ficam na aba Atributos e na Construção.
 - **Tamanho**: ao escolher o tamanho, a ficha cria o Efeito Ativo correspondente (Defesa, alcance, movimento, token).
 - **Origem e Ocupação**: escolha numa lista (aba Construção) ou arraste para a ficha; ela cria os traços, tags e poderes que concede, sem gastar as suas escolhas de poderes e traços.
-- Clique no nome de um atributo para rolar o teste; clique em um poder, arma ou equipamento para mostrar o cartão no chat e, se o item tem um atributo de ataque, rolar.
+- Clique no nome de um atributo para rolar o teste; clique em um poder, arma ou equipamento para mostrar o cartão no chat e, se o item tem um atributo de ataque, rolar. **Shift + clique** abre antes a janela **Rolar com opções** (bônus situacional e NA, veja "A rolagem d616").
 - Itens da ficha podem ser arrastados para a barra de macros.
 
 ### Ficha automática
@@ -51,6 +51,8 @@ Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIA
 A rolagem é `{1d6, 1dm, 1d6} + atributo`: o dado do meio é o **dado Marvel** (o 1 vale como "M" e conta 6, o **Sucesso Fantástico**). No cartão do chat:
 
 - **Edge** e **Trouble**: dois botões pequenos embaixo de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado. No dado Marvel o "M" é o melhor resultado possível. Edges e troubles se **empilham** (Livro Básico): o mesmo dado pode receber vários, um de cada vez. Cada um deixa uma etiqueta (▲ Edge ou ▼ Trouble, com ★ se foi pago com Karma) e os resultados que saíram aparecem riscados no canto do dado. Um Fantástico Supremo (6, M, 6) é sucesso automático e **ignora Trouble**. Só quem fez a rolagem e o Narrador podem usar. Edge e Trouble que se anulam o Narrador decide: o sistema não anula sozinho.
+- **Rolar com opções** (Shift + clique no atributo, no poder ou na arma): uma janela pergunta o **bônus situacional** (soma ou subtrai do total; aparece na conta do cartão) e a **NA** (dificuldade, opcional). Com a NA, o cartão diz **Sucesso** ou **Falha** e acompanha Edge e Trouble (o total muda). O Fantástico Supremo (6, M, 6) é sucesso automático. Em branco, rola como sempre. Cancelar não rola e, num poder com custo, não gasta Foco.
+- **Acerto ou Erro contra a Defesa**: num ataque (Corpo a Corpo, Agilidade, Ego ou Lógica) feito com alvos marcados (tecla T), o cartão lista cada alvo com **Acerto** ou **Erro**, comparando o total com a Defesa do **mesmo atributo** do alvo. Igualar a Defesa acerta. Quem vê o número da Defesa é o Narrador e o dono do alvo; os outros jogadores só veem o resultado. É só informativo: o Narrador decide e o botão **Dano** continua igual.
 - **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico; se a redução deixa o multiplicador abaixo de 1, não há dano nenhum (regra do Livro). Usa o dado Marvel que vale na rolagem agora, depois de Edge ou Trouble. O cartão de dano mostra a conta inteira, inclusive o dobro do Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat e, no botão **Aplicar** do cartão, tira a Saúde do alvo (confirme o resultado antes). Se algo falhar, o erro aparece na tela.
 
 ### Karma

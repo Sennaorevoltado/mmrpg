@@ -118,3 +118,27 @@ O que foi feito:
 - **Escolhas minhas onde o livro cala** (todas fáceis de mudar): o Edge de Karma sugere o pior dado, mas deixa escolher; o Trouble de Karma mira sozinho o melhor dado; com mais de um alvo possível, o Narrador escolhe quem gasta; A Primeira Família tira o ponto do colega com mais Karma; "Cobrou −1" é manual (o livro deixa as consequências do Bad Karma com o Narrador).
 - Testes: `tests/karma.test.mjs` (34 novos: regras, ficha, Weird, A Primeira Família, sono, ajuda de aliado, cartão de rolagem, diálogos, textos) e testes antigos de Edge/Trouble reescritos para o empilhamento; total de 328. Prévia visual conferida no Chromium com os modelos e o CSS reais.
 - A conferir no Foundry real: os diálogos (qual dado, quem gasta, Dar Karma), a atualização da mensagem com o Karma gasto (`flags.mmrpg.roll.karma`), o Edge/Trouble empilhado, e se o desligar sozinho de A Primeira Família ao fim do combate acontece.
+
+## 13. Atualização 1.4.0: comparação com o sistema do mjording
+
+Pedido: "compare o código do mijgond do Foundry com o nosso, veja o que podemos melhorar e faça". Entendi "mijgond" como **mjording**, autor do sistema `marvel-multiverse` (MIT, v2.2.0) de onde o nosso partiu. Li o repositório dele (ponto de entrada, rolagem, mensagem de chat, ator, item, fichas, modelos de dados, templates, SCSS, ferramentas) e comparei com o nosso.
+
+**O que o mjording tem e nós já temos melhor ou igual:** rolagem d616 e dado Marvel; Edge e Trouble por dado no cartão (a nossa versão também empilha, aceita Karma e protege o 6, M, 6); ficha de personagem e de NPC; tamanho por Efeito Ativo; presets do Dice So Nice; macros de item na barra (a condição de lá, `type !== "Item" || type !== "Weapon"`, é sempre verdadeira e nunca cria o macro; a nossa já foi corrigida); cabeçalho em Configurações; fontes; hooks `rollAttack` e `calcDamage`.
+
+**O que só nós temos:** cálculo automático de Saúde, Foco, Karma, Corrida e Defesa; construção com limites e pré-requisitos; Karma (Edge, Trouble, Bad Karma); 14 condições; formas; importador de conteúdo; arquivo do personagem; Foundry v13 e v14 (o manifesto dele declara a v12 como mínimo); 350 testes e validação estática com CI.
+
+**O que o mjording tem e nós não tínhamos (e viramos):**
+
+- **Janela de bônus situacional** (`roll-dialog.hbs` + `configureDialog`). Lá a janela existe, mas nada a chama e o código dela chama um método que não existe (`_onDamageDialogSubmit`), então não funciona. Aqui virou **Shift + clique → Rolar com opções**: bônus situacional e **NA**. O cartão diz Sucesso ou Falha e acompanha Edge e Trouble.
+- **Avaliação de ataque contra os alvos** (`_enrichAttackTargets`). Lá lê `flags.targets`, que nada grava, e usa uma "CA" que o jogo não tem. Aqui o ataque guarda os alvos marcados e o cartão mostra **Acerto ou Erro** contra a Defesa do mesmo atributo.
+
+**O que olhei e deixei de fora:** o cartão de pedido de rolagem (`request-card.hbs`: existe só o modelo, sem código; precisaria de um botão do Narrador no chat, que não dá para conferir sem o Foundry); as ferramentas de build dele (sass, rollup, eslint, pacotes LevelDB: o nosso CSS é simples e o pacote do release já é gerado por `scripts/package.mjs`); suporte ao v12 (o nosso piso é a v13, de propósito).
+
+O que foi feito:
+
+- **Regras puras** em `module/helpers/check.mjs` (`checkOutcome`, `evaluateTargets`, `snapshotTargets`, leitura de bônus e NA) e a janela em `module/helpers/roll-dialog.mjs`.
+- **Ator e item**: `rollAbility` aceita `bonus`, `difficulty` e `ask`; `item.roll({ ask })` abre a janela **antes** de gastar Foco. A mensagem guarda `flags.mmrpg.roll.bonus`, `difficulty` e `targets` (só em ataque; teste fora de combate e recuperação não guardam alvos).
+- **Cartão**: `buildCheckBlock` (testável) monta o bloco e `_decorateCheck` o põe depois do total, refeito a cada desenho do cartão, então acompanha Edge e Trouble. A Defesa só aparece para o Narrador e o dono do alvo.
+- **Escolhas minhas onde o livro cala** (anotadas em PENDENCIAS): igualar acerta; ataque encara a Defesa do mesmo atributo; só o 6, M, 6 é sucesso automático (o mjording trata qualquer Fantástico como acerto automático; mantive a nossa regra do Supremo e deixei o Fantástico comum comparar o total).
+- Testes: `tests/check.test.mjs` (21 novos: leitura de bônus e NA, sucesso e falha, Supremo, alvos, bloco do cartão com escape e visibilidade da Defesa, bônus na fórmula, alvos guardados, janela e cancelamento, Foco não cobrado ao cancelar) e 3 testes antigos ajustados; total de 350. Prévia visual (`npm run preview`) conferida no Chromium.
+- A conferir no Foundry real: a janela **Rolar com opções** (Shift + clique, pode ser interceptada por algum módulo), a lista de alvos vinda da tecla T, a Defesa em tokens sem vínculo com ator e o bloco depois de Edge e Trouble.

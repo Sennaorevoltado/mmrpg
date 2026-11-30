@@ -735,6 +735,25 @@
       "EndTurn": "End-of-turn damage: {amount}",
       "Toggle": "Turn on or off",
       "Hint": "Conditions also toggle from the token's status icons. Unconscious, Killed, Demoralized and Shattered turn on by themselves when Health or Focus reach the limit."
+    },
+    "RollOptions": {
+      "title": "Roll with options",
+      "titleFor": "Roll with options: {name}",
+      "bonus": "Situational bonus",
+      "bonusHint": "Added to (or subtracted from, if negative) the total. Zero rolls as usual.",
+      "bonusShort": "Bonus",
+      "difficulty": "TN (difficulty)",
+      "difficultyHint": "Optional. The card says whether the total passed. Blank means no comparison.",
+      "roll": "Roll"
+    },
+    "Check": {
+      "difficulty": "TN {na}",
+      "success": "Success",
+      "fail": "Failure",
+      "auto": "automatic",
+      "hit": "Hit",
+      "miss": "Miss",
+      "defense": "Defense {defense}"
     }
   },
   "TYPES": {

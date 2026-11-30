@@ -1,3 +1,4 @@
+import { askRollOptions } from "../helpers/roll-dialog.mjs";
 import { payPowerCost } from "../helpers/vitals.mjs";
 
 /**
@@ -44,19 +45,30 @@ export class MarvelMultiverseItem extends Item {
 
   /**
    * Usa o item: mostra a descrição no chat e, se o item tem um atributo de ataque, rola d616.
+   * @param {object} [options]
+   * @param {boolean} [options.ask]   Pergunta antes o bônus situacional e a NA (Shift + clique)
    * @returns {Promise<MarvelMultiverseRoll|void>}
    */
-  async roll() {
+  async roll({ ask = false } = {}) {
     const actor = this.actor;
     if (!actor) return;
 
     // Usar uma forma (pela barra de macros, por exemplo) liga ou desliga.
     if (this.type === "form") return actor.setFormActive(this, !this.system.active);
 
+    const config = CONFIG.MARVEL_MULTIVERSE;
+
+    // A janela vem antes de gastar Foco: quem cancela não paga nada.
+    let rollOptions = {};
+    if (ask && this.system.ability in config.abilities) {
+      const chosen = await askRollOptions({ abilityName: this.name });
+      if (chosen === null) return;
+      if (chosen) rollOptions = chosen;
+    }
+
     // Poder com custo de Foco: gasta o Foco antes (confere o limite de 5 x Rank por vez).
     if (this.type === "power" && !(await payPowerCost(actor, this))) return;
 
-    const config = CONFIG.MARVEL_MULTIVERSE;
     const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
     const speaker = ChatMessage.getSpeaker({ actor });
     const rollMode = game.settings.get("core", "rollMode");
@@ -89,6 +101,7 @@ export class MarvelMultiverseItem extends Item {
       item: this,
       damageType,
       formula: this.system.formula,
+      ...rollOptions,
     });
 
     if (roll && this.system.attack) {

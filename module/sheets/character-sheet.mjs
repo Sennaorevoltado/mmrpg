@@ -655,13 +655,14 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
 
     // Item sem atributo próprio: mostra o cartão (e rola, se o item pedir).
     if (dataset.rollType === "item") {
-      return item?.roll();
+      return item?.roll({ ask: !!event.shiftKey });
     }
 
     // Atributo (teste) ou teste fora de combate.
     if (dataset.ability) {
       return this.actor.rollAbility(dataset.ability, {
         kind: dataset.kind === "noncom" ? "noncom" : "ability",
+        ask: !!event.shiftKey,
       });
     }
   }

@@ -261,7 +261,8 @@
       "chatActionFailed": "That did not work: {error}",
       "macroOwnedOnly": "Macros can only be made from an item that is on a character sheet.",
       "macroItemMissing": "Could not find the item \"{name}\" on a sheet. It was deleted, or the macro is old.",
-      "supremeNoTrouble": "A Supreme Fantastic success (6, M, 6) is an automatic success and ignores Trouble."
+      "supremeNoTrouble": "A Supreme Fantastic success (6, M, 6) is an automatic success and ignores Trouble.",
+      "buildLocked": "The build is locked. Use Rank up or Free edit."
     },
     "Sheet": {
       "Rank": "Rank",
@@ -586,11 +587,13 @@
         "karma": "Karma",
         "condition": "Condition",
         "rest": "Rest",
-        "note": "Note"
+        "note": "Note",
+        "build": "Build"
       },
       "karmaAward": "Gained {amount} Karma: {from} → {to}{reason}{extra}",
       "badKarma": "Bad Karma repaid: {amount} ({from} → {to})",
-      "karmaSleep": "Good night's sleep: Karma {from} → {to}{details}"
+      "karmaSleep": "Good night's sleep: Karma {from} → {to}{details}",
+      "build": "Build: {text}"
     },
     "Vitals": {
       "tookDamage": "{name} lost {amount} {pool} ({value}/{max}).",
@@ -754,6 +757,68 @@
       "hit": "Hit",
       "miss": "Miss",
       "defense": "Defense {defense}"
+    },
+    "LevelUp": {
+      "buttonCreate": "Create character",
+      "buttonUp": "Rank up",
+      "buttonComplete": "Finish building",
+      "buttonHint": "Opens the build assistant: Rank, abilities, powers, traits and tags.",
+      "title": "Build: {name}",
+      "step": {
+        "rank": "Rank and origin",
+        "points": "Abilities",
+        "powers": "Powers",
+        "traits": "Traits and tags",
+        "review": "Review"
+      },
+      "stepTitle": {
+        "rank": "Rank and start",
+        "points": "Ability points",
+        "powers": "Power picks",
+        "traits": "Traits and tags",
+        "review": "Review and confirm"
+      },
+      "stepHint": {
+        "rank": "Pick the target Rank. Each Rank gives 5 ability points, 4 power picks and 1 trait.",
+        "points": "Spend the points: {points} in total for Rank {rank}. Each ability goes from -3 up to {cap}.",
+        "powers": "Tick the powers. The list follows the book's power sets; blocked ones show what is missing.",
+        "traits": "Tick the trait (1 per Rank). Tags do not use a pick.",
+        "review": "Check what will change. Nothing is saved until you confirm."
+      },
+      "rankTarget": "Target Rank",
+      "rankSame": "The Rank stays the same: this only finishes the build.",
+      "grantsHint": "The origin and occupation grant these items (they do not use picks):",
+      "was": "was",
+      "willChange": "What will change",
+      "nothing": "Nothing to change yet.",
+      "leftPoints": "{n} ability points left.",
+      "leftPowers": "You can still pick {n} power(s).",
+      "leftTraits": "You can still pick {n} trait(s).",
+      "leftoversHint": "You can confirm like this: what is left waits for later (open the assistant again).",
+      "blocked": "There are errors above: fix them before confirming.",
+      "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Confirm",
+      "picked": "Picked",
+      "narrativeFree": "Narrative (does not use a pick)",
+      "notOwner": "Only whoever controls the character can use the assistant.",
+      "noApi": "This Foundry version lacks the window the assistant needs. Use Free edit.",
+      "done": "Build updated.",
+      "someFailed": "{n} item(s) could not be created; see the console (F12).",
+      "logRank": "Rank {from} → {to}",
+      "logAbilities": "{n} ability(ies)",
+      "logOrigin": "origin {name}",
+      "logOccupation": "occupation {name}",
+      "logPowers": "powers: {list}",
+      "logTraits": "traits: {list}",
+      "logTags": "tags: {list}",
+      "lockedNote": "Build locked: Rank, abilities, powers, traits and tags change through the assistant.",
+      "freeEditOnNote": "Free edit on: the sheet edits everything directly, without the assistant.",
+      "freeEdit": "Free edit",
+      "freeEditOff": "Lock again",
+      "freeEditHint": "Turns direct editing on (as before). Use it to fix mistakes or apply house rules.",
+      "freeEditOffHint": "Turns direct editing off: Rank, abilities, powers, traits and tags change only through the assistant."
     }
   },
   "TYPES": {

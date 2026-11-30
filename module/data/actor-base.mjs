@@ -219,6 +219,11 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     schema.powerTraitSwaps = new fields.NumberField({ ...requiredInteger, initial: 0 });
     /** Pontos de atributo extras (origem que sobe de Rank, por exemplo). */
     schema.extraPoints = new fields.NumberField({ ...requiredInteger, initial: 0 });
+    /**
+     * Edição livre da construção. Desligada (padrão), Rank, atributos, poderes, traços e tags só mudam pelo
+     * assistente "Subir de Rank"; ligada, a ficha edita tudo direto. Só vale para personagens.
+     */
+    schema.freeEdit = new fields.BooleanField({ required: true, initial: false });
     /** Registro de rolagens, dano, mudanças de Saúde/Foco/Karma e condições (não confundir com `history`, o texto da biografia). */
     schema.activityLog = new fields.ArrayField(new fields.ObjectField());
 
@@ -230,6 +235,8 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     if (source.autoResources === undefined && (Number(source.health?.max) > 0 || Number(source.focus?.max) > 0)) {
       source.autoResources = false;
     }
+    // Ficha que já existia (ou veio de um arquivo) continua com a edição livre; só personagem novo nasce travado.
+    if (source.freeEdit === undefined && source.abilities) source.freeEdit = true;
     return super.migrateData(source);
   }
 

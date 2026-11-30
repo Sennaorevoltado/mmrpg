@@ -9,6 +9,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - carregar o sistema, criar personagem, abrir todas as abas, arrastar itens;
 - ícones das condições no token (`CONFIG.statusEffects`) e o seletor de status do Foundry;
 - dano de fim de turno no combate (`combatTurnChange`), que só roda para o Narrador;
+- **Assistente de construção** (botão no cabeçalho): a janela (`ApplicationV2` com `HandlebarsApplicationMixin`; foi simulada nos testes, não aberta no Foundry), os cinco passos, o filtro da lista de poderes, a rolagem interna da janela, o botão **Confirmar** criando os itens (origem e ocupação com o que concedem) e a anotação no Histórico; a trava da ficha (Rank e atributos só leitura, sem criar, apagar nem soltar poder, traço, tag, origem e ocupação) e o botão **Editar livremente**;
 - janela **Rolar com opções** (Shift + clique, `DialogV2.prompt`) e o bloco de NA e Acerto/Erro no cartão (a lista de alvos vem da tecla T no momento da rolagem; o número da Defesa só aparece para o Narrador e o dono do alvo);
 - janela de diálogo de quantidade (usa o diálogo do Foundry; `prompt` do navegador só como reserva);
 - formas: troca do nome do token na cena (tokens já colocados e o token-modelo), diálogo "Nova forma" (`DialogV2.prompt`) e a tabela da aba **Valores** da ficha da forma;
@@ -30,6 +31,10 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 | A Primeira Família (Secret Wars) | Configuração do Jogo ligada à mão; quem não tem Karma gasta 1 do colega que tem mais; desliga ao acabar o combate | Configurações do Jogo: "A Primeira Família (Karma da equipe)" |
 | Acerto contra a Defesa (cartão de ataque) | Compara o total com a Defesa do **mesmo atributo** do ataque (Corpo a Corpo contra a Defesa de Corpo a Corpo); igualar acerta; o Fantástico Supremo (6, M, 6) acerta sempre. É só um aviso no cartão: não muda dano nem Saúde | Ignore o aviso e decida à mesa |
 | NA no cartão (Shift + clique) | Igualar a NA passa; o Fantástico Supremo passa sempre; o Fantástico comum não passa sozinho | Ignore o aviso e decida à mesa |
+| Assistente: o que impede de confirmar | Estourar os pontos, as escolhas de poder ou as de traço trava o **Confirmar**; um erro de pré-requisito **novo** (que a ficha não tinha antes) também. Sobrar pontos ou escolhas deixa confirmar (só avisa). Erros que a ficha já tinha antes não travam | Use **Editar livremente** |
+| Assistente: Rank sugerido | Sugere o próximo Rank só quando a construção do Rank atual está completa (pontos, poderes e traços todos usados); senão sugere completar o atual. O Rank nunca desce e vai até 6 | Escolha outro Rank no primeiro passo |
+| Assistente: atributo acima do teto | Um atributo que já passava de 3 + Rank (ficha antiga) não é cortado, mas também não sobe | Use **Editar livremente** |
+| Trava da construção | Só personagens **novos** nascem travados; fichas antigas e importadas ficam livres; NPC nunca trava. A trava é da ficha: macros e módulos que atualizam os dados direto passam | Botão **Editar livremente** na ficha |
 | Mighty (multiplicador) | Tratado como poder comum; o multiplicador do poder vem do texto | Edite o multiplicador do item (`+N` ou `xN`) |
 | Sentidos Aguçados (Heightened Senses) numerados em Atlantes e Lobisomens | Importados como no texto da origem | Confira a origem |
 | Mudanças de Rank de Vampiro, Lobisomem, Simbionte e Venom | Ficam no texto da origem; **não** sobem o Rank sozinhas | Use uma **Forma** com Rank "pelo menos"/"soma" |
@@ -42,6 +47,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 ## Limitações conhecidas
 
 - Poderes importados não trazem atributo de ataque nem multiplicador de dano. Para rolar o ataque de um poder, edite o poder (campos **Atributo do ataque** e **Multiplicador**) ou role o atributo direto.
+- O assistente de construção só **adiciona**: para tirar ou trocar um poder, traço ou tag, ligue **Editar livremente**.
 - O cálculo automático vale para personagens. NPCs ficam manuais (ligue **Calcular Saúde, Foco e Karma** se quiser).
 - A ficha usa a janela antiga do Foundry (ApplicationV1), aceita na v13 e v14 e prevista para sair na v15.
 - O arquivo de conteúdo completo (poderes, traços, origens... do livro) é **privado**: não vai no pacote do sistema nem no GitHub.

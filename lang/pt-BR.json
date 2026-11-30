@@ -261,7 +261,8 @@
       "chatActionFailed": "Não deu certo: {error}",
       "macroOwnedOnly": "Só dá para criar macro de um item que está na ficha de um personagem.",
       "macroItemMissing": "Não achei o item \"{name}\" numa ficha. Ele foi apagado ou a macro é antiga.",
-      "supremeNoTrouble": "Um Fantástico Supremo (6, M, 6) é sucesso automático e ignora Trouble."
+      "supremeNoTrouble": "Um Fantástico Supremo (6, M, 6) é sucesso automático e ignora Trouble.",
+      "buildLocked": "A construção está travada. Use Subir de Rank ou Editar livremente."
     },
     "Sheet": {
       "Rank": "Rank",
@@ -586,11 +587,13 @@
         "karma": "Karma",
         "condition": "Condição",
         "rest": "Descanso",
-        "note": "Nota"
+        "note": "Nota",
+        "build": "Construção"
       },
       "karmaAward": "Ganhou {amount} de Karma: {from} → {to}{reason}{extra}",
       "badKarma": "Bad Karma cobrado: {amount} ({from} → {to})",
-      "karmaSleep": "Boa noite de sono: Karma {from} → {to}{details}"
+      "karmaSleep": "Boa noite de sono: Karma {from} → {to}{details}",
+      "build": "Construção: {text}"
     },
     "Vitals": {
       "tookDamage": "{name} perdeu {amount} de {pool} ({value}/{max}).",
@@ -754,6 +757,68 @@
       "hit": "Acerto",
       "miss": "Erro",
       "defense": "Defesa {defense}"
+    },
+    "LevelUp": {
+      "buttonCreate": "Criar personagem",
+      "buttonUp": "Subir de Rank",
+      "buttonComplete": "Completar construção",
+      "buttonHint": "Abre o assistente de construção: Rank, atributos, poderes, traços e tags.",
+      "title": "Construção: {name}",
+      "step": {
+        "rank": "Rank e origem",
+        "points": "Atributos",
+        "powers": "Poderes",
+        "traits": "Traços e tags",
+        "review": "Revisão"
+      },
+      "stepTitle": {
+        "rank": "Rank e começo",
+        "points": "Pontos de atributo",
+        "powers": "Escolha de poderes",
+        "traits": "Traços e tags",
+        "review": "Revisar e confirmar"
+      },
+      "stepHint": {
+        "rank": "Escolha o Rank de destino. Cada Rank dá 5 pontos de atributo, 4 escolhas de poder e 1 traço.",
+        "points": "Distribua os pontos: {points} no total para o Rank {rank}. Cada atributo vai de -3 até {cap}.",
+        "powers": "Marque os poderes. A lista segue os conjuntos do livro; os bloqueados mostram o que falta.",
+        "traits": "Marque o traço (1 por Rank). Tags não gastam escolha.",
+        "review": "Confira o que vai mudar. Nada é gravado antes de confirmar."
+      },
+      "rankTarget": "Rank de destino",
+      "rankSame": "O Rank continua o mesmo: só vai completar a construção.",
+      "grantsHint": "A origem e a ocupação concedem estes itens (não gastam escolhas):",
+      "was": "era",
+      "willChange": "O que vai mudar",
+      "nothing": "Nada para mudar ainda.",
+      "leftPoints": "Sobram {n} pontos de atributo.",
+      "leftPowers": "Ainda dá para escolher {n} poder(es).",
+      "leftTraits": "Ainda dá para escolher {n} traço(s).",
+      "leftoversHint": "Pode confirmar assim: o que sobrou fica para depois (abra o assistente de novo).",
+      "blocked": "Há erros acima: corrija antes de confirmar.",
+      "cancel": "Cancelar",
+      "back": "Voltar",
+      "next": "Avançar",
+      "finish": "Confirmar",
+      "picked": "Escolhido",
+      "narrativeFree": "Narrativo (não gasta escolha)",
+      "notOwner": "Só quem controla o personagem usa o assistente.",
+      "noApi": "Esta versão do Foundry não tem a janela necessária para o assistente. Use Editar livremente.",
+      "done": "Construção atualizada.",
+      "someFailed": "{n} item(ns) não puderam ser criados; veja o console (F12).",
+      "logRank": "Rank {from} → {to}",
+      "logAbilities": "{n} atributo(s)",
+      "logOrigin": "origem {name}",
+      "logOccupation": "ocupação {name}",
+      "logPowers": "poderes: {list}",
+      "logTraits": "traços: {list}",
+      "logTags": "tags: {list}",
+      "lockedNote": "Construção travada: Rank, atributos, poderes, traços e tags mudam pelo assistente.",
+      "freeEditOnNote": "Edição livre ligada: a ficha edita tudo direto, sem o assistente.",
+      "freeEdit": "Editar livremente",
+      "freeEditOff": "Travar de novo",
+      "freeEditHint": "Liga a edição direta (como era antes). Serve para corrigir erros ou aplicar regras da mesa.",
+      "freeEditOffHint": "Desliga a edição direta: Rank, atributos, poderes, traços e tags voltam a mudar só pelo assistente."
     }
   },
   "TYPES": {

@@ -2,11 +2,13 @@
   <li class="flexrow item mm-item-header">
     <span>{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}}</span>
     <hr />
+    {{#unless @root.buildLocked}}
     <div class="item-controls">
       <a class="item-control item-create" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Create'}}" data-type="tag">
         <i class="fas fa-plus"></i>
       </a>
     </div>
+    {{/unless}}
   </li>
   {{#each tags as |item|}}
     <li class="flexrow item mm-item" data-item-id="{{item._id}}">
@@ -17,9 +19,11 @@
         <a class="item-control item-edit" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Edit'}}">
           <i class="fas fa-edit"></i>
         </a>
+        {{#unless @root.buildLocked}}
         <a class="item-control item-delete" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Delete'}}">
           <i class="fas fa-trash"></i>
         </a>
+        {{/unless}}
       </div>
     </li>
   {{/each}}

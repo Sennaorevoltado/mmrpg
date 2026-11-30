@@ -12,7 +12,7 @@
             <div class="mm-rank-block">
               <label class="mm-label" for="system.attributes.rank.value"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}}</span></label>
               <div class="mm-input">
-                <input type="number" id="system.attributes.rank.value" name="system.attributes.rank.value" value="{{system.attributes.rank.value}}" data-dtype="Number"/>
+                <input type="number" id="system.attributes.rank.value" name="system.attributes.rank.value" value="{{system.attributes.rank.value}}" data-dtype="Number" {{#if buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
               </div>
             </div>
             <div class="mm-karma-block">
@@ -142,7 +142,7 @@
                 <li>
                   <div class="mm-ability-name rollable" data-ability="{{row.key}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollCheck'}}">{{row.label}}</div>
                   <div>
-                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number"/>
+                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" {{#if @root.buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
                   </div>
                   <div>
                     <div>{{row.defense}}</div>
@@ -155,6 +155,12 @@
             </ul>
           </div>
         </div>
+      </div>
+      {{!-- Assistente de construção: sobe de Rank e faz as escolhas num passo a passo --}}
+      <div class="mm-lu-bar">
+        <button type="button" class="mm-levelup-open" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.buttonHint'}}"><i class="fas fa-arrow-up"></i> {{levelUp.label}}</button>
+        <button type="button" class="mm-free-edit" title="{{levelUp.freeHint}}"><i class="fas {{levelUp.freeIcon}}"></i> {{levelUp.freeLabel}}</button>
+        <span class="mm-lu-banner {{#unless buildLocked}}-free{{/unless}}">{{levelUp.note}}</span>
       </div>
     </div>
   </header>

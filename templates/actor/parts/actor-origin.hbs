@@ -3,9 +3,11 @@
     <div class="item-name">
       <h4>
         <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.UseItem'}}"><span>{{item.name}}</span></a>
+        {{#unless @root.buildLocked}}
         <a class="item-control item-delete" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Delete'}}">
           <i class="fas fa-trash"></i>
         </a>
+        {{/unless}}
       </h4>
     </div>
   </div>

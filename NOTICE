@@ -26,3 +26,70 @@ Cada pasta de fonte traz o seu próprio arquivo LICENSE.
 ---------------
 Os ícones dos dados (1 a 6 e as faces vermelhas com "M", 2 a 6) são desenhos simples distribuídos
 com o projeto de mjording, sob a mesma MIT License. Não são o logotipo nem arte oficial da Marvel.
+
+Ícones padrão dos itens (icons/default/)
+----------------------------------------
+Os ícones que aparecem nos itens sem imagem própria são de game-icons.net
+(https://game-icons.net), feitos por artistas humanos e distribuídos sob a licença Creative
+Commons Attribution 3.0 (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/). Neste projeto
+os desenhos foram recoloridos (traço claro sobre o azulejo vermelho da ficha), tiveram o fundo
+preto removido e foram colocados em uma moldura; as formas não foram alteradas. Nenhum deles é arte dos livros nem imagem gerada por IA.
+
+Artistas:
+  - Lorc, http://lorcblog.blogspot.com
+  - Delapouite, http://delapouite.com
+  - Lord Berandas, http://berandas.deviantart.com
+  - Skoll
+  - Sbed, http://opengameart.org/content/95-game-icons
+  - DarkZaitzev, http://darkzaitzev.deviantart.com
+
+Quem fez cada ícone (arquivo em icons/default/ <- ícone original de game-icons.net):
+  padrao/poder.svg                           power-lightning (Lorc)
+  padrao/traco.svg                           star-medal (Delapouite)
+  padrao/tag.svg                             price-tag (Delapouite)
+  padrao/origem.svg                          earth-america (Delapouite)
+  padrao/ocupacao.svg                        briefcase (Delapouite)
+  padrao/arma.svg                            broadsword (Lorc)
+  padrao/equipamento.svg                     backpack (Delapouite)
+  padrao/forma.svg                           armor-vest (Lorc)
+  conjuntos/basic.svg                        stars-stack (Delapouite)
+  conjuntos/elemental-control.svg            fire-ring (Lorc)
+  conjuntos/healing.svg                      healing (Delapouite)
+  conjuntos/illusion.svg                     mirror-mirror (Lorc)
+  conjuntos/luck.svg                         clover (Lorc)
+  conjuntos/magic.svg                        magic-swirl (Lorc)
+  conjuntos/martial-arts.svg                 high-kick (Delapouite)
+  conjuntos/melee-weapons.svg                crossed-swords (Lorc)
+  conjuntos/narrative.svg                    open-book (Lorc)
+  conjuntos/omniversal-travel.svg            portal (Lorc)
+  conjuntos/phasing.svg                      ghost (Lorc)
+  conjuntos/plasticity.svg                   jelly (Delapouite)
+  conjuntos/power-control.svg                power-button (Lord Berandas)
+  conjuntos/ranged-weapons.svg               crosshair (Delapouite)
+  conjuntos/resize.svg                       resize (Delapouite)
+  conjuntos/shield-bearer.svg                shield (Sbed)
+  conjuntos/sixth-sense.svg                  third-eye (Lorc)
+  conjuntos/spider-powers.svg                spider-web (Lorc)
+  conjuntos/super-speed.svg                  sprint (Lorc)
+  conjuntos/super-strength.svg               strong (Lorc)
+  conjuntos/tactics.svg                      chess-knight (Skoll)
+  conjuntos/telekinesis.svg                  psychic-waves (Lorc)
+  conjuntos/telepathy.svg                    brain (Lorc)
+  conjuntos/teleportation.svg                teleport (Lorc)
+  conjuntos/translation.svg                  conversation (Lorc)
+  conjuntos/weather-control.svg              lightning-storm (Lorc)
+  conjuntos/poderes-de-item-iconico.svg      power-ring (Delapouite)
+  categorias/acoes.svg                       sword-clash (Lorc)
+  categorias/condicoes.svg                   bleeding-wound (Lorc)
+  categorias/equipamento.svg                 toolbox (Delapouite)
+  categorias/facanhas-stunts.svg             acrobatic (DarkZaitzev)
+  categorias/itens-iconicos.svg              relic-blade (Lorc)
+  categorias/itens-narrativos.svg            scroll-quill (Delapouite)
+  categorias/manobras-de-equipe.svg          three-friends (Delapouite)
+  categorias/naves-estelares.svg             spaceship (Delapouite)
+  categorias/regras.svg                      rule-book (Delapouite)
+  categorias/sedes-headquarters.svg          modern-city (Delapouite)
+  categorias/veiculos.svg                    jeep (Delapouite)
+
+Se você publicar uma cópia deste sistema, mantenha esta nota. A licença CC BY 3.0 exige que os
+artistas sejam creditados e que se indique que o desenho foi modificado (aqui: recolorido e emoldurado).

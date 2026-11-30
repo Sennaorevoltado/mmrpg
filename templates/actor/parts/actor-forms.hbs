@@ -14,6 +14,7 @@
     </li>
     {{#each group.items as |item|}}
       <li class="flexrow item mm-item{{#if item.system.active}} -active{{/if}}" data-item-id="{{item._id}}">
+        <img class="mm-item-icon" src="{{item.img}}" alt="" loading="lazy" />
         <div class="item-name mm-item-name">
           <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Form.Toggle'}}">
             <span>{{item.name}}</span>

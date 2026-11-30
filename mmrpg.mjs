@@ -16,6 +16,7 @@ import { MarvelMultiverseItemSheet } from "./module/sheets/item-sheet.mjs";
 import { preloadHandlebarsTemplates } from "./module/helpers/templates.mjs";
 import { registerDocumentSheet, unregisterCoreSheets, foundryGeneration, rootOf } from "./module/helpers/compat.mjs";
 import { addImportButton, importContent } from "./module/helpers/importer.mjs";
+import { addIconsButton } from "./module/helpers/item-icons-apply.mjs";
 import { registerFormHooks, registerFormSettings } from "./module/helpers/form-hooks.mjs";
 import { registerRuleSettings, sharedKarmaEnabled, turnEndDamageEnabled } from "./module/helpers/settings.mjs";
 import { applyTurnEndDamage } from "./module/helpers/vitals.mjs";
@@ -208,8 +209,11 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   ChatMessageMarvel.onRenderChatMessageHTML(message, html);
 });
 
-// Botão "Importar conteúdo" na aba Itens (só o Narrador vê).
-Hooks.on("renderItemDirectory", (app, html) => addImportButton(app, html));
+// Botões "Importar conteúdo" e "Aplicar ícones padrão" na aba Itens (só o Narrador vê).
+Hooks.on("renderItemDirectory", (app, html) => {
+  addImportButton(app, html);
+  addIconsButton(app, html);
+});
 
 // Links do projeto na aba de configurações.
 Hooks.on("renderSettings", (app, html) => {

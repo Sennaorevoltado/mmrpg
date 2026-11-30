@@ -15,6 +15,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - formas: troca do nome do token na cena (tokens já colocados e o token-modelo), diálogo "Nova forma" (`DialogV2.prompt`) e a tabela da aba **Valores** da ficha da forma;
 - cor do texto herdada da janela do Foundry: a ficha foi vista com texto escuro nas caixas claras (janelas antigas do Foundry); se o seu tema deixar o texto claro, avise;
 - exportar e importar o arquivo do personagem pelo navegador;
+- **Ícones dos itens**: o botão **Aplicar ícones padrão** da aba Itens (posição no cabeçalho, no v13 e no v14), os ícones SVG como imagem de item (lista da ficha, ficha do item, barra lateral e cartão de chat) e a imagem ao lado do nome nas listas da ficha;
 - importar o conteúdo pelo botão **Importar conteúdo** (é o caminho oficial; pacotes LevelDB não foram gerados).
 
 ## Regras com leitura assumida

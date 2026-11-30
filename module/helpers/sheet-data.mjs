@@ -15,6 +15,7 @@ import {
   turnEndDamage,
 } from "./rules.mjs";
 import { hasWeird } from "./karma.mjs";
+import { itemImage } from "./item-icons.mjs";
 
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
@@ -273,7 +274,7 @@ export function attackRows(actor) {
       return {
         id: i.id,
         name: i.name,
-        img: i.img || Item.DEFAULT_ICON,
+        img: itemImage(i),
         typeLabel: localize(`TYPES.Item.${i.type}`),
         ability: abilityName(i.system.ability),
         bonus: bonus && bonus !== "0" ? bonus : "",

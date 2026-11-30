@@ -12,6 +12,7 @@
   </li>
   {{#each tags as |item|}}
     <li class="flexrow item mm-item" data-item-id="{{item._id}}">
+      <img class="mm-item-icon" src="{{item.img}}" alt="" loading="lazy" />
       <div class="item-name mm-item-name">
         <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.UseItem'}}">{{item.name}}</a>
       </div>

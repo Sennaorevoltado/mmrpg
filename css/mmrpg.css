@@ -985,6 +985,27 @@
   text-shadow: none;
 }
 
+/* Imagem do item ao lado do nome (o ícone padrão do sistema, ou a imagem que a pessoa escolheu). */
+.mm-item-icon {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  flex: 0 0 auto;
+  height: 28px;
+  margin-inline-start: 14px;
+  object-fit: cover;
+  position: relative;
+  width: 28px;
+  z-index: 1;
+}
+.mm-item-icon + .mm-item-name {
+  padding-inline-start: 0;
+}
+.mm-input-item h4 > .mm-item-icon {
+  align-self: center;
+  margin-inline: 0 6px;
+}
+
 .mm-item-name {
   flex: 1 1 auto;
   font-weight: 600;
@@ -2213,6 +2234,14 @@
 .marvel-multiverse.sheet .mm-styled-container-body .mm-input-item h4,
 .marvel-multiverse.sheet .mm-styled-container-body .mm-input-item h4 a {
   color: #000101;
+}
+/* Na aba Construção a origem e a ocupação ficam sobre o vinho escuro: texto claro. */
+.marvel-multiverse.sheet .mm-styled-container-body .mm-pickers .mm-input-item h4,
+.marvel-multiverse.sheet .mm-styled-container-body .mm-pickers .mm-input-item h4 a {
+  color: #fff2ec;
+}
+.marvel-multiverse.sheet .mm-styled-container-body .mm-pickers .mm-input-item h4 .item-control:hover {
+  color: #ffd9cf;
 }
 
 /* Botões e campos das abas novas. */

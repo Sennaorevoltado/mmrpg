@@ -6,6 +6,7 @@
  * O arquivo é só uma lista de itens no mesmo formato que o sistema grava; nada é executado.
  */
 import { confirmDialog, rootOf } from "./compat.mjs";
+import { defaultIconFor, isUnsetImage } from "./item-icons.mjs";
 
 export const CONTENT_FORMAT = "mmrpg-content";
 
@@ -86,6 +87,16 @@ export function folderPath(entry, root, typeName) {
   return [root, typeName(entry.type), ...own];
 }
 
+/** Ícone padrão de um item do arquivo de conteúdo: pelo tipo, pelo conjunto de poderes e pelas pastas dele. */
+export function contentIcon(entry) {
+  const folderNames = String(entry.folder ?? "")
+    .split("/")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .reverse();
+  return defaultIconFor({ type: entry.type, powerSet: entry.system?.powerSet, folderNames });
+}
+
 /** Id da pasta-mãe de uma pasta, em qualquer versão (`folder` é o documento ou o id). */
 const parentIdOf = (folder) => folder.folder?.id ?? (typeof folder.folder === "string" ? folder.folder : null) ?? null;
 
@@ -125,7 +136,8 @@ export async function importItems(items) {
     }
     existing.add(key);
     const data = { name: entry.name, type: entry.type, folder: folderId, system: entry.system };
-    if (entry.img) data.img = entry.img;
+    // A imagem do conteúdo vale mais; sem ela, vai o ícone padrão (do conjunto ou da categoria).
+    data.img = isUnsetImage(entry.img) ? contentIcon(entry) : entry.img;
     toCreate.push(data);
   }
 

@@ -646,6 +646,16 @@ class Item extends BaseDocument {
     for (const data of list) created.push(await Item.create(data));
     return created;
   }
+  static async updateDocuments(list) {
+    const updated = [];
+    for (const { _id, ...changes } of list) {
+      const item = game.items.get(_id);
+      if (!item) continue;
+      item.updateSource(changes);
+      updated.push(item);
+    }
+    return updated;
+  }
 }
 
 class Folder {

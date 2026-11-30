@@ -7,7 +7,7 @@
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
 
-const esc = (text) =>
+export const esc = (text) =>
   String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** Motivos prontos para o Narrador dar Karma (Livro Básico). */
@@ -21,7 +21,7 @@ export const KARMA_REASONS = Object.freeze(["roleplay", "saved", "speech", "catc
  * @param {string} options.okLabel
  * @param {(elements: HTMLFormControlsCollection) => any} options.read
  */
-async function promptForm({ title, content, okLabel, read }) {
+export async function promptForm({ title, content, okLabel, read }) {
   const DialogV2 = foundry.applications?.api?.DialogV2;
   if (typeof DialogV2?.prompt !== "function") return undefined;
   try {

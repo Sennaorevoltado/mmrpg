@@ -258,10 +258,24 @@ const roll = await renderTemplate("systems/mmrpg/templates/dice/roll.hbs", {
     ],
   }),
 });
-fs.writeFileSync(
-  path.join(out, "chat.html"),
-  `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces}${iconCss}${core}body{margin:0;background:#2b2b30;width:320px;padding:8px}.chat{background:#ddd;padding:8px}${css}</style></head><body><div class="chat">${roll}</div></body></html>`
-);
+// O mesmo cartão com NA e dois alvos marcados (um acertado, um não), como o Narrador vê.
+const { buildCheckBlock } = await import("../../module/documents/chat-message.mjs");
+const foes = {
+  "Actor.capanga": { name: "Capanga", system: { abilities: { mle: { defense: 12 } } } },
+  "Actor.chefao": { name: "Chefão da Gangue de Rua", system: { abilities: { mle: { defense: 19 } } } },
+};
+const check = buildCheckBlock({
+  total: 14,
+  difficulty: 12,
+  abilityKey: "mle",
+  targets: Object.entries(foes).map(([uuid, { name }]) => ({ uuid, name })),
+  resolve: (uuid) => foes[uuid],
+  canSeeDefense: () => true,
+});
+const rollWithCheck = roll.replace(/(<div class="mm-roll-foot">[\s\S]*?<\/button>\s*<\/div>)/, `$1${check}`);
+const chatPage = (inner) =>
+  `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces}${iconCss}${core}body{margin:0;background:#2b2b30;width:320px;padding:8px}.chat{background:#ddd;padding:8px;margin-bottom:8px}${css}</style></head><body>${inner}</body></html>`;
+fs.writeFileSync(path.join(out, "chat.html"), chatPage(`<div class="chat">${roll}</div><div class="chat">${rollWithCheck}</div>`));
 
 // Aviso de forma no chat.
 const caster = new CONFIG.Actor.documentClass({

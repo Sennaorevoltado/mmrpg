@@ -1,4 +1,5 @@
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
+import { checkOutcome, evaluateTargets, parseDifficulty } from "../helpers/check.mjs";
 import { confirmDialog, rootOf } from "../helpers/compat.mjs";
 import { damageOf, toInt, weaponMultiplier } from "../helpers/rules.mjs";
 import {
@@ -170,6 +171,49 @@ export function buildDamageCard({ attackerName, abilityName, abilityScore, typeN
   return `<div class="mm-damage-card">${rows.join("")}</div>`;
 }
 
+/**
+ * Monta o bloco "NA e Defesa" do cartão de rolagem: se o total passou da NA pedida e, num ataque,
+ * se acertou a Defesa de cada alvo que estava marcado na hora. É chamado a cada desenho do cartão,
+ * então acompanha Edge e Trouble (o total muda).
+ *
+ * @param {object} input
+ * @param {number} input.total                Total da rolagem agora
+ * @param {boolean} [input.supreme]           Fantástico Supremo (6, M, 6): sucesso automático
+ * @param {number|null} [input.difficulty]    NA pedida (ou nada)
+ * @param {string} [input.abilityKey]         Atributo do ataque (a Defesa lida é a do mesmo atributo)
+ * @param {Array<{uuid: string, name: string}>} [input.targets]
+ * @param {(uuid: string) => Actor|null} [input.resolve]
+ * @param {(actor: Actor|null) => boolean} [input.canSeeDefense]  Quem vê o número da Defesa (o Narrador e o dono do alvo)
+ * @returns {string}   HTML, ou "" se não há nada para mostrar
+ */
+export function buildCheckBlock({ total, supreme = false, difficulty = null, abilityKey = "", targets = [], resolve = () => null, canSeeDefense = () => false }) {
+  const i18n = game.i18n;
+  const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
+  const parts = [];
+
+  const na = parseDifficulty(difficulty);
+  if (na) {
+    const { success, auto } = checkOutcome({ total, supreme, target: na });
+    const result = i18n.localize(success ? "MARVEL_MULTIVERSE.Check.success" : "MARVEL_MULTIVERSE.Check.fail");
+    const note = auto ? ` <small>(${esc(i18n.localize("MARVEL_MULTIVERSE.Check.auto"))})</small>` : "";
+    parts.push(`<p class="mm-check-line ${success ? "-success" : "-fail"}"><span>${esc(i18n.format("MARVEL_MULTIVERSE.Check.difficulty", { na }))}</span> <b>${esc(result)}</b>${note}</p>`);
+  }
+
+  const evaluated = abilityKey && targets?.length ? evaluateTargets({ total, supreme, abilityKey, targets, resolve }) : [];
+  if (evaluated.length) {
+    const rows = evaluated.map((t) => {
+      const state = t.hit === null ? "unknown" : t.hit ? "hit" : "miss";
+      const label = t.hit === null ? "\u2014" : i18n.localize(t.hit ? "MARVEL_MULTIVERSE.Check.hit" : "MARVEL_MULTIVERSE.Check.miss");
+      const defense = t.defense !== null && canSeeDefense(t.actor) ? `<span class="mm-check-defense">${esc(i18n.format("MARVEL_MULTIVERSE.Check.defense", { defense: t.defense }))}</span>` : "";
+      const note = t.auto ? ` <small>(${esc(i18n.localize("MARVEL_MULTIVERSE.Check.auto"))})</small>` : "";
+      return `<li class="mm-check-target -${state}"><span class="mm-check-name">${esc(t.name)}</span>${defense}<b class="mm-check-result">${esc(label)}</b>${note}</li>`;
+    });
+    parts.push(`<ul class="mm-check-targets">${rows.join("")}</ul>`);
+  }
+
+  return parts.length ? `<div class="mm-check">${parts.join("")}</div>` : "";
+}
+
 /* -------------------------------------------- */
 /*  Mensagem                                    */
 /* -------------------------------------------- */
@@ -219,7 +263,10 @@ export class ChatMessageMarvel extends ChatMessage {
     const buttons = [...html.querySelectorAll("button.retroEdgeMode, button.damage, button.mm-karma-btn")];
     const pool = d616Pool(this.rolls?.[0]);
     const isD616 = !!pool;
-    if (isD616) this._decorateRollCard(html, pool);
+    if (isD616) {
+      this._decorateRollCard(html, pool);
+      this._decorateCheck(html, pool);
+    }
 
     // Os botões só fazem sentido numa rolagem d616 e para quem pode usá-los.
     if (!isD616 || !this.canUseRollButtons) {
@@ -324,6 +371,39 @@ export class ChatMessageMarvel extends ChatMessage {
         spentEl.hidden = false;
       } else spentEl.remove();
     }
+  }
+
+  /**
+   * Mostra a NA pedida (Sucesso ou Falha) e, num ataque, o Acerto ou Erro contra cada alvo marcado.
+   * O número da Defesa só aparece para o Narrador e para o dono do alvo.
+   * @param {HTMLElement} html
+   * @param {PoolTerm} pool
+   * @protected
+   */
+  _decorateCheck(html, pool) {
+    if (html.querySelector(".mm-check")) return;
+    const total = Number(this.rolls?.[0]?.total);
+    if (!Number.isFinite(total)) return;
+    const info = this.getFlag("mmrpg", "roll") ?? {};
+    const isAttack = info.kind !== "noncom" && CONFIG.MARVEL_MULTIVERSE.damageAbilities.includes(info.ability);
+    const block = buildCheckBlock({
+      total,
+      supreme: summarizeD616(poolDice(pool)).supreme,
+      difficulty: info.difficulty,
+      abilityKey: isAttack ? info.ability : "",
+      targets: isAttack && Array.isArray(info.targets) ? info.targets : [],
+      resolve: (uuid) => {
+        try {
+          return fromUuidSync(uuid);
+        } catch (error) {
+          return null;
+        }
+      },
+      canSeeDefense: (actor) => game.user.isGM || !!actor?.isOwner,
+    });
+    if (!block) return;
+    const anchor = html.querySelector(".mm-roll-foot") ?? html.querySelector(".dice-total");
+    anchor?.insertAdjacentHTML("afterend", block);
   }
 
   /**

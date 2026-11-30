@@ -166,9 +166,23 @@ test("clicar no nome do atributo rola o teste; clicar no fora de combate rola o 
   click(root, new FakeElement({ classes: ["rollable"], dataset: { ability: "mle" } }));
   click(root, new FakeElement({ tag: "span", classes: ["rollable"], dataset: { ability: "log", kind: "noncom" } }));
   assert.deepEqual(calls, [
-    ["rollAbility", "mle", { kind: "ability" }],
-    ["rollAbility", "log", { kind: "noncom" }],
+    ["rollAbility", "mle", { kind: "ability", ask: false }],
+    ["rollAbility", "log", { kind: "noncom", ask: false }],
   ]);
+});
+
+test("Shift + clique no atributo ou no item pede o bônus e a NA antes de rolar", () => {
+  const actor = fullCharacter();
+  const { root, calls } = wire(actor);
+  const shift = (el) => root.fire("click", { ...eventOn(el), shiftKey: true });
+  shift(new FakeElement({ classes: ["rollable"], dataset: { ability: "agl" } }));
+  assert.deepEqual(calls, [["rollAbility", "agl", { kind: "ability", ask: true }]]);
+
+  const power = actor.items.find((i) => i.name === "Soco Forte");
+  const used = [];
+  power.roll = async (options) => used.push(options);
+  shift(new FakeElement({ tag: "a", classes: ["rollable"], dataset: { rollType: "item" }, parent: li(power.id) }));
+  assert.deepEqual(used, [{ ask: true }]);
 });
 
 test("clicar na iniciativa rola a iniciativa", () => {
@@ -182,9 +196,9 @@ test("clicar num item da lista usa o item", () => {
   const { root } = wire(actor);
   const power = actor.items.find((i) => i.name === "Soco Forte");
   const used = [];
-  power.roll = async () => used.push(power.name);
+  power.roll = async (options) => used.push([power.name, options]);
   click(root, new FakeElement({ tag: "a", classes: ["rollable"], dataset: { rollType: "item" }, parent: li(power.id) }));
-  assert.deepEqual(used, ["Soco Forte"]);
+  assert.deepEqual(used, [["Soco Forte", { ask: false }]]);
 });
 
 test("excluir um item da lista o tira da ficha", async () => {

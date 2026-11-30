@@ -3,11 +3,13 @@
   <li class="flexrow item mm-item-header">
     <span>{{localize "MARVEL_MULTIVERSE.Sheet.AddPower"}}</span>
     <hr />
+    {{#unless @root.buildLocked}}
     <div class="item-controls">
       <a class="item-control item-create" title="{{localize 'MARVEL_MULTIVERSE.Sheet.AddPower'}}" data-type="power" data-power-set="Basic">
         <i class="fas fa-plus"></i>
       </a>
     </div>
+    {{/unless}}
   </li>
 </ol>
 {{#unless powerGroups.length}}
@@ -18,11 +20,13 @@
     <li class="flexrow item mm-item-header">
       <span>{{group.name}}</span>
       <hr />
+      {{#unless @root.buildLocked}}
       <div class="item-controls">
         <a class="item-control item-create" title="{{localize 'MARVEL_MULTIVERSE.Sheet.AddPower'}}" data-type="power" data-power-set="{{group.label}}">
           <i class="fas fa-plus"></i>
         </a>
       </div>
+      {{/unless}}
     </li>
     {{#each group.items as |item|}}
       <li class="flexrow item mm-item" data-item-id="{{item._id}}">
@@ -38,9 +42,11 @@
           <a class="item-control item-edit" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Edit'}}">
             <i class="fas fa-edit"></i>
           </a>
+          {{#unless @root.buildLocked}}
           <a class="item-control item-delete" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Delete'}}">
             <i class="fas fa-trash"></i>
           </a>
+          {{/unless}}
         </div>
       </li>
     {{/each}}

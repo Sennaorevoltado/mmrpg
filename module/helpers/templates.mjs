@@ -19,6 +19,7 @@ export const TEMPLATE_PATHS = [
   "actor/parts/actor-tags.hbs",
   "actor/parts/actor-traits.hbs",
   "actor/parts/actor-weapons.hbs",
+  "actor/levelup.hbs",
   "item/parts/item-effects.hbs",
 ].map((p) => `systems/mmrpg/templates/${p}`);
 

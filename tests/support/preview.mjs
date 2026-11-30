@@ -175,7 +175,7 @@ const statusDot =
 
 /** Ícones do Font Awesome (que o Foundry traz) trocados por símbolos simples. */
 const iconCss = `.fas::before{font-style:normal;font-family:Arial,sans-serif;font-weight:bold}
-.fa-toggle-on::before{content:"\\25CF"}.fa-circle-check::before{content:"\\2713"}.fa-circle-xmark::before{content:"\\2715"}.fa-triangle-exclamation::before{content:"!"}.fa-circle-info::before{content:"i"}.fa-burst::before{content:"\\2738"}.fa-heart-pulse::before{content:"\\2665"}.fa-brain::before{content:"\\2699"}.fa-star::before{content:"\\2605"}.fa-bolt::before{content:"\\26A1"}.fa-dice::before{content:"\\2684"}.fa-bed::before{content:"z"}.fa-couch::before{content:"~"}.fa-kit-medical::before{content:"+"}.fa-spa::before{content:"*"}.fa-rotate::before{content:"\\21BB"}.fa-arrow-up::before{content:"\\2191"}.fa-eraser::before{content:"\\232B"}.fa-file-export::before{content:"\\2197"}.fa-file-import::before{content:"\\2199"}.fa-note-sticky::before{content:"\\270E"}.fa-toggle-off::before{content:"\\25CB"}.fa-plus::before{content:"+"}.fa-edit::before{content:"\\270E"}.fa-trash::before{content:"\\2715"}.fa-times::before{content:"\\2715"}.fa-check::before{content:"\\2713"}`;
+.fa-toggle-on::before{content:"\\25CF"}.fa-circle-check::before{content:"\\2713"}.fa-circle-xmark::before{content:"\\2715"}.fa-triangle-exclamation::before{content:"!"}.fa-circle-info::before{content:"i"}.fa-burst::before{content:"\\2738"}.fa-heart-pulse::before{content:"\\2665"}.fa-brain::before{content:"\\2699"}.fa-star::before{content:"\\2605"}.fa-bolt::before{content:"\\26A1"}.fa-dice::before{content:"\\2684"}.fa-bed::before{content:"z"}.fa-couch::before{content:"~"}.fa-kit-medical::before{content:"+"}.fa-spa::before{content:"*"}.fa-rotate::before{content:"\\21BB"}.fa-arrow-up::before{content:"\\2191"}.fa-eraser::before{content:"\\232B"}.fa-file-export::before{content:"\\2197"}.fa-file-import::before{content:"\\2199"}.fa-note-sticky::before{content:"\\270E"}.fa-toggle-off::before{content:"\\25CB"}.fa-plus::before{content:"+"}.fa-edit::before{content:"\\270E"}.fa-trash::before{content:"\\2715"}.fa-times::before{content:"\\2715"}.fa-check::before{content:"\\2713"}.fa-lock::before{content:"\\25A0"}.fa-lock-open::before{content:"\\25A1"}.fa-arrow-left::before{content:"\\2190"}.fa-arrow-right::before{content:"\\2192"}.fa-square::before{content:"\\2610"}.fa-square-check::before{content:"\\2611"}`;
 
 /** Envolve o formulário da ficha na "janela" do Foundry. */
 function windowHtml({ title, classes, width, height, body, tab }) {
@@ -225,6 +225,39 @@ await sheetPage("personagem-equipamento", MarvelMultiverseCharacterSheet, hero, 
 await sheetPage("personagem-efeitos", MarvelMultiverseCharacterSheet, hero, { tab: "effects" });
 await sheetPage("personagem-formas", MarvelMultiverseCharacterSheet, hero, { tab: "forms" });
 await sheetPage("npc", MarvelMultiverseNPCSheet, npc);
+
+// Personagem novo, com a construção travada (Rank e atributos só leitura, sem criar nem apagar).
+const novato = new CONFIG.Actor.documentClass({
+  name: "Novato",
+  type: "character",
+  img: avatar("#3d5a3d", "#b9d0b9"),
+  items: [power("Super-Força 1", "Super-Strength", { cost: "1" }), { name: "Durão", type: "trait" }, { name: "Urbano", type: "tag" }, { name: "Mutação", type: "origin" }],
+});
+await sheetPage("personagem-travado", MarvelMultiverseCharacterSheet, novato, { tab: "abilities", title: "Novato (travado)" });
+await sheetPage("personagem-travado-construcao", MarvelMultiverseCharacterSheet, novato, { tab: "build", title: "Novato (travado)" });
+
+// Assistente de construção (Subir de Rank), um passo por página.
+{
+  const L = await import("../../module/helpers/levelup.mjs");
+  const view = await import("../../module/helpers/levelup-view.mjs");
+  const byName = (name) => game.items.find((i) => i.name === name)?.id;
+  const state = view.captureState(novato);
+  const world = view.loadWorld();
+  let draft = L.newDraft(state);
+  draft = L.setTargetRank(state, draft, 2);
+  draft = L.setBackground(L.setBackground(draft, "origin", byName("Mutação")), "occupation", byName("Detetive"));
+  draft = L.adjustAbility(L.adjustAbility(L.adjustAbility(draft, "mle", 1), "mle", 1), "vig", 1);
+  draft = L.togglePick(L.togglePick(draft, "powers", byName("Super-Força 2")), "powers", byName("Voo 1"));
+  draft = L.togglePick(L.togglePick(draft, "traits", byName("Reflexos Rápidos")), "tags", byName("Herói de Rua"));
+  for (const step of L.WIZARD_STEPS) {
+    const data = view.buildWizardView({ state, world, draft, step });
+    const body = withLocalPaths(await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data));
+    fs.writeFileSync(
+      path.join(out, `assistente-${step}.html`),
+      windowHtml({ title: `Construção: ${novato.name}`, classes: "marvel-multiverse mm-levelup", width: 640, height: 760, body, tab: null })
+    );
+  }
+}
 
 const items = {
   "item-poder": new CONFIG.Item.documentClass({ name: "Descarga", type: "power", img: "icons/svg/item-bag.svg", system: hero.items.find((i) => i.name === "Descarga").system.toObject() }),

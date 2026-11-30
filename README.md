@@ -25,6 +25,7 @@ Compatível com Foundry **v13 e v14**. As fichas usam a API de janelas antiga do
 - **Tamanho**: ao escolher o tamanho, a ficha cria o Efeito Ativo correspondente (Defesa, alcance, movimento, token).
 - **Origem e Ocupação**: escolha numa lista (aba Construção) ou arraste para a ficha; ela cria os traços, tags e poderes que concede, sem gastar as suas escolhas de poderes e traços.
 - Clique no nome de um atributo para rolar o teste; clique em um poder, arma ou equipamento para mostrar o cartão no chat e, se o item tem um atributo de ataque, rolar. **Shift + clique** abre antes a janela **Rolar com opções** (bônus situacional e NA, veja "A rolagem d616").
+- **Assistente de construção (Subir de Rank)**: personagens novos nascem com Rank, atributos, poderes, traços e tags **travados** na ficha, e tudo isso se escolhe num passo a passo (veja "Assistente de construção" abaixo). Isso deixa a ficha limpa e a conferência das regras acontece antes de gravar.
 - Itens da ficha podem ser arrastados para a barra de macros.
 
 ### Ficha automática
@@ -45,6 +46,20 @@ Aba **Condições**: as 14 condições do livro ligam e desligam como efeitos de
 Aba **Histórico**: registro de rolagens, dano, cura, Foco, Karma, condições e descanso (guarda os últimos 200). **Arquivo do personagem**: exporta a ficha inteira (dados, itens, efeitos, formas ligadas, histórico) em JSON e importa de volta em outra ficha ou outro mundo.
 
 Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIAS.md): o sistema usa a leitura mais provável e o Narrador pode mudar o que for configurável.
+
+### Assistente de construção (Subir de Rank)
+
+O botão no cabeçalho da ficha (**Criar personagem**, **Completar construção** ou **Subir de Rank**, conforme o estado) abre uma janela em passos, como o level-up de outros sistemas:
+
+1. **Rank e origem**: escolha o Rank de destino (do atual até o 6) e, se faltar, a origem e a ocupação. Os itens que elas concedem aparecem na hora e não gastam escolhas.
+2. **Atributos**: botões −/+ (ou digite) para distribuir 5 pontos por Rank, com teto de 3 + Rank e mínimo de −3.
+3. **Poderes**: a lista segue os conjuntos do livro; marque os poderes. Os bloqueados dizem o que falta (Rank, poder, tag, traço) e os que dependem de uma escolha do Narrador ficam marcados como narrativos. Há busca, filtro por conjunto e "só os disponíveis".
+4. **Traços e tags**: um traço por Rank; tags não gastam escolha.
+5. **Revisão**: mostra tudo o que vai mudar. **Nada é gravado antes de Confirmar.** Estourar pontos, escolhas de poder ou de traço trava o botão; sobrar pontos ou escolhas deixa confirmar (o que sobrou fica para outro dia, é só abrir o assistente de novo).
+
+Ao confirmar, o sistema grava o Rank e os atributos, cria os itens na ficha (origem e ocupação trazem o que concedem, como ao soltar na ficha) e anota no **Histórico**.
+
+**Editar livremente**: o botão ao lado liga a edição direta (como era antes: Rank, atributos, criar e apagar poderes, traços e tags na própria ficha, biblioteca de poderes e seletores). **Travar de novo** volta ao assistente. Fichas que já existiam (e as importadas) continuam livres: só personagens criados a partir desta versão começam travados. NPCs nunca travam. A trava vale para a ficha; macros e módulos que mexem direto nos dados não são barrados. O assistente só **adiciona** poderes, traços e tags: para tirar um, use **Editar livremente**.
 
 ### A rolagem d616
 

@@ -25,7 +25,7 @@ export function isGranted(item) {
 }
 
 /** Os dados de origem de um item (cópia simples, com as listas como listas de verdade). */
-const plain = (item) => (typeof item.system?.toObject === "function" ? item.system.toObject() : { ...item.system });
+export const plain = (item) => (typeof item.system?.toObject === "function" ? item.system.toObject() : { ...item.system });
 
 /** Nome do atributo para as mensagens (Corpo a Corpo, Agilidade...). */
 function abilityName(key) {
@@ -327,6 +327,7 @@ const HISTORY_ICON = {
   karma: "fa-star",
   condition: "fa-bolt",
   rest: "fa-bed",
+  build: "fa-arrow-up",
   note: "fa-note-sticky",
 };
 

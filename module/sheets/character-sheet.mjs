@@ -8,6 +8,9 @@ import { downloadCharacter, importCharacterFromFile } from "../helpers/character
 import { battleMultiplier } from "../helpers/settings.mjs";
 import { conditionEffects, focusSpendLimit } from "../helpers/rules.mjs";
 import { askNumber } from "../helpers/vitals.mjs";
+import { isBuildLocked, LOCKED_ITEM_TYPES } from "../helpers/levelup.mjs";
+import { captureState, levelUpLabelKey } from "../helpers/levelup-view.mjs";
+import { openLevelUp } from "../helpers/levelup-app.mjs";
 import {
   attackRows,
   buildSummary,
@@ -125,6 +128,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     context.rollData = context.actor.getRollData();
     context.effects = prepareActiveEffectCategories(this.actor.allApplicableEffects());
 
+    context.buildLocked = false;
     if (this.actor.type === "character") this._prepareAutomation(context);
 
     return context;
@@ -152,6 +156,30 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     context.conditions = conditionRows(actor);
     context.conditionSummary = conditionSummary(actor);
     context.history = historyRows(actor.system.activityLog);
+
+    // Construção travada: Rank, atributos, poderes, traços e tags mudam pelo assistente (ou pela edição livre).
+    const locked = isBuildLocked(actor);
+    context.buildLocked = locked;
+    context.levelUp = {
+      label: localize(levelUpLabelKey(captureState(actor))),
+      note: localize(locked ? "MARVEL_MULTIVERSE.LevelUp.lockedNote" : "MARVEL_MULTIVERSE.LevelUp.freeEditOnNote"),
+      freeLabel: localize(locked ? "MARVEL_MULTIVERSE.LevelUp.freeEdit" : "MARVEL_MULTIVERSE.LevelUp.freeEditOff"),
+      freeHint: localize(locked ? "MARVEL_MULTIVERSE.LevelUp.freeEditHint" : "MARVEL_MULTIVERSE.LevelUp.freeEditOffHint"),
+      freeIcon: locked ? "fa-lock-open" : "fa-lock",
+    };
+  }
+
+  /**
+   * A trava da construção barra este item? (Só personagens; o NPC e quem ligou a edição livre passam.)
+   * Avisa a pessoa quando barra.
+   * @param {string} type
+   * @returns {boolean}
+   * @protected
+   */
+  _buildBlocks(type) {
+    if (!isBuildLocked(this.actor) || !LOCKED_ITEM_TYPES.includes(type)) return false;
+    ui.notifications.warn(localize("MARVEL_MULTIVERSE.Warn.buildLocked"));
+    return true;
   }
 
   /** Botões da barra da janela: exportar e importar o personagem em JSON. */
@@ -410,12 +438,14 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
    * Adiciona à ficha um item do mundo (origem, ocupação, traço, tag ou poder), com o que ele concede.
    * @param {string} id
    * @param {Event} event
+   * @param {object} [options]
+   * @param {boolean} [options.force]  Passa pela trava da construção (só o assistente usa)
    * @protected
    */
-  async _addWorldItem(id, event) {
+  async _addWorldItem(id, event, { force = false } = {}) {
     const item = id ? game.items.get(id) : null;
     if (!item) return [];
-    return this._onDropItemCreate(item.toObject(), event);
+    return this._onDropItemCreate(item.toObject(), event, { force });
   }
 
   /**
@@ -441,6 +471,12 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     } else if ((el = pick(".lib-add"))) {
       event.preventDefault();
       this._addWorldItem(el.closest(".mm-lib-row")?.dataset.id, event);
+    } else if ((el = pick(".mm-levelup-open"))) {
+      event.preventDefault();
+      if (this.actor.isOwner) openLevelUp(this.actor);
+    } else if ((el = pick(".mm-free-edit"))) {
+      event.preventDefault();
+      if (this.actor.isOwner) this.actor.update({ "system.freeEdit": isBuildLocked(this.actor) });
     } else if ((el = pick(".mm-history-clear"))) {
       event.preventDefault();
       confirmDialog({ title: localize("MARVEL_MULTIVERSE.History.Title"), content: localize("MARVEL_MULTIVERSE.History.ClearConfirm") }).then((ok) => ok && this.actor.clearHistory());
@@ -467,7 +503,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     } else if ((el = pick(".item-delete"))) {
       event.preventDefault();
       const id = el.closest(".item")?.dataset.itemId;
-      if (id) this.actor.deleteEmbeddedDocuments("Item", [id]);
+      if (id && !this._buildBlocks(this.actor.items.get(id)?.type)) this.actor.deleteEmbeddedDocuments("Item", [id]);
     } else if ((el = pick(".effect-control"))) {
       const row = el.closest("li");
       const owner = row?.dataset.parentId === this.actor.id ? this.actor : this.actor.items.get(row?.dataset.parentId);
@@ -532,6 +568,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
   async _onItemCreate(event, control) {
     event.preventDefault();
     const { type, ...data } = control.dataset;
+    if (this._buildBlocks(type)) return null;
     let name = game.i18n.format("MARVEL_MULTIVERSE.NewItem", { type: localize(`TYPES.Item.${type}`) });
 
     // Forma nova: pergunta o nome, a categoria e o nome do token, e já abre a ficha dela para preencher os valores.
@@ -603,12 +640,14 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
    * Item solto na ficha. Origem e Ocupação também criam o que concedem; Big e Small ajustam o tamanho.
    * @override
    */
-  async _onDropItemCreate(itemData, event) {
+  async _onDropItemCreate(itemData, event, { force = false } = {}) {
     if (Array.isArray(itemData)) {
       const created = [];
-      for (const data of itemData) created.push(await this._onDropItemCreate(data, event));
+      for (const data of itemData) created.push(await this._onDropItemCreate(data, event, { force }));
       return created.flat();
     }
+
+    if (!force && this._buildBlocks(itemData.type)) return [];
 
     if (this.actor.items.some((i) => i.type === itemData.type && i.name === itemData.name) && !itemData.system?.multiple) {
       return [];

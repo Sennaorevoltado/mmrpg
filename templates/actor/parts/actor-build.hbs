@@ -62,14 +62,17 @@
         <div class="flexcol -gap-sm mm-picker-col">
           <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Build.Origins"}}</h4>
           {{> "systems/mmrpg/templates/actor/parts/actor-origin.hbs"}}
-          {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="origin" choices=worldOrigins}}
+          {{#unless buildLocked}}{{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="origin" choices=worldOrigins}}{{/unless}}
         </div>
         <div class="flexcol -gap-sm mm-picker-col">
           <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Build.Occupations"}}</h4>
           {{> "systems/mmrpg/templates/actor/parts/actor-occupation.hbs"}}
-          {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="occupation" choices=worldOccupations}}
+          {{#unless buildLocked}}{{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="occupation" choices=worldOccupations}}{{/unless}}
         </div>
       </div>
+      {{#if buildLocked}}
+        <p class="mm-note">{{localize "MARVEL_MULTIVERSE.LevelUp.lockedNote"}}</p>
+      {{else}}
       <div class="flexrow -gap-md -nowrap mm-pickers">
         <div class="flexcol -gap-sm mm-picker-col">
           <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}}</h4>
@@ -80,9 +83,11 @@
           {{> "systems/mmrpg/templates/actor/parts/actor-picker.hbs" kind="tag" choices=worldTags}}
         </div>
       </div>
+      {{/if}}
     </div>
   </div>
 
+  {{#unless buildLocked}}
   <div class="mm-styled-container mm-library-block">
     <h3>{{localize "MARVEL_MULTIVERSE.Build.Library"}}</h3>
     <div class="mm-styled-container-body">
@@ -120,4 +125,5 @@
       {{/if}}
     </div>
   </div>
+  {{/unless}}
 </div>

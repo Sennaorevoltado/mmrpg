@@ -335,6 +335,14 @@
       "Heroic": "Herói (tem Karma)",
       "Max": "máx."
     },
+    "Icons": {
+      "Button": "Aplicar ícones padrão",
+      "Hint": "Põe o ícone padrão do sistema nos itens do mundo que estão sem imagem. Imagens que você escolheu não mudam.",
+      "Nothing": "Todos os itens já têm imagem.",
+      "Done": "Ícones aplicados em {count} itens.",
+      "Failed": "Não foi possível aplicar os ícones: {error}",
+      "OnlyGM": "Só o Narrador pode aplicar os ícones padrão."
+    },
     "Import": {
       "Button": "Importar conteúdo",
       "Title": "Importar conteúdo",

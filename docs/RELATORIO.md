@@ -155,3 +155,18 @@ O que foi feito:
 - **Escolhas minhas onde o livro cala** (todas em PENDENCIAS): o que bloqueia a confirmação; o Rank sugerido; atributo acima do teto não é cortado; o assistente só adiciona itens (tirar é na edição livre).
 - Testes: `tests/levelup.test.mjs` (18, regras) e `tests/levelup-sheet.test.mjs` (24: migração, ficha travada e livre, guardas, modelo de cada passo, confirmar, janela simulada); total de 392 (391 passando, 1 pulado). Prévia visual (`npm run preview`) conferida no Chromium: cada passo da janela e a ficha travada.
 - **A conferir no Foundry real** (a janela e a trava só foram vistas no simulador): abrir o assistente, os cinco passos, o filtro de poderes e a rolagem da janela, Confirmar criando os itens e o Histórico, a ficha travada (campos só leitura, sem lixeira nem `+`), arrastar um poder para uma ficha travada (deve avisar) e **Editar livremente**.
+
+## 15. Atualização 1.6.0: ícones padrão nos itens
+
+Pedido: "teria como colocar imagens nos itens do compêndio?". Combinado: **nada de imagem gerada por IA** e nada de arte dos livros no repositório público. Usei ícones de [game-icons.net](https://game-icons.net) (CC BY 3.0, feitos por artistas humanos), recoloridos para o vermelho da ficha, e o usuário aprovou uma prévia de 46 ícones. As imagens próprias do usuário (um `.zip` que ele vai mandar) ficam fora do repositório e do pacote, e têm prioridade sobre os ícones padrão.
+
+O que foi feito:
+
+- **46 ícones** em `icons/default/{padrao,conjuntos,categorias}` (212 KB): 8 por tipo de item, 27 por conjunto de poderes (os 26 do livro mais os poderes de item icônico) e 11 por categoria do compêndio. Créditos de cada ícone e dos seis artistas no `NOTICE`.
+- **Regra de escolha** em `module/helpers/item-icons.mjs` (pura, testada sem Foundry): imagem do próprio item > conjunto do poder (primeiro conjunto de "Magic, Telepathy") ou categoria da pasta (itens) > tipo. "Sem imagem" é vazio ou a sacola do Foundry; um ícone do sistema conta como imagem escolhida e não é trocado ao copiar o item para uma ficha.
+- **Onde entra**: `Item._preCreate` (itens novos, inclusive os criados na ficha), importador de conteúdo (a `img` do arquivo vale mais), botão **Aplicar ícones padrão** (só Narrador; só itens do mundo sem imagem; lotes de 100), a lista da ficha e a ficha do item (itens antigos mostram o ícone sem precisar de migração).
+- **Ficha**: imagem de 28 px ao lado do nome em poderes, traços, tags, armas, equipamentos, formas, origem e ocupação (`.mm-item-icon`).
+- **Leitura**: na aba Construção, o nome da origem e da ocupação estava preto sobre o vinho escuro (problema antigo, visto na prévia); ficou claro só ali. Na aba Detalhes (fundo claro) continua escuro.
+- Versão 1.6.0.
+- **A conferir no Foundry real**: o botão na aba Itens, SVG como imagem de item em todos os lugares do Foundry (barra lateral, token de item, cartão de chat) e a aparência das listas da ficha.
+- **Depois**: aplicar as imagens do usuário (nomes combinados na lista de imagens) por um passo privado; esse passo sobrescreve de propósito os ícones padrão.

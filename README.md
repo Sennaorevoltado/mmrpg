@@ -137,6 +137,14 @@ Quem não for o Narrador não vê o botão. O arquivo é só uma lista de dados:
 
 > Não publique no GitHub arquivos com texto dos livros. O `.gitignore` deste projeto já ignora `*.privado.json` e a pasta `conteudo-privado/`.
 
+### Imagens dos itens
+
+Todo item sem imagem própria usa um **ícone padrão do sistema** (pasta `icons/default`): um por tipo (poder, traço, tag, origem, ocupação, arma, equipamento, forma), um por **conjunto de poderes** e um por **categoria** do compêndio (Regras, Ações, Condições, Façanhas, Manobras de Equipe, Itens Icônicos, Veículos, Sedes, Equipamento, Itens Narrativos, Naves Estelares). A ordem é: imagem do próprio item, depois o ícone do conjunto ou da categoria, depois o do tipo. Itens novos já nascem com o ícone, o importador de conteúdo o aplica, e a lista da ficha mostra a imagem ao lado do nome.
+
+- Itens que você já tinha: na aba **Itens**, o Narrador clica em **Aplicar ícones padrão**. Só os itens do mundo **sem imagem** mudam; uma imagem que você escolheu nunca é trocada.
+- Imagem sua: clique na imagem na ficha do item (ou use o campo `img` no arquivo de conteúdo). Ela tem prioridade sobre o ícone padrão.
+- Os ícones são de [game-icons.net](https://game-icons.net) (CC BY 3.0, artistas humanos, recoloridos); os créditos estão no arquivo `NOTICE`.
+
 ## Desenvolvimento
 
 Precisa do Node 20 ou mais novo.

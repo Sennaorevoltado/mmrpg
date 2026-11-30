@@ -2,6 +2,7 @@
   <div class="item mm-input-item" data-item-id="{{item._id}}">
     <div class="item-name">
       <h4>
+        <img class="mm-item-icon" src="{{item.img}}" alt="" loading="lazy" />
         <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.UseItem'}}"><span>{{item.name}}</span></a>
         {{#unless @root.buildLocked}}
         <a class="item-control item-delete" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Delete'}}">

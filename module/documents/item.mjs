@@ -1,5 +1,6 @@
 import { askRollOptions } from "../helpers/roll-dialog.mjs";
 import { payPowerCost } from "../helpers/vitals.mjs";
+import { defaultIconForItem, isUnsetImage } from "../helpers/item-icons.mjs";
 
 /**
  * Item do sistema (poder, arma, trait, tag, origem, ocupação, equipamento).
@@ -19,12 +20,14 @@ export class MarvelMultiverseItem extends Item {
 
   /**
    * Uma forma nunca nasce ligada: copiá-la ou arrastá-la para outra ficha a deixa desligada.
+   * Um item sem imagem própria nasce com o ícone padrão do sistema (do tipo, do conjunto ou da categoria).
    * @override
    */
   async _preCreate(data, options, user) {
     const allowed = await super._preCreate(data, options, user);
     if (allowed === false) return false;
     if (this.type === "form") this.updateSource({ "system.active": false, "system.activatedAt": 0 });
+    if (isUnsetImage(this.img)) this.updateSource({ img: defaultIconForItem(this) });
   }
 
   /**

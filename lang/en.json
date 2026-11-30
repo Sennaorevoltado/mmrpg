@@ -335,6 +335,14 @@
       "Heroic": "Hero (has Karma)",
       "Max": "max."
     },
+    "Icons": {
+      "Button": "Apply default icons",
+      "Hint": "Gives the system's default icon to every world item that has no image. Images you picked are left alone.",
+      "Nothing": "Every item already has an image.",
+      "Done": "Icons applied to {count} items.",
+      "Failed": "Could not apply the icons: {error}",
+      "OnlyGM": "Only the Game Master can apply the default icons."
+    },
     "Import": {
       "Button": "Import content",
       "Title": "Import content",

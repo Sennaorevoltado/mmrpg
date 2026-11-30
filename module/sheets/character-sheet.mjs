@@ -1,3 +1,4 @@
+import { itemImage } from "../helpers/item-icons.mjs";
 import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
 import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
@@ -219,7 +220,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     const groups = new Map(Object.values(cfg.powersets).map((set) => [set.label, { label: set.label, name: localize(set.name), items: [] }]));
 
     for (const i of context.items) {
-      i.img = i.img || Item.DEFAULT_ICON;
+      i.img = itemImage(i);
       switch (i.type) {
         case "origin":
           origins.push(i);

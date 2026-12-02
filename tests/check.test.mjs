@@ -116,6 +116,22 @@ test("evaluateTargets: o Supremo acerta qualquer Defesa e aceita o token no luga
   assert.equal(one.defense, 40);
 });
 
+test("defenseKeyFor: o poder manda a Defesa de outro atributo; vazio ou inválido volta ao atributo do ataque", () => {
+  const keys = ["mle", "agl", "res", "vig", "ego", "log"];
+  assert.equal(C.defenseKeyFor("agl", "ego", keys), "agl");
+  assert.equal(C.defenseKeyFor("res", "mle", keys), "res");
+  for (const bad of ["", undefined, null, "xyz", "defense"]) assert.equal(C.defenseKeyFor(bad, "mle", keys), "mle", String(bad));
+  assert.equal(C.defenseKeyFor("agl", "ego"), "ego", "sem a lista de atributos não confia no pedido");
+});
+
+test("evaluateTargets pode conferir a Defesa de outro atributo (ataque de Ego contra Agilidade)", () => {
+  const actors = { "Actor.A": target("A", 14) };
+  const hit = (abilityKey) =>
+    C.evaluateTargets({ total: 15, abilityKey, targets: [{ uuid: "Actor.A", name: "A" }], resolve: (uuid) => actors[uuid] })[0];
+  assert.deepEqual([hit("mle").defense, hit("mle").hit], [14, true]);
+  assert.deepEqual([hit("agl").defense, hit("agl").hit], [16, false], "Agilidade tem Defesa 16 no alvo de teste");
+});
+
 /* -------------------------------------------- */
 /*  O bloco do cartão                           */
 /* -------------------------------------------- */
@@ -156,6 +172,18 @@ test("o bloco lista Acerto e Erro por alvo; só quem pode ver o número vê a De
   assert.doesNotMatch(player, /Defesa 14/, "o jogador não vê a Defesa de um inimigo");
   assert.match(player, /Defesa 20/, "mas vê a do próprio personagem");
   assert.match(player, /Acerto/);
+});
+
+test("o bloco usa a Defesa que o poder mandou, e a do atributo do ataque quando nada foi mandado", () => {
+  const actors = { "Actor.A": target("A", 14) };
+  const base = { total: 15, abilityKey: "mle", targets: [{ uuid: "Actor.A", name: "A" }], resolve: (uuid) => actors[uuid], canSeeDefense: () => true };
+  const same = buildCheckBlock(base);
+  assert.match(same, /Defesa 14/);
+  assert.match(same, /-hit/);
+  const other = buildCheckBlock({ ...base, defenseKey: "agl" });
+  assert.match(other, /Defesa 16/, "Agilidade do alvo");
+  assert.match(other, /-miss/, "15 não passa de 16");
+  assert.match(buildCheckBlock({ ...base, defenseKey: "nada" }), /Defesa 14/, "pedido inválido cai no atributo do ataque");
 });
 
 test("alvo sem Defesa conhecida aparece com travessão, e o nome é escapado", () => {
@@ -235,6 +263,35 @@ test("um ataque guarda os alvos marcados na hora; teste fora de combate e recupe
   assert.deepEqual(noncom, []);
   assert.deepEqual(recovery, []);
   assert.deepEqual(notDamage, [], "Resiliência não é atributo de dano");
+}));
+
+test("o ator guarda a Defesa pedida no cartão e, sem pedido, a do próprio atributo", withFakeRoll(async () => {
+  const actor = sampleCharacter();
+  await actor.rollAbility("ego", { defense: "agl" });
+  await actor.rollAbility("ego");
+  await actor.rollAbility("ego", { defense: "xyz" });
+  assert.deepEqual(
+    FakeRoll.sent.map((s) => s.options.flags.defense),
+    ["agl", "ego", "ego"]
+  );
+}));
+
+test("poder manda a Defesa de outro atributo; arma segue a regra do mesmo atributo", withFakeRoll(async () => {
+  const actor = new CONFIG.Actor.documentClass({
+    name: "A",
+    type: "character",
+    system: { focus: { value: 20, max: 30 } },
+    items: [
+      { name: "Raio", type: "power", system: { ability: "ego", attackTarget: "agl", attack: true, damageType: "health" } },
+      { name: "Soco", type: "power", system: { ability: "mle", attack: true } },
+      { name: "Faca", type: "weapon", system: { ability: "mle", attackTarget: "agl", attack: true } },
+    ],
+  });
+  for (const item of actor.items.contents) await item.roll();
+  assert.deepEqual(
+    FakeRoll.sent.map((s) => s.options.flags.defense),
+    ["agl", "mle", "mle"]
+  );
 }));
 
 test("Shift + clique: a janela devolve bônus e NA, e cancelar não rola", withFakeRoll(async () => {

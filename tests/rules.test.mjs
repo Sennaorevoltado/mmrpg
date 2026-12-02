@@ -101,7 +101,7 @@ test("teste de atributo soma o valor do atributo e guarda o atributo na mensagem
   await actor.rollAbility("mle");
   const [sent] = FakeRoll.sent;
   assert.equal(sent.formula, "{1d6,1dm,1d6}+@abilities.mle.value");
-  assert.deepEqual(sent.options.flags, { ability: "mle", kind: "ability", damageType: "", itemId: null, actorUuid: actor.uuid, noKarma: false, bonus: 0, difficulty: null, targets: [] });
+  assert.deepEqual(sent.options.flags, { ability: "mle", kind: "ability", damageType: "", itemId: null, actorUuid: actor.uuid, noKarma: false, bonus: 0, difficulty: null, defense: "mle", targets: [] });
   assert.match(sent.message.flavor, /Corpo a Corpo/);
 }));
 

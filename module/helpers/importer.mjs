@@ -6,7 +6,7 @@
  * O arquivo é só uma lista de itens no mesmo formato que o sistema grava; nada é executado.
  */
 import { confirmDialog, rootOf } from "./compat.mjs";
-import { defaultIconFor, isUnsetImage } from "./item-icons.mjs";
+import { defaultIconFor, isSystemIcon, isUnsetImage } from "./item-icons.mjs";
 
 export const CONTENT_FORMAT = "mmrpg-content";
 
@@ -97,14 +97,46 @@ export function contentIcon(entry) {
   return defaultIconFor({ type: entry.type, powerSet: entry.system?.powerSet, folderNames });
 }
 
+/** Vazio para o Foundry: nada digitado, zero, falso, lista ou objeto sem nada. */
+export function isEmptyValue(value) {
+  if (value === null || value === undefined || value === "" || value === 0 || value === false) return true;
+  if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === "object") return Object.keys(value).length === 0;
+  return false;
+}
+
+/**
+ * O que um arquivo de conteúdo acrescenta a um item que já existe no mundo, sem tirar nada.
+ *
+ * Só campos de `system` que estão **vazios** no item e **preenchidos** no arquivo entram. Um campo que a
+ * pessoa já preencheu nunca é trocado. Com `img` no arquivo, a imagem só substitui a que ainda é o ícone
+ * padrão do sistema (ou a sacola do Foundry).
+ *
+ * @param {{img?: string, system?: object}} current   O item existente (`img` e `system` como objeto simples)
+ * @param {{img?: string, system?: object}} entry     O item do arquivo
+ * @returns {Record<string, unknown>}                 Mudanças em caminho pontilhado, vazio se não há nada
+ */
+export function fillPatch(current, entry) {
+  const patch = {};
+  const have = current?.system ?? {};
+  for (const [key, value] of Object.entries(entry?.system ?? {})) {
+    if (isEmptyValue(value) || !isEmptyValue(have[key])) continue;
+    patch[`system.${key}`] = value;
+  }
+  const img = entry?.img;
+  if (!isUnsetImage(img) && img !== current?.img && (isUnsetImage(current?.img) || isSystemIcon(current?.img))) patch.img = img;
+  return patch;
+}
+
 /** Id da pasta-mãe de uma pasta, em qualquer versão (`folder` é o documento ou o id). */
 const parentIdOf = (folder) => folder.folder?.id ?? (typeof folder.folder === "string" ? folder.folder : null) ?? null;
 
 /**
- * Importa os itens para o mundo, criando as pastas que faltarem e pulando o que já existe.
+ * Importa os itens para o mundo, criando as pastas que faltarem. O que já existe não é duplicado nem
+ * sobrescrito: só ganha os campos que estavam vazios (veja `fillPatch`).
  *
  * @param {Array<object>} items   Itens já conferidos por `parseContent`
- * @returns {Promise<{created: number, skipped: number}>}
+ * @returns {Promise<{created: number, updated: number, skipped: number}>}
  */
 export async function importItems(items) {
   const root = localize("MARVEL_MULTIVERSE.Import.Root");
@@ -123,18 +155,23 @@ export async function importItems(items) {
     return folder.id;
   };
 
-  const existing = new Set(game.items.map((i) => `${i.type}\u0000${i.name}\u0000${i.folder?.id ?? ""}`));
+  const existing = new Map(game.items.map((i) => [`${i.type}\u0000${i.name}\u0000${i.folder?.id ?? ""}`, i]));
   const toCreate = [];
+  const toUpdate = [];
   let skipped = 0;
 
   for (const entry of items) {
     const folderId = await ensureFolder(folderPath(entry, root, typeName));
     const key = `${entry.type}\u0000${entry.name}\u0000${folderId}`;
     if (existing.has(key)) {
-      skipped++;
+      const doc = existing.get(key);
+      const patch = doc ? fillPatch({ img: doc.img, system: doc.system?.toObject?.() ?? doc.system }, entry) : {};
+      if (Object.keys(patch).length) toUpdate.push({ _id: doc.id, ...patch });
+      else skipped++;
+      existing.set(key, null);
       continue;
     }
-    existing.add(key);
+    existing.set(key, null);
     const data = { name: entry.name, type: entry.type, folder: folderId, system: entry.system };
     // A imagem do conteúdo vale mais; sem ela, vai o ícone padrão (do conjunto ou da categoria).
     data.img = isUnsetImage(entry.img) ? contentIcon(entry) : entry.img;
@@ -147,14 +184,21 @@ export async function importItems(items) {
     const docs = await Item.createDocuments(batch);
     created += docs.length;
   }
-  return { created, skipped };
+
+  let updated = 0;
+  for (let start = 0; start < toUpdate.length; start += BATCH_SIZE) {
+    const batch = toUpdate.slice(start, start + BATCH_SIZE);
+    const docs = await Item.updateDocuments(batch);
+    updated += docs?.length ?? batch.length;
+  }
+  return { created, updated, skipped };
 }
 
 /**
  * Abre o seletor de arquivo, confere o conteúdo, pede confirmação e importa.
  * @param {object} [options]
  * @param {File} [options.file]   Arquivo já escolhido (pula o seletor)
- * @returns {Promise<{created: number, skipped: number}|null>}
+ * @returns {Promise<{created: number, updated: number, skipped: number}|null>}
  */
 export async function importContent({ file = null } = {}) {
   if (!game.user.isGM) {

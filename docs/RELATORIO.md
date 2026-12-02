@@ -170,3 +170,17 @@ O que foi feito:
 - Versão 1.6.0.
 - **A conferir no Foundry real**: o botão na aba Itens, SVG como imagem de item em todos os lugares do Foundry (barra lateral, token de item, cartão de chat) e a aparência das listas da ficha.
 - **Depois**: aplicar as imagens do usuário (nomes combinados na lista de imagens) por um passo privado; esse passo sobrescreve de propósito os ícones padrão.
+
+## 16. Atualização 1.7.0: Defesa certa em cada poder de ataque
+
+Pedido: usar o backup do mundo do usuário (pacote de itens da versão 2.2.0 do sistema original) para trazer, ao arquivo privado do compêndio, a configuração de ataque dos poderes e o homebrew dele. Ao comparar, apareceu uma limitação do sistema: o cartão de ataque sempre conferia a Defesa do **mesmo** atributo rolado, mas vários poderes mandam outra (Hex Bolt ataca com Ego contra a Defesa de Agilidade).
+
+O que foi feito:
+
+- **`defenseKeyFor`** em `module/helpers/check.mjs` (pura): o atributo da Defesa pedido pelo poder, ou o do próprio ataque quando o pedido é vazio ou inválido.
+- **Poder**: `Item.roll` passa o campo `attackTarget` ("Contra a defesa de") como `defense` para `rollAbility`, que o guarda em `flags.mmrpg.roll.defense`. **Arma** continua com a regra de sempre (mesmo atributo), porque `attackTarget` da arma nasce como Corpo a Corpo e mudaria o comportamento de todas as armas de longo alcance.
+- **Cartão**: `_decorateCheck` lê `defense` e `buildCheckBlock` confere o alvo contra essa Defesa. Mensagens antigas (sem `defense`) continuam como antes.
+- Testes novos em `tests/check.test.mjs` (poder manda Defesa de outro atributo, arma não, pedido inválido volta ao atributo do ataque, mensagem sem o campo); total de 429 testes (428 passando, 1 pulado).
+- **Importar de novo completa o que já existe** (`fillPatch` e `isEmptyValue` em `module/helpers/importer.mjs`): um item que já está no mundo (mesmo tipo, nome e pasta) recebe só os campos de `system` que estão vazios nele e preenchidos no arquivo; nada preenchido é trocado. A imagem do arquivo só troca o ícone padrão do sistema ou a sacola do Foundry. Antes, o importador pulava o item inteiro, então um arquivo novo com os poderes de ataque configurados não chegaria a quem já tinha importado o compêndio. O aviso final passou a dizer `criados / completados / sem mudança`. Testes novos em `tests/importer.test.mjs`.
+- Versão 1.7.0.
+- **A conferir no Foundry real**: importar duas vezes o mesmo arquivo (a segunda deve completar/ignorar, sem duplicar) e um poder com atributo de ataque diferente da Defesa (ex.: Ego contra Agilidade) com um alvo marcado: o cartão deve mostrar a Defesa de Agilidade do alvo.

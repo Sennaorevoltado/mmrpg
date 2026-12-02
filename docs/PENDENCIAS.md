@@ -30,7 +30,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 | Edge de Karma e Trouble de Karma: qual dado | Edge: quem rola escolhe (sugere o pior). Trouble: sempre o melhor dado (no empate, o dado Marvel) | Use os botões de Edge/Trouble de cada dado, sem Karma |
 | Bad Karma (Spider-Verse): consequências | A ficha conta o Bad Karma e o Karma emprestado; o Fantástico de falha e a falha de tecnologia ficam com o Narrador. O botão **Cobrou −1** tira 1 ponto | — |
 | A Primeira Família (Secret Wars) | Configuração do Jogo ligada à mão; quem não tem Karma gasta 1 do colega que tem mais; desliga ao acabar o combate | Configurações do Jogo: "A Primeira Família (Karma da equipe)" |
-| Acerto contra a Defesa (cartão de ataque) | Compara o total com a Defesa do **mesmo atributo** do ataque (Corpo a Corpo contra a Defesa de Corpo a Corpo); igualar acerta; o Fantástico Supremo (6, M, 6) acerta sempre. É só um aviso no cartão: não muda dano nem Saúde | Ignore o aviso e decida à mesa |
+| Acerto contra a Defesa (cartão de ataque) | Compara o total com a Defesa do **mesmo atributo** do ataque (Corpo a Corpo contra a Defesa de Corpo a Corpo), ou, num **poder** com o campo **Contra a defesa de** preenchido, com a Defesa desse outro atributo (as armas seguem sempre o mesmo atributo); igualar acerta; o Fantástico Supremo (6, M, 6) acerta sempre. É só um aviso no cartão: não muda dano nem Saúde | Ignore o aviso e decida à mesa |
 | NA no cartão (Shift + clique) | Igualar a NA passa; o Fantástico Supremo passa sempre; o Fantástico comum não passa sozinho | Ignore o aviso e decida à mesa |
 | Assistente: o que impede de confirmar | Estourar os pontos, as escolhas de poder ou as de traço trava o **Confirmar**; um erro de pré-requisito **novo** (que a ficha não tinha antes) também. Sobrar pontos ou escolhas deixa confirmar (só avisa). Erros que a ficha já tinha antes não travam | Use **Editar livremente** |
 | Assistente: Rank sugerido | Sugere o próximo Rank só quando a construção do Rank atual está completa (pontos, poderes e traços todos usados); senão sugere completar o atual. O Rank nunca desce e vai até 6 | Escolha outro Rank no primeiro passo |
@@ -47,7 +47,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 
 ## Limitações conhecidas
 
-- Poderes importados não trazem atributo de ataque nem multiplicador de dano. Para rolar o ataque de um poder, edite o poder (campos **Atributo do ataque** e **Multiplicador**) ou role o atributo direto.
+- Poderes importados do arquivo público de exemplo não trazem atributo de ataque nem multiplicador de dano. Para rolar o ataque de um poder, edite o poder (campos **Atributo do ataque**, **Contra a defesa de** e **Multiplicador**) ou role o atributo direto. O arquivo privado completo já vem com os poderes de ataque configurados.
 - O assistente de construção só **adiciona**: para tirar ou trocar um poder, traço ou tag, ligue **Editar livremente**.
 - O cálculo automático vale para personagens. NPCs ficam manuais (ligue **Calcular Saúde, Foco e Karma** se quiser).
 - A ficha usa a janela antiga do Foundry (ApplicationV1), aceita na v13 e v14 e prevista para sair na v15.

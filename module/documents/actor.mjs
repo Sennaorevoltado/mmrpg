@@ -1,4 +1,4 @@
-import { bonusFormula, formatSigned, parseDifficulty, parseModifier, snapshotTargets } from "../helpers/check.mjs";
+import { bonusFormula, defenseKeyFor, formatSigned, parseDifficulty, parseModifier, snapshotTargets } from "../helpers/check.mjs";
 import { changeData } from "../helpers/compat.mjs";
 import { carryPoolValue, formChanges, toInt } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantItemData } from "../helpers/grants.mjs";
@@ -79,12 +79,13 @@ export class MarvelMultiverseActor extends Actor {
    * @param {boolean} [options.noKarma]         Teste que não aceita Karma para re-rolar (recuperação com Karma)
    * @param {number} [options.bonus]            Bônus (ou penalidade) situacional somado ao total
    * @param {number|null} [options.difficulty]  NA: o cartão diz se o total passou
+   * @param {string} [options.defense]          Atributo da Defesa que o ataque confere (vazio: o do próprio ataque)
    * @param {boolean} [options.ask]             Abre antes a janela "Rolar com opções" (bônus e NA)
    * @returns {Promise<MarvelMultiverseRoll|null>}
    */
   async rollAbility(
     abilityKey,
-    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, ask = false } = {}
+    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, defense = "", ask = false } = {}
   ) {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
@@ -145,6 +146,7 @@ export class MarvelMultiverseActor extends Actor {
           noKarma: !!noKarma,
           bonus,
           difficulty,
+          defense: defenseKeyFor(defense, abilityKey, Object.keys(config.abilities)),
           targets,
         },
       }

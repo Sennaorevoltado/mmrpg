@@ -108,7 +108,7 @@ A forma **não** muda a rolagem sozinha: ela muda os números da ficha (Rank, at
 O sistema vem **sem conteúdo de livro**. Cada grupo monta o seu:
 
 1. Cadastre itens à mão (aba **Itens** > Criar Item) ou
-2. Importe um arquivo de conteúdo: na aba **Itens**, o Narrador vê o botão **Importar conteúdo**. Escolha um arquivo `.json` no formato abaixo. O sistema cria as pastas e os itens (e pula o que já existe, então importar de novo não duplica nada).
+2. Importe um arquivo de conteúdo: na aba **Itens**, o Narrador vê o botão **Importar conteúdo**. Escolha um arquivo `.json` no formato abaixo. O sistema cria as pastas e os itens. Importar de novo não duplica nada: o item que já existe (mesmo tipo, nome e pasta) só **recebe os campos que estiverem vazios** (por exemplo, o atributo e a Defesa de um poder de ataque que o arquivo novo traz); o que você já preencheu ou mudou nunca é trocado. Se o arquivo trouxer uma imagem para o item, ela só substitui o ícone padrão do sistema, não uma imagem que você escolheu.
 
 Formato do arquivo (`format` e `items` são obrigatórios; `system` usa os mesmos campos da ficha de cada item):
 

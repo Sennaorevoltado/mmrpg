@@ -346,9 +346,9 @@
     "Import": {
       "Button": "Importar conteúdo",
       "Title": "Importar conteúdo",
-      "Confirm": "Importar {count} itens de \"{file}\" para este mundo? Itens que já existem são ignorados.",
+      "Confirm": "Importar {count} itens de \"{file}\" para este mundo? Itens que já existem não são duplicados nem trocados: só recebem os campos que estiverem vazios.",
       "Running": "Importando conteúdo... pode levar um instante.",
-      "Done": "Importação concluída: {created} criados, {skipped} ignorados.",
+      "Done": "Importação concluída: {created} criados, {updated} completados, {skipped} sem mudança.",
       "NotContent": "Este arquivo não é um arquivo de conteúdo deste sistema.",
       "BadFile": "Não foi possível ler o arquivo: {error}",
       "Empty": "O arquivo não tem itens para importar.",

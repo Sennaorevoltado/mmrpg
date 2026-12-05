@@ -346,9 +346,9 @@
     "Import": {
       "Button": "Import content",
       "Title": "Import content",
-      "Confirm": "Import {count} items from \"{file}\" into this world? Items that already exist are skipped.",
+      "Confirm": "Import {count} items from \"{file}\" into this world? Items that already exist are not duplicated or replaced: they only get the fields that are empty.",
       "Running": "Importing content... this can take a moment.",
-      "Done": "Import finished: {created} created, {skipped} skipped.",
+      "Done": "Import finished: {created} created, {updated} completed, {skipped} unchanged.",
       "NotContent": "This file is not a content file for this system.",
       "BadFile": "Could not read the file: {error}",
       "Empty": "The file has no items to import.",

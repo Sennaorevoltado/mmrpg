@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { loadSystem, sampleCharacter } from "./support/load-system.mjs";
 
 const sys = await loadSystem();
-const { parseContent, folderPath, importItems, importContent, addImportButton, CONTENT_FORMAT, ITEM_TYPES } = await import(
+const { parseContent, folderPath, importItems, importContent, addImportButton, fillPatch, isEmptyValue, CONTENT_FORMAT, ITEM_TYPES } = await import(
   "../module/helpers/importer.mjs"
 );
 const { MarvelMultiverseCharacterSheet, MarvelMultiverseItemSheet } = sys.sheets;
@@ -82,7 +82,7 @@ const mini = [
 test("importa os itens, cria as pastas aninhadas e deixa cada item na sua pasta", async () => {
   reset();
   const result = await importItems(parseContent(pack(mini)).items);
-  assert.deepEqual(result, { created: 3, skipped: 0 });
+  assert.deepEqual(result, { created: 3, updated: 0, skipped: 0 });
 
   const names = game.folders.contents.map((f) => f.name).sort();
   assert.deepEqual(names, ["Chaos", "Conteúdo MMRPG", "Elemental Control", "Magic", "Poderes", "Traços"]);
@@ -104,9 +104,67 @@ test("importar duas vezes não duplica itens nem pastas", async () => {
   await importItems(parseContent(pack(mini)).items);
   const folders = game.folders.size;
   const second = await importItems(parseContent(pack(mini)).items);
-  assert.deepEqual(second, { created: 0, skipped: 3 });
+  assert.deepEqual(second, { created: 0, updated: 0, skipped: 3 });
   assert.equal(game.items.size, 3);
   assert.equal(game.folders.size, folders);
+});
+
+test("fillPatch só preenche o que está vazio no item e nunca troca o que a pessoa escreveu", () => {
+  assert.ok(isEmptyValue("") && isEmptyValue(0) && isEmptyValue(false) && isEmptyValue([]) && isEmptyValue({}) && isEmptyValue(null));
+  assert.ok(!isEmptyValue("a") && !isEmptyValue(2) && !isEmptyValue(true) && !isEmptyValue(["x"]));
+
+  const current = { img: "", system: { ability: "", attack: false, attackTarget: "", cost: "5 de Foco", note: "minha" } };
+  const entry = { system: { ability: "ego", attack: true, attackTarget: "agl", cost: "10 de Foco", note: "do arquivo", blank: "" } };
+  assert.deepEqual(fillPatch(current, entry), { "system.ability": "ego", "system.attack": true, "system.attackTarget": "agl" });
+  assert.deepEqual(fillPatch({ system: { ability: "mle" } }, { system: { ability: "ego" } }), {}, "campo preenchido fica como está");
+  assert.deepEqual(fillPatch({ system: {} }, { system: { ability: "" } }), {}, "vazio no arquivo não apaga nem preenche");
+  assert.deepEqual(fillPatch({ system: {} }, {}), {});
+});
+
+test("fillPatch troca a imagem só quando ela ainda é a padrão", () => {
+  const mine = "worlds/meu/heroi.png";
+  const icon = "systems/mmrpg/icons/default/padrao/poder.svg";
+  const file = "systems/mmrpg/icons/default/padrao/poder.svg";
+  assert.deepEqual(fillPatch({ img: "icons/svg/item-bag.svg", system: {} }, { img: mine, system: {} }), { img: mine });
+  assert.deepEqual(fillPatch({ img: icon, system: {} }, { img: mine, system: {} }), { img: mine }, "o ícone do sistema cede à imagem do arquivo");
+  assert.deepEqual(fillPatch({ img: "worlds/meu/outra.png", system: {} }, { img: mine, system: {} }), {}, "imagem escolhida pela pessoa nunca é trocada");
+  assert.deepEqual(fillPatch({ img: icon, system: {} }, { img: file, system: {} }), {}, "mesma imagem: nada a fazer");
+  assert.deepEqual(fillPatch({ img: icon, system: {} }, { system: {} }), {}, "arquivo sem imagem não mexe na imagem");
+});
+
+test("importar de novo completa os campos vazios dos itens que já existem, sem mexer no resto", async () => {
+  reset();
+  const first = [
+    { type: "power", name: "Raio", folder: "Magic", system: { powerSet: "Magic", cost: "5 de Foco", effect: "<p>Original.</p>" } },
+    { type: "power", name: "Soco", folder: "Magic", system: { powerSet: "Magic" } },
+    { type: "power", name: "Escudo", folder: "Magic", system: { powerSet: "Magic" } },
+  ];
+  await importItems(parseContent(pack(first)).items);
+
+  // A pessoa mexeu num campo do Raio.
+  const raio = game.items.find((i) => i.name === "Raio");
+  raio.updateSource({ "system.cost": "7 de Foco" });
+
+  const second = [
+    { type: "power", name: "Raio", folder: "Magic", system: { powerSet: "Magic", cost: "5 de Foco", effect: "<p>Outro texto.</p>", ability: "ego", attack: true, attackTarget: "agl", attackKind: "ranged", damageType: "health" } },
+    { type: "power", name: "Soco", folder: "Magic", system: { powerSet: "Magic", ability: "mle", attack: true, attackTarget: "mle", attackKind: "close", damageType: "health" } },
+    { type: "power", name: "Escudo", folder: "Magic", system: { powerSet: "Magic" } },
+    { type: "power", name: "Novo", folder: "Magic", system: { powerSet: "Magic" } },
+  ];
+  const result = await importItems(parseContent(pack(second)).items);
+  assert.deepEqual(result, { created: 1, updated: 2, skipped: 1 });
+  assert.equal(game.items.size, 4);
+
+  assert.equal(raio.system.ability, "ego");
+  assert.equal(raio.system.attack, true);
+  assert.equal(raio.system.attackTarget, "agl");
+  assert.equal(raio.system.cost, "7 de Foco", "o que a pessoa mudou fica");
+  assert.equal(raio.system.effect, "<p>Original.</p>", "texto já preenchido não é trocado");
+  const soco = game.items.find((i) => i.name === "Soco");
+  assert.deepEqual([soco.system.ability, soco.system.attack, soco.system.attackKind], ["mle", true, "close"]);
+
+  // Uma terceira vez não muda mais nada.
+  assert.deepEqual(await importItems(parseContent(pack(second)).items), { created: 0, updated: 0, skipped: 4 });
 });
 
 test("formas (armaduras, formas alternativas, transformações) entram na pasta Formas, com o que concedem", async () => {
@@ -127,7 +185,7 @@ test("formas (armaduras, formas alternativas, transformações) entram na pasta 
   assert.ok(ITEM_TYPES.includes("form"));
   const parsed = parseContent(pack([form]));
   assert.equal(parsed.skipped, 0);
-  assert.deepEqual(await importItems(parsed.items), { created: 1, skipped: 0 });
+  assert.deepEqual(await importItems(parsed.items), { created: 1, updated: 0, skipped: 0 });
 
   const item = game.items.find((i) => i.name === "Armadura de Teste");
   assert.equal(item.type, "form");
@@ -144,10 +202,10 @@ test("formas (armaduras, formas alternativas, transformações) entram na pasta 
 test("o fluxo completo pergunta antes, importa e avisa o resultado", async () => {
   reset();
   const result = await importContent({ file: file(pack(mini), "meu-grupo.json") });
-  assert.deepEqual(result, { created: 3, skipped: 0 });
+  assert.deepEqual(result, { created: 3, updated: 0, skipped: 0 });
   assert.equal(sys.dialogs.length, 1);
   assert.match(sys.dialogs[0].content, /Importar 3 itens de "meu-grupo\.json"/);
-  assert.deepEqual(sys.notices.info, ["Importando conteúdo... pode levar um instante.", "Importação concluída: 3 criados, 0 ignorados."]);
+  assert.deepEqual(sys.notices.info, ["Importando conteúdo... pode levar um instante.", "Importação concluída: 3 criados, 0 completados, 0 sem mudança."]);
 });
 
 test("se o Narrador recusar, nada é criado", async () => {

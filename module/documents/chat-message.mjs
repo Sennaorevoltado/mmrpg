@@ -1,5 +1,5 @@
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
-import { checkOutcome, evaluateTargets, parseDifficulty } from "../helpers/check.mjs";
+import { checkOutcome, defenseKeyFor, evaluateTargets, parseDifficulty } from "../helpers/check.mjs";
 import { confirmDialog, rootOf } from "../helpers/compat.mjs";
 import { damageOf, toInt, weaponMultiplier } from "../helpers/rules.mjs";
 import {
@@ -180,13 +180,14 @@ export function buildDamageCard({ attackerName, abilityName, abilityScore, typeN
  * @param {number} input.total                Total da rolagem agora
  * @param {boolean} [input.supreme]           Fantástico Supremo (6, M, 6): sucesso automático
  * @param {number|null} [input.difficulty]    NA pedida (ou nada)
- * @param {string} [input.abilityKey]         Atributo do ataque (a Defesa lida é a do mesmo atributo)
+ * @param {string} [input.abilityKey]         Atributo do ataque (a Defesa lida é a do mesmo atributo, salvo se `defenseKey` mandar outra)
+ * @param {string} [input.defenseKey]         Atributo da Defesa que o poder manda conferir (vazio: o do ataque)
  * @param {Array<{uuid: string, name: string}>} [input.targets]
  * @param {(uuid: string) => Actor|null} [input.resolve]
  * @param {(actor: Actor|null) => boolean} [input.canSeeDefense]  Quem vê o número da Defesa (o Narrador e o dono do alvo)
  * @returns {string}   HTML, ou "" se não há nada para mostrar
  */
-export function buildCheckBlock({ total, supreme = false, difficulty = null, abilityKey = "", targets = [], resolve = () => null, canSeeDefense = () => false }) {
+export function buildCheckBlock({ total, supreme = false, difficulty = null, abilityKey = "", defenseKey = "", targets = [], resolve = () => null, canSeeDefense = () => false }) {
   const i18n = game.i18n;
   const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
   const parts = [];
@@ -199,7 +200,7 @@ export function buildCheckBlock({ total, supreme = false, difficulty = null, abi
     parts.push(`<p class="mm-check-line ${success ? "-success" : "-fail"}"><span>${esc(i18n.format("MARVEL_MULTIVERSE.Check.difficulty", { na }))}</span> <b>${esc(result)}</b>${note}</p>`);
   }
 
-  const evaluated = abilityKey && targets?.length ? evaluateTargets({ total, supreme, abilityKey, targets, resolve }) : [];
+  const evaluated = abilityKey && targets?.length ? evaluateTargets({ total, supreme, abilityKey: defenseKeyFor(defenseKey, abilityKey, Object.keys(CONFIG.MARVEL_MULTIVERSE.abilities)), targets, resolve }) : [];
   if (evaluated.length) {
     const rows = evaluated.map((t) => {
       const state = t.hit === null ? "unknown" : t.hit ? "hit" : "miss";
@@ -391,6 +392,7 @@ export class ChatMessageMarvel extends ChatMessage {
       supreme: summarizeD616(poolDice(pool)).supreme,
       difficulty: info.difficulty,
       abilityKey: isAttack ? info.ability : "",
+      defenseKey: isAttack ? info.defense : "",
       targets: isAttack && Array.isArray(info.targets) ? info.targets : [],
       resolve: (uuid) => {
         try {

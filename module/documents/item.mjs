@@ -100,10 +100,14 @@ export class MarvelMultiverseItem extends Item {
     if (!abilityKey || !(abilityKey in config.abilities)) return;
 
     const damageType = this.system.damageType in config.damageTypes ? this.system.damageType : "";
+    // Um poder pode mandar o ataque contra a Defesa de outro atributo (Ego contra Agilidade, por exemplo).
+    // A arma segue a regra de sempre: Defesa do mesmo atributo do ataque.
+    const defense = this.type === "power" && this.system.attackTarget in config.abilities ? this.system.attackTarget : "";
     const roll = await actor.rollAbility(abilityKey, {
       item: this,
       damageType,
       formula: this.system.formula,
+      defense,
       ...rollOptions,
     });
 

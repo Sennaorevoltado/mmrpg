@@ -18,6 +18,11 @@
         </a>
       </div>
       <div class="item-controls">
+        {{#if item.iconicConvertible}}
+          <a class="item-control iconic-convert" title="{{localize 'MARVEL_MULTIVERSE.Iconic.ConvertHint'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Iconic.Convert'}}">
+            <i class="fas fa-wand-magic-sparkles"></i>
+          </a>
+        {{/if}}
         <a class="item-control item-edit" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Edit'}}">
           <i class="fas fa-edit"></i>
         </a>

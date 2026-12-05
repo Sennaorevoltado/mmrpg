@@ -1,9 +1,9 @@
 <form class="{{cssClass}}" autocomplete="off">
   <header class="sheet-header">
     <div class="mm-styled-field -lg -img">
-      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" />
+      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}" />
       <div class="mm-styled-input">
-        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
+        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
       </div>
     </div>
   </header>
@@ -27,6 +27,12 @@
           {{editor system.effect target="system.effect" button=false engine="prosemirror" collaborate=false editable=editable}}
         </div>
       </div>
+      {{#each ruleUpdates}}
+        <aside class="mm-rule-update" role="note" aria-label="{{title}}">
+          <b>{{title}}</b> <small>({{book}})</small>
+          <p>{{text}}</p>
+        </aside>
+      {{/each}}
       <div class="flexrow -nowrap -gap-md">
         <div class="mm-styled-field -flex-relative -sm">
           <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.PowerSet"}}</span></label>

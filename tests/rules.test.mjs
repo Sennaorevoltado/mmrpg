@@ -102,7 +102,7 @@ test("teste de atributo soma o valor do atributo e guarda o atributo na mensagem
   const [sent] = FakeRoll.sent;
   assert.equal(sent.formula, "{1d6,1dm,1d6}+@abilities.mle.value");
   assert.deepEqual(sent.options.flags, { ability: "mle", kind: "ability", damageType: "", itemId: null, actorUuid: actor.uuid, noKarma: false, bonus: 0, difficulty: null, defense: "mle", targets: [] });
-  assert.match(sent.message.flavor, /Corpo a Corpo/);
+  assert.match(sent.message.flavor, /Melee/);
 }));
 
 test("teste fora de combate usa o valor fora de combate", withFakeRoll(async () => {
@@ -110,7 +110,7 @@ test("teste fora de combate usa o valor fora de combate", withFakeRoll(async () 
   await actor.rollAbility("log", { kind: "noncom" });
   const [sent] = FakeRoll.sent;
   assert.equal(sent.formula, "{1d6,1dm,1d6}+@abilities.log.noncom");
-  assert.match(sent.message.flavor, /Lógica/);
+  assert.match(sent.message.flavor, /Logic/);
   assert.match(sent.message.flavor, /Fora de combate/);
 }));
 

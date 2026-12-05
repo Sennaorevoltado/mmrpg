@@ -74,11 +74,11 @@ for (const [label, Sheet, type] of [["personagem", MarvelMultiverseCharacterShee
   });
 }
 
-test("ficha de personagem: nove abas, com Formas depois de Condições", async () => {
+test("ficha de personagem: oito abas (a Construção virou o Construtor), com Formas depois de Condições", async () => {
   const sheet = new MarvelMultiverseCharacterSheet(heroWithForms());
   const html = await renderTemplate(sheet.template, sheet.getData());
   const tabs = [...html.matchAll(/<a class="item" data-tab="(\w+)">/g)].map((m) => m[1]);
-  assert.deepEqual(tabs, ["abilities", "build", "combat", "conditions", "forms", "gear", "biography", "effects", "history"]);
+  assert.deepEqual(tabs, ["abilities", "combat", "conditions", "forms", "gear", "biography", "effects", "history"]);
   assert.ok(html.includes("mm-tabs -many"));
   assert.ok(html.includes('data-tab="forms"'));
 });
@@ -188,7 +188,7 @@ test("ficha da forma: renderiza, com os campos no modelo de dados", async () => 
   assert.match(html, /<option value="add" selected>Somar<\/option>/);
   assert.ok(!/name="system\.changes\.0\.key"/.test(html));
   assert.match(html, /<datalist id="mm-change-keys">/);
-  assert.ok(html.includes("Saúde máxima") && html.includes("Corpo a Corpo: valor"));
+  assert.ok(html.includes("Saúde máxima") && html.includes("Melee: valor"));
   // Concessões com a nota.
   for (const text of ["Flight 2", "Elemental Blast (Energy)", "Tech Reliance", "Extreme Appearance (Flashy)"]) assert.ok(html.includes(text), text);
   // Dentro de uma ficha: mostra o estado e o botão.

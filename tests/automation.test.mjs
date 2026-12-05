@@ -130,15 +130,18 @@ test("custo de Foco do poder: campo próprio ou texto antigo que fala em Foco", 
 /*  Condições                                   */
 /* -------------------------------------------- */
 
-test("as 14 condições existem e têm ícone", () => {
+test("as 20 condições existem e têm ícone, e nenhum ícone se repete", () => {
   const ids = Object.keys(R.CONDITIONS);
-  assert.equal(ids.length, 14);
-  for (const id of ["ablaze", "bleeding", "blinded", "deafened", "demoralized", "grabbed", "pinned", "paralyzed", "prone", "stunned", "surprised", "unconscious", "shattered", "killed"]) {
+  assert.equal(ids.length, 20);
+  for (const id of ["ablaze", "bleeding", "blinded", "deafened", "demoralized", "grabbed", "pinned", "paralyzed", "prone", "stunned", "surprised", "unconscious", "shattered", "killed", "asleep", "corroding", "exhausted", "frightened", "infected", "poisoned"]) {
     assert.ok(ids.includes(id), id);
     assert.match(R.CONDITIONS[id].img, /\.svg$/);
   }
-  assert.equal(R.statusEffectDefs().length, 14);
+  assert.equal(R.statusEffectDefs().length, 20);
   assert.equal(R.statusEffectDefs()[0].name, "MARVEL_MULTIVERSE.Condition.ablaze.name");
+  // Dois estados com o mesmo ícone se confundem no token: cada condição tem o seu.
+  const icons = ids.map((id) => R.CONDITIONS[id].img);
+  assert.equal(new Set(icons).size, icons.length);
 });
 
 test("condições de Saúde e de Foco ligam e desligam sozinhas", () => {
@@ -303,6 +306,130 @@ test("construção: cota de traços (1 por Rank; os de origem e ocupação não 
   assert.ok(!codes(R.buildReport({ rank: 2, abilities: abilities({ mle: 0, agl: 0, res: 0, vig: 0, ego: 0, log: 0 }), traits: traits(2) })).includes("traitsOver"));
   assert.ok(codes(R.buildReport({ rank: 2, abilities: abilities(), traits: traits(3) })).includes("traitsOver"));
   assert.ok(!codes(R.buildReport({ rank: 2, abilities: abilities(), traits: [...traits(2), ...traits(5, true).map((t) => ({ ...t, name: `G${t.name}` }))] })).includes("traitsOver"));
+});
+
+test("construção: escolha de poder trocada por ponto de atributo (+1 ponto, -1 poder cada)", () => {
+  const many = (n) => Array.from({ length: n }, (_, i) => power(`P${i}`, { powerSet: "Magic" }));
+
+  // Rank 3: 15 pontos e 14 poderes (12 do Rank + 2 de bônus temático). Trocar 2 escolhas: 17 pontos e 12 poderes.
+  const swapped = R.buildReport({ rank: 3, abilities: abilities({ mle: 4, agl: 4 }), powers: many(12), powerPointSwaps: 2 });
+  assert.equal(swapped.points.allowed, 17);
+  assert.equal(swapped.points.spent, 17);
+  assert.equal(swapped.points.fromPicks, 2);
+  assert.equal(swapped.powers.allowed, 12);
+  assert.equal(swapped.powers.base, 12);
+  assert.equal(swapped.ok, true);
+  assert.deepEqual(codes(swapped), []);
+
+  // Um poder a mais do que sobrou depois da troca estoura a cota; um ponto a mais também.
+  assert.ok(codes(R.buildReport({ rank: 3, abilities: abilities(), powers: many(13), powerPointSwaps: 2 })).includes("powersOver"));
+  assert.ok(codes(R.buildReport({ rank: 3, abilities: abilities({ mle: 5, agl: 4 }), powers: many(12), powerPointSwaps: 2 })).includes("pointsOver"));
+
+  // As duas trocas juntas, mais os pontos extras da origem, somam cada uma no seu lugar.
+  const both = R.buildReport({ rank: 3, abilities: abilities(), powers: many(10), powerTraitSwaps: 1, powerPointSwaps: 1, extraPoints: 5 });
+  assert.equal(both.points.allowed, 15 + 5 + 1);
+  assert.equal(both.points.extra, 5);
+  assert.equal(both.points.fromPicks, 1);
+  assert.equal(both.powers.allowed, 14 - 1 - 1);
+  assert.equal(both.traits.allowed, 3 + 1);
+  assert.equal(both.traits.swaps, 1);
+
+  // Número negativo ou texto não vira ponto nem poder.
+  const bad = R.buildReport({ rank: 3, abilities: abilities(), powers: many(14), powerPointSwaps: -4, powerTraitSwaps: -2 });
+  assert.equal(bad.points.fromPicks, 0);
+  assert.equal(bad.powers.allowed, 14);
+  assert.equal(bad.traits.allowed, 3);
+});
+
+test("origens e ocupações que cabem: uma de cada, mais uma por Extraordinary Origin e por Extra Occupation", () => {
+  assert.deepEqual(R.backgroundSlots(), { origins: 1, occupations: 1 });
+  assert.deepEqual(R.backgroundSlots([]), { origins: 1, occupations: 1 });
+  assert.deepEqual(R.backgroundSlots([{ name: "Extraordinary Origin" }]), { origins: 2, occupations: 1 });
+  assert.deepEqual(R.backgroundSlots(["Extra Occupation", "extra occupation"]), { origins: 1, occupations: 3 });
+  // Nota entre parênteses e maiúsculas não atrapalham; cada cópia conta; outros traços não.
+  assert.deepEqual(
+    R.backgroundSlots([{ name: "Extraordinary Origin (Mutação)" }, { name: "EXTRAORDINARY ORIGIN" }, { name: "Extra Occupation (Espião)" }, { name: "Durão" }, { name: "Extra Occupations" }]),
+    { origins: 3, occupations: 2 }
+  );
+});
+
+test("construção: origem e ocupação a mais viram aviso (não erro) até ter o traço que dá a vaga", () => {
+  const five = abilities({ mle: 1, agl: 1, res: 1, vig: 1, ego: 1, log: 0 });
+  const sem = R.buildReport({ rank: 1, abilities: five, origins: ["Mutação", "Tecnologia"], occupations: ["Detetive", "Médico"] });
+  assert.deepEqual(sem.origins, { allowed: 1, used: 2 });
+  assert.deepEqual(sem.occupations, { allowed: 1, used: 2 });
+  assert.deepEqual(
+    sem.problems.filter((p) => p.code === "originsOver" || p.code === "occupationsOver").map((p) => [p.code, p.level, p.used, p.allowed]),
+    [
+      ["originsOver", "warn", 2, 1],
+      ["occupationsOver", "warn", 2, 1],
+    ]
+  );
+  assert.equal(sem.ok, true, "é aviso: quem decide é o Narrador");
+
+  // Os traços abrem as vagas, mesmo quando a própria origem os concedeu (não gastam escolha de traço).
+  const com = R.buildReport({
+    rank: 1,
+    abilities: five,
+    origins: ["Mutação", "Tecnologia"],
+    occupations: ["Detetive", "Médico"],
+    traits: [
+      { name: "Extraordinary Origin", granted: true },
+      { name: "Extra Occupation (Médico)", granted: true },
+    ],
+  });
+  assert.deepEqual(com.origins, { allowed: 2, used: 2 });
+  assert.deepEqual(com.occupations, { allowed: 2, used: 2 });
+  assert.deepEqual(codes(com), []);
+
+  // Uma só de cada nunca avisa.
+  assert.deepEqual(codes(R.buildReport({ rank: 1, abilities: five, origins: ["Mutação"], occupations: ["Detetive"] })), []);
+});
+
+test("as listas de códigos e de tipos que o validador confere batem com o que o relatório de construção produz", () => {
+  const seen = new Set();
+  const many = Array.from({ length: 6 }, (_, i) => power(`P${i}`, { powerSet: "Magic" }));
+  const first = R.buildReport({
+    rank: 1,
+    abilities: { mle: 9, agl: 5, res: -4, vig: 0, ego: 0, log: 0 },
+    powers: [...many, power("Selo", { prereqPowers: ["Inexistente"] }), power("Livre", { prereqOther: ["Aprovação do Narrador"] })],
+    traits: [{ name: "A" }, { name: "B" }, { name: "C" }],
+    origins: ["Special Training"],
+    occupations: ["Detetive", "Médico"],
+  });
+  const second = R.buildReport({ rank: 1, abilities: { mle: 1 }, origins: ["Mutação", "Tecnologia"] });
+  // Itens icônicos mal montados: sem poderes, restrições demais, tipo repetido e poder repetido.
+  const third = R.buildReport({
+    rank: 6,
+    abilities: { mle: 0 },
+    iconic: [
+      { name: "Vazio", system: { origin: "Magic", powers: "", restrictions: "Carried", ownership: "owner" } },
+      { name: "Pesado", system: { origin: "Magic", powers: "Flight 1; Flight 1", restrictions: "Carried; Worn; Flashy; Loud", ownership: "owner" } },
+    ],
+  });
+  for (const report of [first, second, third]) for (const problem of report.problems) seen.add(problem.code);
+  assert.deepEqual([...seen].sort(), [...R.BUILD_PROBLEM_CODES].sort());
+
+  const missing = R.checkPrerequisites(
+    { name: "Poder 2", minRank: 6, prereqPowers: ["X"], prereqAny: [["Y", "Z"]], prereqTags: ["T"], prereqTraits: ["Tr"], prereqOrigins: ["O"] },
+    { rank: 1, powers: [], tags: [], traits: [], origins: [] }
+  );
+  assert.deepEqual([...new Set(missing.missing.map((m) => m.kind))].sort(), [...R.PREREQ_KINDS].sort());
+});
+
+test("teto de Rank (rank cap): do Rank atual ao máximo; sem valor, o máximo do jogo", () => {
+  assert.equal(R.clampRankCap(), 6);
+  assert.equal(R.clampRankCap(undefined), 6);
+  assert.equal(R.clampRankCap(null), 6);
+  assert.equal(R.clampRankCap(""), 6);
+  assert.equal(R.clampRankCap("abc"), 6);
+  assert.equal(R.clampRankCap(4), 4);
+  assert.equal(R.clampRankCap("5", 2), 5);
+  assert.equal(R.clampRankCap(9), 6, "nunca passa do máximo do jogo");
+  assert.equal(R.clampRankCap(0), 1, "nem fica abaixo de 1");
+  assert.equal(R.clampRankCap(-3), 1);
+  assert.equal(R.clampRankCap(2, 3), 3, "o teto nunca fica abaixo do Rank atual");
+  assert.equal(R.clampRankCap(6, 9), 6);
 });
 
 test("construção: confere os pré-requisitos de cada poder", () => {

@@ -2,17 +2,18 @@
   {{!-- Cabeçalho --}}
   <header class="sheet-header">
     <div class="header-fields">
-      <div class="flexrow -gap-md">
+      <div class="flexrow -gap-md -nowrap">
         <div class="flexcol -gap-sm -space-between">
           {{!-- Retrato, Rank e Karma --}}
           <div class="mm-hero-portrait-block">
             <div class="mm-hero-portrait">
-              <img src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/>
+              <img src="{{actor.img}}" data-edit="img" title="{{actor.name}}" alt="{{actor.name}}"/>
             </div>
             <div class="mm-rank-block">
               <label class="mm-label" for="system.attributes.rank.value"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}}</span></label>
               <div class="mm-input">
                 <input type="number" id="system.attributes.rank.value" name="system.attributes.rank.value" value="{{system.attributes.rank.value}}" data-dtype="Number" {{#if buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
+                {{#if (lt system.rankCap 6)}}<span class="mm-of" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RankCap'}}">/ {{system.rankCap}}</span>{{/if}}
               </div>
             </div>
             <div class="mm-karma-block">
@@ -30,23 +31,32 @@
           {{!-- Dano --}}
           {{> "systems/mmrpg/templates/actor/parts/actor-damage.hbs"}}
         </div>
-        <div class="flexcol -static-children -gap-sm -space-between">
-          <div class="flexrow -nowrap -gap-sm">
-            <div class="mm-styled-field -flex-relative">
-              <label class="mm-styled-label -align-left" for="name"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Codename"}}</span></label>
-              <div class="mm-styled-input">
-                <input id="name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Sheet.Codename'}}"/>
+        <div class="flexcol -static-children -gap-sm -space-between mm-header-main">
+          <div class="flexrow -nowrap -gap-sm mm-top-row">
+            <div class="mm-names">
+              <div class="mm-styled-field -flex-relative">
+                <label class="mm-styled-label -align-left" for="name"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Codename"}}</span></label>
+                <div class="mm-styled-input">
+                  <input id="name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Sheet.Codename'}}"/>
+                </div>
+              </div>
+              {{!-- Nome real: o campo mora só aqui (o mesmo nome em dois campos do formulário faria o Foundry gravar o de baixo) --}}
+              <div class="mm-styled-field -flex-relative -real">
+                <label class="mm-styled-label -align-left" for="system.realname"><span>{{localize "MARVEL_MULTIVERSE.Sheet.RealName"}}</span></label>
+                <div class="mm-styled-input">
+                  <input id="system.realname" name="system.realname" type="text" value="{{system.realname}}" data-dtype="String" placeholder="{{localize 'MARVEL_MULTIVERSE.Sheet.RealName'}}"/>
+                </div>
               </div>
             </div>
-            <div class="mm-styled-field -flex-relative">
-              <label class="mm-styled-label -align-right"><span>{{localize "MARVEL_MULTIVERSE.Sheet.TeamManeuver"}}</span></label>
-              <div class="mm-styled-input team-maneuver">
-                <select name="system.teamManeuver.maneuverType">
-                  {{selectOptions teamManeuverTypes selected=system.teamManeuver.maneuverType blank=""}}
-                </select>
-                <select name="system.teamManeuver.level">
-                  {{selectOptions teamManeuverLevels selected=system.teamManeuver.level}}
-                </select>
+            {{!-- Ações rápidas: abrir a manobra de equipe, recuperar Saúde e Foco, descansar e dormir --}}
+            <div class="mm-quick-actions">
+              <span class="mm-quick-label">{{localize "MARVEL_MULTIVERSE.Sheet.QuickActions"}}</span>
+              <div class="mm-quick-buttons">
+                <button type="button" class="mm-team-open-sheet" data-tooltip="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.openHint'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.open'}}"><i class="fa-solid fa-people-group"></i></button>
+                <button type="button" class="mm-vital" data-action="recover" data-pool="health" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Combat.RecoverHealth'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Combat.RecoverHealth'}}"><i class="fas fa-heart-pulse"></i></button>
+                <button type="button" class="mm-vital" data-action="recover" data-pool="focus" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Combat.RecoverFocus'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Combat.RecoverFocus'}}"><i class="fas fa-brain"></i></button>
+                <button type="button" class="mm-vital" data-action="rest" data-hours="1" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Combat.Rest'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Combat.Rest'}}"><i class="fas fa-couch"></i></button>
+                <button type="button" class="mm-vital" data-action="sleep" data-hours="8" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Combat.Sleep'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Combat.Sleep'}}"><i class="fas fa-bed"></i></button>
               </div>
             </div>
           </div>
@@ -59,72 +69,68 @@
             {{/each}}
           </div>
           {{/if}}
-          <div class="flexrow -gap-sm">
-            {{!-- Saúde e Redução de Dano da Saúde --}}
-            <div class="flexrow -relative">
-              <div class="mm-stat-block">
+          <div class="flexrow -gap-sm mm-vitals">
+            <div class="mm-stat-block -health">
+              <div class="mm-stat-head">
                 <label class="mm-label" for="system.health.value">{{localize "MARVEL_MULTIVERSE.Resource.health"}}</label>
-                <div class="flexcol mm-input -static-children">
-                  <input type="number" id="system.health.value" name="system.health.value" value="{{system.health.value}}" data-dtype="Number"/>
-                  <hr />
-                  {{#if system.autoResources}}
-                    <span class="mm-max-auto" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Auto'}}">{{system.health.max}}</span>
-                  {{else}}
-                    <input type="number" name="system.health.max" value="{{system.health.max}}" data-dtype="Number"/>
-                  {{/if}}
+                <div class="mm-stat-dr" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.DamageReduction'}}">
+                  <span class="mm-label -sm">{{localize "MARVEL_MULTIVERSE.Sheet.DamageReductionShort"}}</span>
+                  <span class="mm-dr-value">{{#if (gt system.healthDamageReduction 0)}}-{{/if}}{{system.healthDamageReduction}}</span>
                 </div>
               </div>
-              <div class="mm-stat-corner-block">
-                <label class="mm-label -sm">{{localize "MARVEL_MULTIVERSE.Sheet.DamageReduction"}}</label>
-                <div class="mm-input">
-                  {{#if (gt system.healthDamageReduction 0)}}-{{/if}}{{system.healthDamageReduction}}
-                </div>
+              <div class="mm-input mm-stat-values">
+                <input type="number" id="system.health.value" name="system.health.value" value="{{system.health.value}}" data-dtype="Number"/>
+                {{#if system.autoResources}}
+                  <span class="mm-of">/</span>
+                  <span class="mm-max-auto" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Auto'}}">{{system.health.max}}</span>
+                {{else}}
+                  <span class="mm-of">/</span>
+                  <input type="number" class="mm-max-input" name="system.health.max" value="{{system.health.max}}" data-dtype="Number" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Max'}}"/>
+                {{/if}}
               </div>
+              <span class="mm-bar mm-stat-bar"><i style="width: {{pools.0.pct}}%"></i></span>
             </div>
-            {{!-- Foco e Redução de Dano do Foco --}}
-            <div class="flexrow -relative">
-              <div class="mm-stat-block -focus">
+            <div class="mm-stat-block -focus">
+              <div class="mm-stat-head">
                 <label class="mm-label" for="system.focus.value">{{localize "MARVEL_MULTIVERSE.Resource.focus"}}</label>
-                <div class="flexcol mm-input -static-children">
-                  <input type="number" id="system.focus.value" name="system.focus.value" value="{{system.focus.value}}" data-dtype="Number"/>
-                  <hr />
-                  {{#if system.autoResources}}
-                    <span class="mm-max-auto" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Auto'}}">{{system.focus.max}}</span>
-                  {{else}}
-                    <input type="number" name="system.focus.max" value="{{system.focus.max}}" data-dtype="Number"/>
-                  {{/if}}
+                <div class="mm-stat-dr" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.DamageReduction'}}">
+                  <span class="mm-label -sm">{{localize "MARVEL_MULTIVERSE.Sheet.DamageReductionShort"}}</span>
+                  <span class="mm-dr-value">{{#if (gt system.focusDamageReduction 0)}}-{{/if}}{{system.focusDamageReduction}}</span>
                 </div>
               </div>
-              <div class="mm-stat-corner-block">
-                <label class="mm-label -sm">{{localize "MARVEL_MULTIVERSE.Sheet.DamageReduction"}}</label>
-                <div class="mm-input">
-                  {{#if (gt system.focusDamageReduction 0)}}-{{/if}}{{system.focusDamageReduction}}
-                </div>
+              <div class="mm-input mm-stat-values">
+                <input type="number" id="system.focus.value" name="system.focus.value" value="{{system.focus.value}}" data-dtype="Number"/>
+                {{#if system.autoResources}}
+                  <span class="mm-of">/</span>
+                  <span class="mm-max-auto" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Auto'}}">{{system.focus.max}}</span>
+                {{else}}
+                  <span class="mm-of">/</span>
+                  <input type="number" class="mm-max-input" name="system.focus.max" value="{{system.focus.max}}" data-dtype="Number" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Max'}}"/>
+                {{/if}}
               </div>
+              <span class="mm-bar mm-stat-bar"><i style="width: {{pools.1.pct}}%"></i></span>
             </div>
             {{!-- Velocidade e Iniciativa --}}
-            <div class="flexrow -relative">
-              <div class="mm-stat-block">
-                <label class="mm-label">{{localize "MARVEL_MULTIVERSE.Sheet.Speed"}}</label>
-                <div class="mm-speed-fields{{#if movementMany}} -many{{/if}}">
-                  {{#each movementRows as |row|}}
-                    <div class="flexrow -gap-sm mm-speed-row{{#if row.hasBonus}} -adjusted{{/if}}" title="{{row.tip}}">
-                      <span>{{row.label}}:</span>
-                      {{#if row.locked}}
-                        <span class="mm-speed-value">{{row.value}}</span>
-                      {{else}}
-                        <input type="number" class="mm-speed-input" min="0" data-move="{{row.key}}" data-auto="{{row.auto}}" value="{{row.value}}"/>
-                      {{/if}}
-                      {{#if row.showNoncom}}<span class="mm-speed-ooc" title="{{row.noncomTip}}">({{row.noncom}})</span>{{/if}}
-                    </div>
-                  {{/each}}
-                </div>
+            <div class="mm-stat-block -speed">
+              <label class="mm-label">{{localize "MARVEL_MULTIVERSE.Sheet.Speed"}}</label>
+              <div class="mm-speed-fields{{#if movementMany}} -many{{/if}}">
+                {{#each movementRows as |row|}}
+                  <div class="flexrow -gap-sm mm-speed-row{{#if row.hasBonus}} -adjusted{{/if}}" title="{{row.tip}}">
+                    <span>{{row.label}}:</span>
+                    {{#if row.locked}}
+                      <span class="mm-speed-value">{{row.value}}</span>
+                    {{else}}
+                      <input type="number" class="mm-speed-input" min="0" data-move="{{row.key}}" data-auto="{{row.auto}}" value="{{row.value}}" aria-label="{{row.label}}"/>
+                    {{/if}}
+                    {{#if row.showNoncom}}<span class="mm-speed-ooc" title="{{row.noncomTip}}">({{row.noncom}})</span>{{/if}}
+                  </div>
+                {{/each}}
               </div>
-              <div class="mm-stat-corner-block rollable roll-initiative" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollInitiative'}}">
-                <label class="mm-label -sm">{{localize "MARVEL_MULTIVERSE.Sheet.Initiative"}}</label>
-                <div class="mm-input">
-                  {{numberFormat system.attributes.init.value decimals=0 sign=true}} {{#if system.attributes.init.edge}}<span>E</span>{{/if}}
-                </div>
+              <div class="mm-initiative rollable roll-initiative" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollInitiative'}}">
+                <i class="fas fa-dice"></i>
+                <span class="mm-label -sm">{{localize "MARVEL_MULTIVERSE.Sheet.Initiative"}}</span>
+                <b>{{numberFormat system.attributes.init.value decimals=0 sign=true}}</b>
+                {{#if system.attributes.init.edge}}<span class="mm-edge">E</span>{{/if}}
               </div>
             </div>
           </div>
@@ -140,15 +146,15 @@
               </li>
               {{#each abilityRows as |row|}}
                 <li>
-                  <div class="mm-ability-name rollable" data-ability="{{row.key}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollCheck'}}">{{row.label}}</div>
+                  <div class="mm-ability-name rollable" data-ability="{{row.key}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollCheck'}}"><b class="mm-ability-letter">{{row.letter}}</b><strong class="mm-ability-label">{{row.label}}</strong><i class="fas fa-dice"></i></div>
                   <div>
-                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" {{#if @root.buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
+                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" aria-label="{{row.label}}" {{#if @root.buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
                   </div>
                   <div>
                     <div>{{row.defense}}</div>
                   </div>
                   <div>
-                    <span class="rollable" data-ability="{{row.key}}" data-kind="noncom" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollNonCombat'}}">{{numberFormat row.noncom decimals=0 sign=true}}</span>
+                    <span class="rollable" data-ability="{{row.key}}" data-kind="noncom" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollNonCombat'}}"><i class="fas fa-dice"></i>{{numberFormat row.noncom decimals=0 sign=true}}</span>
                   </div>
                 </li>
               {{/each}}
@@ -156,9 +162,10 @@
           </div>
         </div>
       </div>
-      {{!-- Assistente de construção: sobe de Rank e faz as escolhas num passo a passo --}}
+      {{!-- Construtor de Personagem: cria, sobe de Rank e faz as escolhas num passo a passo --}}
       <div class="mm-lu-bar">
-        <button type="button" class="mm-levelup-open" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.buttonHint'}}"><i class="fas fa-arrow-up"></i> {{levelUp.label}}</button>
+        <button type="button" class="mm-levelup-open" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.buttonHint'}}"><i class="fas fa-user-plus"></i> {{levelUp.label}}</button>
+        <button type="button" class="mm-levelup-check {{#if levelUp.checkOk}}-ok{{else}}-warn{{/if}}" data-tooltip="{{levelUp.checkTip}}"><i class="fas {{#if levelUp.checkOk}}fa-circle-check{{else}}fa-triangle-exclamation{{/if}}"></i> {{levelUp.checkText}}</button>
         <button type="button" class="mm-free-edit" title="{{levelUp.freeHint}}"><i class="fas {{levelUp.freeIcon}}"></i> {{levelUp.freeLabel}}</button>
         <span class="mm-lu-banner {{#unless buildLocked}}-free{{/unless}}">{{levelUp.note}}</span>
       </div>
@@ -169,7 +176,6 @@
   <nav class="sheet-tabs tabs mm-tabs -many" data-group="primary">
     <div class="sheet-tabs-wrapper">
       <a class="item" data-tab="abilities">{{localize "MARVEL_MULTIVERSE.Sheet.TabPowers"}}</a>
-      <a class="item" data-tab="build">{{localize "MARVEL_MULTIVERSE.Sheet.TabBuild"}}</a>
       <a class="item" data-tab="combat">{{localize "MARVEL_MULTIVERSE.Sheet.TabCombat"}}</a>
       <a class="item" data-tab="conditions">{{localize "MARVEL_MULTIVERSE.Sheet.TabConditions"}}</a>
       <a class="item" data-tab="forms">{{localize "MARVEL_MULTIVERSE.Sheet.TabForms"}}</a>
@@ -184,6 +190,7 @@
   <section class="sheet-body">
     {{!-- Poderes, Traços e Tags --}}
     <div class="tab" data-group="primary" data-tab="abilities">
+      {{!-- Antecedentes: origem e ocupação (o que concedem está nos traços e tags ao lado) --}}
       <div class="flexrow -gap-sm -nowrap">
         <div class="mm-styled-container mm-powers-block">
           <h3>{{localize "MARVEL_MULTIVERSE.Sheet.Powers"}}</h3>
@@ -207,11 +214,6 @@
           </div>
         </div>
       </div>
-    </div>
-
-    {{!-- Construção --}}
-    <div class="tab build" data-group="primary" data-tab="build">
-      {{> "systems/mmrpg/templates/actor/parts/actor-build.hbs"}}
     </div>
 
     {{!-- Combate --}}
@@ -250,6 +252,7 @@
         <h3>{{localize "MARVEL_MULTIVERSE.Sheet.Gear"}}</h3>
         <div class="mm-styled-container-body">
           {{> "systems/mmrpg/templates/actor/parts/actor-weapons.hbs"}}
+          {{> "systems/mmrpg/templates/actor/parts/actor-iconic.hbs"}}
           {{> "systems/mmrpg/templates/actor/parts/actor-items.hbs"}}
         </div>
       </div>

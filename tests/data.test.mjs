@@ -38,9 +38,9 @@ test("movimento: escalar, saltar e nadar valem metade da corrida", () => {
   for (const m of [climb, jump, swim]) assert.equal(m.value, Math.ceil(run.value / 2));
 });
 
-test("o nome do atributo e do movimento já vêm em português", () => {
+test("o atributo vem com o nome em inglês (as iniciais formam MARVEL) e o movimento em português", () => {
   const actor = sampleCharacter();
-  assert.equal(actor.system.abilities.mle.label, "Corpo a Corpo");
+  assert.equal(actor.system.abilities.mle.label, "Melee");
   assert.equal(actor.system.movement.run.label, "Corrida");
 });
 
@@ -67,6 +67,27 @@ test("o Rank vai de 1 a 6", () => {
   for (const rank of [0, 7]) {
     const actor = new CONFIG.Actor.documentClass({ name: "r", type: "character", system: { attributes: { rank: { value: rank } } } });
     assert.ok(actor.system.validate().length > 0, `rank ${rank}`);
+  }
+});
+
+test("conceito, teto de Rank e trocas de escolha de poder: valores de partida e limites", () => {
+  const novo = new CONFIG.Actor.documentClass({ name: "Novo", type: "character" });
+  assert.equal(novo.system.highConcept, "");
+  assert.equal(novo.system.rankCap, 6, "sem teto escolhido, vale o máximo do jogo");
+  assert.equal(novo.system.powerTraitSwaps, 0);
+  assert.equal(novo.system.powerPointSwaps, 0);
+  assert.equal(novo.system.extraPoints, 0);
+  assert.deepEqual(novo.system.validate(), []);
+
+  const custom = new CONFIG.Actor.documentClass({ name: "Limitado", type: "character", system: { highConcept: "Estudante com reflexos", rankCap: 3, powerPointSwaps: 2, extraPoints: 5 } });
+  assert.deepEqual(custom.system.validate(), []);
+  assert.equal(custom.system.highConcept, "Estudante com reflexos");
+  assert.equal(custom.system.rankCap, 3);
+  assert.equal(custom.system.powerPointSwaps, 2);
+
+  for (const bad of [{ rankCap: 0 }, { rankCap: 7 }, { powerPointSwaps: -1 }]) {
+    const actor = new CONFIG.Actor.documentClass({ name: "x", type: "character", system: bad });
+    assert.ok(actor.system.validate().length > 0, JSON.stringify(bad));
   }
 });
 

@@ -119,6 +119,8 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     });
 
     schema.codename = new fields.StringField({ required: true, blank: true }); // equivalent to passing ({initial: ""}) for StringFields
+    /** Conceito em uma frase (Livro Básico, "O conceito do personagem"). */
+    schema.highConcept = new fields.StringField({ required: true, blank: true });
     schema.realname = new fields.StringField({ required: true, blank: true }); // equivalent to passing ({initial: ""}) for StringFields
     schema.height = new fields.StringField({ required: true, blank: true }); // equivalent to passing ({initial: ""}) for StringFields
     schema.weight = new fields.StringField({ required: true, blank: true }); // equivalent to passing ({initial: ""}) for StringFields
@@ -217,13 +219,19 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     schema.heroic = new fields.BooleanField({ required: true, initial: true });
     /** Escolhas de poder trocadas por traços extras (o livro permite). */
     schema.powerTraitSwaps = new fields.NumberField({ ...requiredInteger, initial: 0 });
+    /** Escolhas de poder trocadas por pontos de atributo, uma por uma (o livro permite, Cap. 7 "Extra Power Picks"). */
+    schema.powerPointSwaps = new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 });
     /** Pontos de atributo extras (origem que sobe de Rank, por exemplo). */
     schema.extraPoints = new fields.NumberField({ ...requiredInteger, initial: 0 });
+    /** Teto de Rank do personagem (o "rank cap" do livro, Cap. 5): o Construtor não sobe além dele. O padrão é o máximo do jogo, 6. */
+    schema.rankCap = new fields.NumberField({ ...requiredInteger, initial: 6, min: 1, max: 6 });
     /**
      * Edição livre da construção. Desligada (padrão), Rank, atributos, poderes, traços e tags só mudam pelo
-     * assistente "Subir de Rank"; ligada, a ficha edita tudo direto. Só vale para personagens.
+     * Construtor de Personagem; ligada, a ficha edita tudo direto. Só vale para personagens.
      */
     schema.freeEdit = new fields.BooleanField({ required: true, initial: false });
+    /** Nível de Exausto (cada nível: 24 horas a mais acordado). Só vale com a condição Exausto ligada. */
+    schema.exhaustion = new fields.NumberField({ ...requiredInteger, initial: 0, min: 0, max: 20 });
     /** Registro de rolagens, dano, mudanças de Saúde/Foco/Karma e condições (não confundir com `history`, o texto da biografia). */
     schema.activityLog = new fields.ArrayField(new fields.ObjectField());
 

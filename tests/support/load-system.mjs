@@ -37,6 +37,7 @@ export async function loadSystem(options = {}) {
     tag: models.MarvelMultiverseTag,
     power: models.MarvelMultiversePower,
     form: models.MarvelMultiverseForm,
+    iconic: models.MarvelMultiverseIconic,
   };
 
   await preloadHandlebarsTemplates();

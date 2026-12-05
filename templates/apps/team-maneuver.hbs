@@ -1,0 +1,104 @@
+{{!-- Manobra de equipe: escolha do tipo e do nível, membros reunidos, custo de cada um e ativação --}}
+<div class="mm-tm">
+  <header class="mm-tm-head">
+    <h2><i class="fa-solid fa-people-group"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.title"}}</h2>
+    {{#if closedText}}<span class="mm-tm-state">{{closedText}}</span>{{/if}}
+  </header>
+
+  <section class="mm-tm-scroll">
+    <div class="mm-tm-choice">
+      <label>
+        <span class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.TeamManeuver.type"}}</span>
+        <select name="type" {{#unless canChooseTypeLevel}}disabled{{/unless}}>
+          {{#each typeOptions as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}
+        </select>
+      </label>
+      <label>
+        <span class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.TeamManeuver.level"}}</span>
+        <select name="level" {{#unless canChooseTypeLevel}}disabled{{/unless}}>
+          {{#each levelOptions as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}} {{#if option.disabled}}disabled{{/if}}>{{option.label}}</option>{{/each}}
+        </select>
+      </label>
+    </div>
+    <div class="mm-tm-special">
+      <label>
+        <span class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.TeamManeuver.specialLabel"}}</span>
+        <select name="special" {{#unless canChoose}}disabled{{/unless}}>
+          <option value="" {{#unless specialValue}}selected{{/unless}}>{{localize "MARVEL_MULTIVERSE.TeamManeuver.specialStandard"}}</option>
+          {{#each specialGroups as |group|}}
+            <optgroup label="{{group.label}}">
+              {{#each group.options as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}
+            </optgroup>
+          {{/each}}
+        </select>
+      </label>
+      {{#if specialInfo}}
+        <div class="mm-tm-special-info">
+          <p class="mm-tm-special-name"><b>{{specialInfo.name}}</b> <small>{{specialInfo.team}} · {{specialInfo.meta}}</small></p>
+          <p class="mm-tm-special-effect">{{specialInfo.effect}}</p>
+          {{#each specialInfo.flags as |flag|}}<p class="mm-note">{{flag}}</p>{{/each}}
+        </div>
+      {{else}}
+        <p class="mm-note">{{localize "MARVEL_MULTIVERSE.TeamManeuver.specialHint"}}</p>
+      {{/if}}
+    </div>
+    <p class="mm-note mm-tm-average">
+      {{localize "MARVEL_MULTIVERSE.TeamManeuver.average"}}: <b>{{average}}</b> ·
+      {{localize "MARVEL_MULTIVERSE.TeamManeuver.maxLevel"}}: <b>{{maxLevel}}</b>
+    </p>
+
+    <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.TeamManeuver.members"}} ({{memberCount}})</h4>
+    <ul class="mm-tm-members">
+      {{#each members as |member|}}
+        <li class="mm-tm-member" data-actor-id="{{member.actorId}}">
+          <img src="{{member.img}}" alt="" width="32" height="32">
+          <span class="mm-tm-name">{{member.name}}{{#if member.isInitiator}} <small>({{localize "MARVEL_MULTIVERSE.TeamManeuver.caller"}})</small>{{/if}}</span>
+          <span class="mm-tm-stat"><small>{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}}</small> {{member.rank}}</span>
+          <span class="mm-tm-stat"><small>{{localize "MARVEL_MULTIVERSE.Resource.focus"}}</small> {{member.focus}}</span>
+          <span class="mm-tm-stat"><small>{{localize "MARVEL_MULTIVERSE.Resource.karma"}}</small> {{member.karma}}</span>
+          <span class="mm-tm-pay -{{member.payTone}}">{{member.payText}}</span>
+          {{#if member.canRemove}}
+            <button type="button" class="mm-tm-remove" data-action="remove" data-actor-id="{{member.actorId}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.remove'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.remove'}}"><i class="fa-solid fa-xmark"></i></button>
+          {{else}}
+            <span class="mm-tm-slot" aria-hidden="true"></span>
+          {{/if}}
+        </li>
+      {{/each}}
+    </ul>
+
+    {{#if canJoin}}
+      <div class="mm-tm-join">
+        <label>
+          <span class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.TeamManeuver.joinWith"}}</span>
+          <select name="join">
+            {{#each joinOptions as |option|}}<option value="{{option.id}}">{{option.name}}</option>{{/each}}
+          </select>
+        </label>
+        <button type="button" data-action="join"><i class="fa-solid fa-user-plus"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.join"}}</button>
+      </div>
+    {{/if}}
+
+    {{#if problems.length}}
+      <ul class="mm-tm-problems">
+        {{#each problems as |problem|}}<li>{{problem}}</li>{{/each}}
+      </ul>
+    {{/if}}
+
+    <ul class="mm-tm-notes">
+      {{#each notes as |note|}}<li class="mm-note">{{note}}</li>{{/each}}
+    </ul>
+  </section>
+
+  <footer class="mm-tm-foot">
+    {{#if canGather}}
+      <button type="button" class="mm-tm-primary" data-action="gather"><i class="fa-solid fa-bullhorn"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.gather"}}</button>
+    {{/if}}
+    {{#if showActivate}}
+      <button type="button" class="mm-tm-primary" data-action="activate" {{#unless canActivate}}disabled{{/unless}}><i class="fa-solid fa-bolt"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.activate"}}</button>
+    {{/if}}
+    {{#if canCancel}}
+      <button type="button" data-action="cancel"><i class="fa-solid fa-ban"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.cancel"}}</button>
+    {{/if}}
+    <button type="button" data-action="close"><i class="fa-solid fa-xmark"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.close"}}</button>
+  </footer>
+</div>

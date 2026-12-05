@@ -1,27 +1,32 @@
+import { activateByKeyboard, linkLabels } from "../helpers/a11y.mjs";
 import { itemImage } from "../helpers/item-icons.mjs";
 import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
 import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
 import { grantItemData } from "../helpers/grants.mjs";
 import { askNewForm } from "../helpers/form-dialog.mjs";
+import { analyzeIconic, parseIconicDescription, referencedItem } from "../helpers/iconic.mjs";
 import { askKarmaAward } from "../helpers/karma-dialogs.mjs";
 import { downloadCharacter, importCharacterFromFile } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
-import { conditionEffects, focusSpendLimit } from "../helpers/rules.mjs";
+import { conditionEffects, exhaustionLevel, focusSpendLimit } from "../helpers/rules.mjs";
 import { askNumber } from "../helpers/vitals.mjs";
 import { isBuildLocked, LOCKED_ITEM_TYPES } from "../helpers/levelup.mjs";
 import { captureState, levelUpLabelKey } from "../helpers/levelup-view.mjs";
 import { openLevelUp } from "../helpers/levelup-app.mjs";
+import { openTeamManeuver } from "../helpers/team-maneuver-app.mjs";
+import { specialGroups as teamManeuverSpecialGroups } from "../helpers/team-maneuver-view.mjs";
+import { specialById } from "../helpers/team-maneuvers-catalog.mjs";
 import {
   attackRows,
   buildSummary,
   conditionRows,
   conditionSummary,
+  exhaustionNote,
   defenseRows,
   historyRows,
   poolRows,
-  powerLibrary,
-  worldChoices,
+  problemText,
 } from "../helpers/sheet-data.mjs";
 
 const { ActorSheet } = legacySheets();
@@ -46,7 +51,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       classes: ["marvel-multiverse", "sheet", "actor"],
-      width: 690,
+      width: 820,
       height: 980,
       tabs: [{ navSelector: ".sheet-tabs", contentSelector: ".sheet-body", initial: "abilities" }],
     });
@@ -77,6 +82,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       return {
         key,
         label: localize(cfg.abilities[key]),
+        letter: localize(cfg.abilities[key]).trim().charAt(0).toUpperCase(),
         value: ability.value,
         defense: ability.defense,
         noncom: ability.noncom,
@@ -124,10 +130,15 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     context.sizeSelection = Object.fromEntries(Object.entries(cfg.sizes).map(([key, size]) => [key, localize(size.label)]));
     context.teamManeuverTypes = Object.fromEntries(cfg.teamManeuvers.map((m) => [m.type, localize(m.name)]));
     context.teamManeuverLevels = { 1: "1", 2: "2", 3: "3" };
+    context.teamManeuverSpecials = teamManeuverSpecialGroups(this.actor.system.teamManeuver?.special);
+    context.teamManeuverLocked = !!specialById(this.actor.system.teamManeuver?.special);
     context.elements = Object.fromEntries(Object.entries(cfg.elements).map(([key, el]) => [key, localize(el.name)]));
 
     context.rollData = context.actor.getRollData();
     context.effects = prepareActiveEffectCategories(this.actor.allApplicableEffects());
+
+    // As barras de Saúde, Foco e Karma aparecem na ficha de personagem e na de NPC.
+    context.pools = poolRows(this.actor);
 
     context.buildLocked = false;
     if (this.actor.type === "character") this._prepareAutomation(context);
@@ -136,33 +147,32 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
   }
 
   /**
-   * Dados das abas Construção, Combate, Condições e Histórico.
+   * Dados das abas Combate, Condições e Histórico e da barra do Construtor.
    * @param {object} context
    * @protected
    */
   _prepareAutomation(context) {
     const actor = this.actor;
-    context.build = buildSummary(actor);
     context.autoHint = game.i18n.format("MARVEL_MULTIVERSE.Sheet.AutoResourcesHint", { mult: battleMultiplier() });
-    context.worldOrigins = worldChoices("origin");
-    context.worldOccupations = worldChoices("occupation");
-    context.worldTraits = worldChoices("trait");
-    context.worldTags = worldChoices("tag");
-    context.library = powerLibrary(actor);
-    context.pools = poolRows(actor);
     context.isGM = !!game.user?.isGM;
     context.defenses = defenseRows(actor);
     context.attacks = attackRows(actor);
     context.focusLimitText = game.i18n.format("MARVEL_MULTIVERSE.Combat.FocusLimit", { limit: focusSpendLimit(actor.system.attributes.rank.value) });
+    context.exhaustionNote = exhaustionNote(actor);
     context.conditions = conditionRows(actor);
     context.conditionSummary = conditionSummary(actor);
     context.history = historyRows(actor.system.activityLog);
 
-    // Construção travada: Rank, atributos, poderes, traços e tags mudam pelo assistente (ou pela edição livre).
+    // Construção travada: Rank, atributos, poderes, traços e tags mudam pelo Construtor (ou pela edição livre).
     const locked = isBuildLocked(actor);
     context.buildLocked = locked;
+    const check = buildSummary(actor);
+    const notices = check.problems.filter((p) => p.code !== "pointsLeft" && p.level !== "info").length;
     context.levelUp = {
       label: localize(levelUpLabelKey(captureState(actor))),
+      checkOk: notices === 0,
+      checkText: notices === 0 ? localize("MARVEL_MULTIVERSE.LevelUp.checkOk") : game.i18n.format("MARVEL_MULTIVERSE.LevelUp.checkWarn", { n: notices }),
+      checkTip: [localize("MARVEL_MULTIVERSE.LevelUp.checkHint"), ...check.problems.filter((p) => p.level !== "info").map((p) => problemText(p))].join("\n"),
       note: localize(locked ? "MARVEL_MULTIVERSE.LevelUp.lockedNote" : "MARVEL_MULTIVERSE.LevelUp.freeEditOnNote"),
       freeLabel: localize(locked ? "MARVEL_MULTIVERSE.LevelUp.freeEdit" : "MARVEL_MULTIVERSE.LevelUp.freeEditOff"),
       freeHint: localize(locked ? "MARVEL_MULTIVERSE.LevelUp.freeEditHint" : "MARVEL_MULTIVERSE.LevelUp.freeEditOffHint"),
@@ -216,6 +226,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     const weapons = [];
     const traits = [];
     const tags = [];
+    const iconic = [];
+    const havePowers = context.items.filter((i) => i.type === "power").map((i) => i.name);
     const forms = new Map(FORM_KINDS.map((kind) => [kind, []]));
     const groups = new Map(Object.values(cfg.powersets).map((set) => [set.label, { label: set.label, name: localize(set.name), items: [] }]));
 
@@ -229,8 +241,17 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
           occupations.push(i);
           break;
         case "item":
+          // Um equipamento escrito como item icônico (origem, poderes, restrições) pode virar item icônico.
+          i.iconicConvertible = !!(parseIconicDescription(i.system.description) || referencedItem(i.system.description));
           gear.push(i);
           break;
+        case "iconic": {
+          const info = analyzeIconic(i.system, havePowers);
+          i.owner = info.owner;
+          i.summary = game.i18n.format(info.owner ? "MARVEL_MULTIVERSE.Iconic.SummaryCost" : "MARVEL_MULTIVERSE.Iconic.Summary", { value: info.value, cost: info.cost });
+          iconic.push(i);
+          break;
+        }
         case "weapon":
           weapons.push(i);
           break;
@@ -256,6 +277,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     }
 
     context.gear = gear;
+    context.iconic = iconic;
     context.origins = origins;
     context.occupations = occupations;
     context.weapons = weapons;
@@ -298,6 +320,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
   activateListeners(html) {
     super.activateListeners(html);
     const root = rootOf(html);
+    linkLabels(root, `mm-${this.appId}`);
+    activateByKeyboard(root);
 
     root.addEventListener("click", (event) => this._onSheetClick(event));
     root.addEventListener("change", (event) => {
@@ -312,11 +336,10 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       });
     }
 
-    // Campos que só servem à tela (quantidade, seletor, filtros) não gravam nada na ficha.
-    for (const el of root.querySelectorAll(".mm-amount, .mm-pick-select, .mm-lib-search, .mm-lib-set, .mm-lib-available")) {
+    // Campos que só servem à tela (a quantidade) não gravam nada na ficha.
+    for (const el of root.querySelectorAll(".mm-amount")) {
       el.addEventListener("change", (event) => event.stopPropagation());
     }
-    this._activateLibrary(root);
 
     // Itens podem ser arrastados (para a barra de macros ou para outra ficha).
     if (this.actor.isOwner) {
@@ -326,45 +349,6 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
         li.addEventListener("dragstart", (event) => this._onDragStart(event), false);
       }
     }
-  }
-
-  /**
-   * Filtros da biblioteca de poderes: texto, conjunto e "só os que posso escolher". O estado dos filtros
-   * sobrevive às atualizações da ficha.
-   * @param {HTMLElement} root
-   * @protected
-   */
-  _activateLibrary(root) {
-    const search = root.querySelector(".mm-lib-search");
-    const set = root.querySelector(".mm-lib-set");
-    const available = root.querySelector(".mm-lib-available");
-    if (!search || !set || !available) return;
-    const state = (this._libraryFilter ??= { text: "", set: "", available: false });
-    search.value = state.text;
-    set.value = state.set;
-    available.checked = state.available;
-
-    const apply = () => {
-      state.text = search.value.trim().toLowerCase();
-      state.set = set.value;
-      state.available = !!available.checked;
-      let shown = 0;
-      for (const row of root.querySelectorAll(".mm-lib-row")) {
-        const visible =
-          (!state.text || row.dataset.key.includes(state.text)) &&
-          (!state.set || row.dataset.set === state.set) &&
-          (!state.available || row.dataset.status === "ok");
-        row.hidden = !visible;
-        if (visible) shown++;
-      }
-      const empty = root.querySelector(".mm-lib-empty");
-      if (empty) empty.hidden = shown > 0;
-    };
-    for (const el of [search, set, available]) {
-      el.addEventListener("input", apply);
-      el.addEventListener("change", apply);
-    }
-    apply();
   }
 
   /**
@@ -440,7 +424,7 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
    * @param {string} id
    * @param {Event} event
    * @param {object} [options]
-   * @param {boolean} [options.force]  Passa pela trava da construção (só o assistente usa)
+   * @param {boolean} [options.force]  Passa pela trava da construção (só o Construtor usa)
    * @protected
    */
   async _addWorldItem(id, event, { force = false } = {}) {
@@ -465,16 +449,21 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     } else if ((el = pick(".mm-condition-toggle"))) {
       event.preventDefault();
       this.actor.setCondition(el.dataset.condition);
-    } else if ((el = pick(".mm-pick-add"))) {
+    } else if ((el = pick(".mm-condition-check"))) {
       event.preventDefault();
-      const select = el.closest(".mm-picker")?.querySelector(".mm-pick-select");
-      this._addWorldItem(select?.value, event);
-    } else if ((el = pick(".lib-add"))) {
+      this.actor.rollConditionCheck(el.dataset.condition);
+    } else if ((el = pick(".mm-condition-level"))) {
       event.preventDefault();
-      this._addWorldItem(el.closest(".mm-lib-row")?.dataset.id, event);
+      this.actor.setExhaustion(exhaustionLevel(this.actor.statuses ?? [], this.actor.system.exhaustion) + Number(el.dataset.step || 0));
+    } else if ((el = pick(".mm-levelup-check"))) {
+      event.preventDefault();
+      if (this.actor.isOwner) openLevelUp(this.actor, { step: "review" });
     } else if ((el = pick(".mm-levelup-open"))) {
       event.preventDefault();
       if (this.actor.isOwner) openLevelUp(this.actor);
+    } else if ((el = pick(".mm-team-open-sheet"))) {
+      event.preventDefault();
+      openTeamManeuver({ actor: this.actor });
     } else if ((el = pick(".mm-free-edit"))) {
       event.preventDefault();
       if (this.actor.isOwner) this.actor.update({ "system.freeEdit": isBuildLocked(this.actor) });
@@ -492,6 +481,10 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       const id = el.closest(".item")?.dataset.itemId;
       const form = id ? this.actor.items.get(id) : null;
       if (form) this.actor.setFormActive(form, !form.system.active);
+    } else if ((el = pick(".iconic-convert"))) {
+      event.preventDefault();
+      const id = el.closest(".item")?.dataset.itemId;
+      this.actor.items.get(id)?.toIconic();
     } else if ((el = pick(".form-duplicate"))) {
       event.preventDefault();
       this._duplicateForm(el.closest(".item")?.dataset.itemId);

@@ -1,9 +1,9 @@
 <form class="{{cssClass}}" autocomplete="off">
   <header class="sheet-header">
     <div class="mm-styled-field -lg -img">
-      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" />
+      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}" />
       <div class="mm-styled-input">
-        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
+        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
       </div>
     </div>
   </header>

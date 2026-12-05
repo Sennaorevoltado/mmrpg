@@ -44,13 +44,6 @@ export function rootOf(html) {
   return html?.[0] ?? html;
 }
 
-/** Registra um Handlebars helper apenas se o núcleo ainda não o tiver. */
-export function registerHelperIfMissing(name, fn) {
-  if (typeof Handlebars === "undefined") return;
-  if (Handlebars.helpers?.[name]) return;
-  Handlebars.registerHelper(name, fn);
-}
-
 /**
  * Registra uma ficha de documento de forma compatível com a v13 e a v14.
  *
@@ -148,4 +141,17 @@ export function changeTypeOf(change) {
   if (typeof change.type === "string" && change.type in CHANGE_MODES) return change.type;
   const found = Object.entries(CHANGE_MODES).find(([, mode]) => mode === Number(change.mode));
   return found ? found[0] : "add";
+}
+
+/**
+ * Duração de um efeito em rodadas, no formato que cada versão aceita.
+ * A v13 usa `duration.rounds` (e preenche sozinha a rodada de início ao criar o efeito num combate).
+ * Na v14 o formato da duração mudou e não foi conferido aqui: devolve nada, e o sistema apaga os efeitos
+ * de manobra por conta própria quando a rodada passa (veja `cleanupManeuverEffects`).
+ *
+ * @param {number} rounds
+ * @returns {{rounds: number}|null}
+ */
+export function roundDuration(rounds = 1) {
+  return foundryGeneration() < 14 ? { rounds } : null;
 }

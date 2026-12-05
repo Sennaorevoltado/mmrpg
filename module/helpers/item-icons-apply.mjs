@@ -1,12 +1,13 @@
 /**
  * Botão "Aplicar ícones padrão" da aba Itens.
  *
- * Itens criados antes dos ícones (ou importados de uma versão antiga) continuam com a imagem de
- * sacola do Foundry. O botão põe o ícone padrão do sistema só nos itens do mundo que estão sem imagem;
- * quem já tem uma imagem escolhida pela pessoa nunca é tocado.
+ * Itens criados antes dos ícones (ou importados de uma versão antiga) continuam com a imagem de sacola do
+ * Foundry, ou com o ícone padrão de antes (o do tipo, que era um só para todos). O botão põe o ícone padrão
+ * de hoje (o desenho do nome do item) nesses itens do mundo; quem já tem uma imagem escolhida pela pessoa
+ * nunca é tocado.
  */
 import { rootOf } from "./compat.mjs";
-import { defaultIconForItem, isUnsetImage } from "./item-icons.mjs";
+import { defaultIconForItem, isSystemIcon, isUnsetImage } from "./item-icons.mjs";
 
 /** Quantos itens vão por vez ao banco de dados do Foundry. */
 const BATCH_SIZE = 100;
@@ -15,21 +16,23 @@ const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
 
 /**
- * Lista o que mudaria: itens do mundo sem imagem própria e o ícone que cada um receberia.
+ * Lista o que mudaria: itens do mundo sem imagem própria (ou com um ícone padrão que não é mais o de hoje)
+ * e o ícone que cada um receberia.
  * @param {Iterable<object>} items
  * @returns {Array<{_id: string, img: string}>}
  */
 export function planDefaultIcons(items) {
   const updates = [];
   for (const item of items) {
-    if (!isUnsetImage(item.img)) continue;
-    updates.push({ _id: item.id, img: defaultIconForItem(item) });
+    if (!isUnsetImage(item.img) && !isSystemIcon(item.img)) continue;
+    const icon = defaultIconForItem(item);
+    if (icon !== item.img) updates.push({ _id: item.id, img: icon });
   }
   return updates;
 }
 
 /**
- * Aplica o ícone padrão aos itens do mundo sem imagem.
+ * Aplica o ícone padrão de hoje aos itens do mundo sem imagem própria.
  * @returns {Promise<{updated: number}|null>}   null quando quem clicou não é o Narrador
  */
 export async function applyDefaultIcons() {

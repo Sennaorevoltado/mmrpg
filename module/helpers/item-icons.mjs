@@ -1,16 +1,21 @@
 /**
  * Ícones padrão dos itens.
  *
- * Todo item sem imagem própria usa um ícone do sistema (pasta `icons/default`): um por tipo, um por
- * conjunto de poderes e um por categoria de item do compêndio. A ordem de prioridade é:
+ * Todo item sem imagem própria usa um ícone do sistema (pasta `icons/default`). Cada coisa conhecida
+ * tem o seu desenho (cada poder, traço, tag, origem, ocupação, arma e equipamento pelo nome, cada tipo
+ * de forma), e o resto cai num ícone do grupo. A ordem de prioridade é:
  *
- *   1. a imagem do próprio item (qualquer coisa que não seja "sem imagem");
- *   2. o ícone do conjunto de poderes (poder) ou da categoria/pasta (item);
- *   3. o ícone do tipo.
+ *   1. a imagem do próprio item (qualquer coisa que não seja "sem imagem" nem um ícone padrão do sistema);
+ *   2. o ícone do **nome** (`item-icon-names.mjs`) ou, na forma, do tipo dela;
+ *   3. o ícone do conjunto de poderes (poder) ou da categoria/pasta (item do compêndio);
+ *   4. o ícone do tipo.
  *
  * Os ícones são de game-icons.net (CC BY 3.0); os créditos ficam no arquivo NOTICE.
  * Este arquivo só decide qual caminho usar: não depende de nada do Foundry, para ser testado à parte.
  */
+import { FORM_ICON_GROUP, FORM_KIND_ICONS, NAME_ICON_GROUPS, iconFileFor, slug } from "./item-icon-names.mjs";
+
+export { slug };
 
 export const ICON_ROOT = "systems/mmrpg/icons/default";
 
@@ -95,16 +100,6 @@ export const CATEGORY_ICONS = Object.freeze({
   starships: "naves-estelares",
 });
 
-/** "Façanhas (Stunts)" -> "facanhas-stunts": minúsculo, sem acento, só letras e números separados por hífen. */
-export function slug(text) {
-  return String(text ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 /** Caminho de um ícone: `iconPath("padrao", "poder")`. */
 export const iconPath = (group, name) => `${ICON_ROOT}/${group}/${name}.svg`;
 
@@ -129,13 +124,25 @@ export function powerSetIcon(powerSet) {
   return POWER_SET_ICONS.includes(key) ? iconPath("conjuntos", key) : null;
 }
 
-/** Ícone da categoria pelo nome das pastas do item (da mais próxima do item para a raiz), ou null. */
-export function categoryIcon(folderNames = []) {
+/** Categoria (arquivo em `categorias/`) pelo nome das pastas do item, da mais próxima do item para a raiz, ou null. */
+export function categoryKey(folderNames = []) {
   for (const name of folderNames) {
     const file = CATEGORY_ICONS[slug(name)];
-    if (file) return iconPath("categorias", file);
+    if (file) return file;
   }
   return null;
+}
+
+/** Ícone do nome do item (cada poder, traço, tag, origem, ocupação, arma e equipamento conhecido), ou null. */
+export function nameIcon(type, name) {
+  const file = iconFileFor(type, name);
+  return file ? iconPath(NAME_ICON_GROUPS[type], file) : null;
+}
+
+/** Ícone do tipo de forma (armadura, forma alternativa, transformação), ou null. */
+export function formKindIcon(kind) {
+  const file = FORM_KIND_ICONS[kind];
+  return file ? iconPath(FORM_ICON_GROUP, file) : null;
 }
 
 /**
@@ -143,19 +150,35 @@ export function categoryIcon(folderNames = []) {
  *
  * @param {object} data
  * @param {string} data.type            Tipo do item
+ * @param {string} [data.name]          Nome do item (poder, traço, tag, origem, ocupação, arma, equipamento)
+ * @param {string} [data.kind]          Tipo da forma (`suit`, `alternate` ou `transformation`)
  * @param {string} [data.powerSet]      Conjunto (poderes)
  * @param {string[]} [data.folderNames] Nomes das pastas do item, da mais próxima para a raiz
  * @returns {string}
  */
-export function defaultIconFor({ type, powerSet = "", folderNames = [] } = {}) {
+export function defaultIconFor({ type, name = "", kind = "", powerSet = "", folderNames = [] } = {}) {
+  // O item icônico usa o ícone da categoria "Itens Icônicos".
+  if (type === "iconic") return iconPath("categorias", "itens-iconicos");
+  if (type === "form") {
+    const byKind = formKindIcon(kind);
+    if (byKind) return byKind;
+  }
+  if (type === "item") {
+    // Itens do compêndio (regras, ações, condições...) ficam com o ícone da categoria; só o equipamento
+    // e o item sem categoria procuram um desenho pelo nome.
+    const category = categoryKey(folderNames);
+    if (!category || category === "equipamento") {
+      const byName = nameIcon(type, name);
+      if (byName) return byName;
+    }
+    if (category) return iconPath("categorias", category);
+  } else {
+    const byName = nameIcon(type, name);
+    if (byName) return byName;
+  }
   if (type === "power") {
     const byPowerSet = powerSetIcon(powerSet);
     if (byPowerSet) return byPowerSet;
-  }
-  // Só os itens do compêndio (tipo "item") têm categoria; armas, traços, tags... ficam com o ícone do tipo.
-  if (type === "item") {
-    const byCategory = categoryIcon(folderNames);
-    if (byCategory) return byCategory;
   }
   return iconPath("padrao", TYPE_ICONS[type] ?? TYPE_ICONS.item);
 }
@@ -188,16 +211,19 @@ export function folderNamesOf(folder) {
 export function defaultIconForItem(item) {
   return defaultIconFor({
     type: item?.type,
+    name: item?.name,
+    kind: item?.system?.kind,
     powerSet: item?.system?.powerSet,
     folderNames: folderNamesOf(item?.folder),
   });
 }
 
 /**
- * Imagem a mostrar para um item: a dele, se tiver; senão o ícone padrão.
+ * Imagem a mostrar para um item: a que a pessoa escolheu; sem escolha (ou com um ícone padrão do sistema,
+ * que o nome do item pode ter mudado), o ícone padrão de hoje.
  * @param {object} item   Documento ou dados (`toObject()`)
  * @returns {string}
  */
 export function itemImage(item) {
-  return isUnsetImage(item?.img) ? defaultIconForItem(item) : item.img;
+  return isUnsetImage(item?.img) || isSystemIcon(item?.img) ? defaultIconForItem(item) : item.img;
 }

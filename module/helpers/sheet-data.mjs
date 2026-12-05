@@ -1,16 +1,16 @@
 /**
- * Dados que as abas novas da ficha mostram: construção (pontos, cotas, pré-requisitos), biblioteca de
- * poderes, reservas, condições e histórico. Só monta listas e textos; as contas ficam em rules.mjs.
+ * Dados que as abas novas da ficha mostram: a conferência da construção (pontos, cotas, pré-requisitos),
+ * reservas, condições e histórico. Só monta listas e textos; as contas ficam em rules.mjs.
  */
 import {
   buildReport,
-  checkPrerequisites,
   CONDITIONS,
   conditionEffects,
-  numberedName,
+  exhaustionLevel,
+  EXHAUSTION_MAX,
+  focusSurcharge,
   poolState,
   powerFocusCost,
-  powerSetOf,
   toInt,
   turnEndDamage,
 } from "./rules.mjs";
@@ -28,22 +28,13 @@ export function isGranted(item) {
 /** Os dados de origem de um item (cópia simples, com as listas como listas de verdade). */
 export const plain = (item) => (typeof item.system?.toObject === "function" ? item.system.toObject() : { ...item.system });
 
+/** Os itens icônicos de uma lista de itens, como `buildReport` os lê (`{ name, system }`). */
+export const iconicOf = (items) => items.filter((i) => i.type === "iconic").map((i) => ({ name: i.name, system: plain(i) }));
+
 /** Nome do atributo para as mensagens (Corpo a Corpo, Agilidade...). */
 function abilityName(key) {
   const path = CONFIG.MARVEL_MULTIVERSE.abilities[key];
   return path ? localize(path) : key;
-}
-
-/** O que o personagem já tem, no formato que `checkPrerequisites` lê. */
-export function haveOf(actor) {
-  const names = (type) => actor.items.filter((i) => i.type === type).map((i) => i.name);
-  return {
-    rank: actor.system.attributes.rank.value,
-    powers: names("power"),
-    tags: names("tag"),
-    traits: names("trait"),
-    origins: names("origin"),
-  };
 }
 
 /* -------------------------------------------- */
@@ -55,6 +46,7 @@ export function problemText(problem) {
   const data = { ...problem };
   if (problem.ability) data.ability = abilityName(problem.ability);
   if (problem.kind) data.kind = localize(`MARVEL_MULTIVERSE.Build.Kind.${problem.kind}`);
+  if (problem.restriction) data.restriction = localize(`MARVEL_MULTIVERSE.Iconic.Restriction.${problem.restriction}`);
   return format(`MARVEL_MULTIVERSE.Build.Problem.${problem.code}`, data);
 }
 
@@ -82,7 +74,10 @@ export function buildSummary(actor) {
     traits: items.filter((i) => i.type === "trait").map((i) => ({ name: i.name, granted: isGranted(i) })),
     tags: items.filter((i) => i.type === "tag").map((i) => i.name),
     origins: items.filter((i) => i.type === "origin").map((i) => i.name),
+    occupations: items.filter((i) => i.type === "occupation").map((i) => i.name),
+    iconic: iconicOf(items),
     powerTraitSwaps: system.powerTraitSwaps,
+    powerPointSwaps: system.powerPointSwaps,
     extraPoints: system.extraPoints,
   });
 
@@ -95,108 +90,9 @@ export function buildSummary(actor) {
 
   return {
     ...report,
-    meters: [
-      {
-        key: "points",
-        label: localize("MARVEL_MULTIVERSE.Build.Points"),
-        text: format("MARVEL_MULTIVERSE.Build.PointsLine", { spent: report.points.spent, allowed: report.points.allowed }),
-        pct: percent(report.points.spent, report.points.allowed),
-        over: report.points.left < 0,
-      },
-      {
-        key: "powers",
-        label: localize("MARVEL_MULTIVERSE.Build.Powers"),
-        text: format("MARVEL_MULTIVERSE.Build.Of", { used: report.powers.used, allowed: report.powers.allowed }),
-        pct: percent(report.powers.used, report.powers.allowed),
-        over: report.powers.used > report.powers.allowed,
-      },
-      {
-        key: "traits",
-        label: localize("MARVEL_MULTIVERSE.Build.Traits"),
-        text: format("MARVEL_MULTIVERSE.Build.Of", { used: report.traits.used, allowed: report.traits.allowed }),
-        pct: percent(report.traits.used, report.traits.allowed),
-        over: report.traits.used > report.traits.allowed,
-      },
-    ],
-    capText: format("MARVEL_MULTIVERSE.Build.AbilityCap", { cap: report.abilityCap }),
-    thematicText: report.powers.bonus > 0 ? format("MARVEL_MULTIVERSE.Build.Thematic", { bonus: report.powers.bonus, sets: report.powers.sets }) : "",
     messages,
     hasMessages: messages.length > 0,
   };
-}
-
-/** Itens do mundo de um tipo, em ordem alfabética, para os seletores de origem, ocupação, traço e tag. */
-export function worldChoices(type) {
-  return game.items
-    .filter((i) => i.type === type)
-    .map((i) => ({ id: i.id, name: i.name }))
-    .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang ?? "pt-BR"));
-}
-
-/**
- * Biblioteca de poderes: os poderes do mundo, com a situação dos pré-requisitos para este personagem.
- * @param {Actor} actor
- * @returns {{rows: object[], sets: object[]}}
- */
-export function powerLibrary(actor) {
-  const config = CONFIG.MARVEL_MULTIVERSE;
-  const have = haveOf(actor);
-  const haveNames = new Set(have.powers.map((n) => n.toLowerCase()));
-  const setOrder = new Map(Object.values(config.powersets).map((s, i) => [s.label, i]));
-  const setName = (label) => {
-    const entry = Object.values(config.powersets).find((s) => s.label === label);
-    return entry ? localize(entry.name) : label;
-  };
-
-  const rows = [];
-  const sets = new Map();
-  for (const item of game.items) {
-    if (item.type !== "power") continue;
-    const system = plain(item);
-    const set = powerSetOf(system);
-    sets.set(set, setName(set));
-    const owned = haveNames.has(item.name.toLowerCase());
-    const narrative = !!system.narrative;
-    const check = checkPrerequisites({ ...system, name: item.name }, have);
-    const ok = !owned && !narrative && check.ok;
-    const missing = check.missing.map((m) => `${localize(`MARVEL_MULTIVERSE.Build.Kind.${m.kind}`)} ${m.value}`);
-    const cost = powerFocusCost(system);
-    rows.push({
-      id: item.id,
-      uuid: item.uuid,
-      name: item.name,
-      key: item.name.toLowerCase(),
-      set,
-      setName: setName(set),
-      owned,
-      narrative,
-      ok,
-      status: owned ? "have" : narrative ? "narrative" : ok ? "ok" : "blocked",
-      statusText: owned
-        ? localize("MARVEL_MULTIVERSE.Build.Have")
-        : narrative
-          ? localize("MARVEL_MULTIVERSE.Build.Narrative")
-          : ok
-            ? localize("MARVEL_MULTIVERSE.Build.Available")
-            : format("MARVEL_MULTIVERSE.Build.Missing", { list: missing.join("; ") }),
-      cost: cost.cost ? `${cost.cost}${cost.variable ? "+" : ""}` : "",
-      manual: check.manual.join("; "),
-    });
-  }
-
-  rows.sort((a, b) => (setOrder.get(a.set) ?? 99) - (setOrder.get(b.set) ?? 99) || numberedSort(a.name, b.name));
-  const setList = [...sets.entries()]
-    .map(([label, name]) => ({ label, name }))
-    .sort((a, b) => (setOrder.get(a.label) ?? 99) - (setOrder.get(b.label) ?? 99));
-  return { rows, sets: setList };
-}
-
-/** Ordena "Mighty 2" antes de "Mighty 10". */
-function numberedSort(a, b) {
-  const x = numberedName(a);
-  const y = numberedName(b);
-  if (x.base === y.base) return x.level - y.level;
-  return a.localeCompare(b);
 }
 
 /* -------------------------------------------- */
@@ -289,18 +185,41 @@ export function attackRows(actor) {
 /*  Condições                                   */
 /* -------------------------------------------- */
 
-/** As 14 condições com o estado atual. */
+/** As condições com o estado atual (e, nas que pedem teste ou têm nível, o botão do teste e o nível). */
 export function conditionRows(actor) {
   const statuses = actor.statuses ?? new Set();
-  return Object.entries(CONDITIONS).map(([id, rule]) => ({
-    id,
-    name: localize(`MARVEL_MULTIVERSE.Condition.${id}.name`),
-    text: localize(`MARVEL_MULTIVERSE.Condition.${id}.text`),
-    img: rule.img,
-    active: statuses.has(id),
-    auto: !!rule.auto,
-    dot: rule.dot ?? 0,
-  }));
+  const abilities = CONFIG.MARVEL_MULTIVERSE?.abilities ?? {};
+  const level = exhaustionLevel(statuses, actor.system?.exhaustion);
+  return Object.entries(CONDITIONS).map(([id, rule]) => {
+    const active = statuses.has(id);
+    const row = {
+      id,
+      name: localize(`MARVEL_MULTIVERSE.Condition.${id}.name`),
+      text: localize(`MARVEL_MULTIVERSE.Condition.${id}.text`),
+      img: rule.img,
+      active,
+      auto: !!rule.auto,
+      dot: rule.dot ?? 0,
+      check: null,
+      hasLevels: !!rule.focusSurcharge,
+    };
+    if (rule.check) {
+      row.check = { ability: rule.check.ability, tn: rule.check.tn, label: format("MARVEL_MULTIVERSE.Conditions.Check", { ability: localize(abilities[rule.check.ability] ?? rule.check.ability), tn: rule.check.tn }) };
+    }
+    if (rule.focusSurcharge && active) {
+      row.level = level;
+      row.levelLabel = format("MARVEL_MULTIVERSE.Conditions.Level", { level, extra: level * rule.focusSurcharge });
+      row.canLevelUp = level < EXHAUSTION_MAX;
+    }
+    return row;
+  });
+}
+
+/** O aviso do Exausto na aba Combate: quanto a mais custam os poderes com Foco (vazio sem a condição). */
+export function exhaustionNote(actor) {
+  const extra = focusSurcharge(actor.statuses ?? [], actor.system?.exhaustion);
+  if (!extra) return "";
+  return format("MARVEL_MULTIVERSE.Combat.ExhaustedNote", { level: exhaustionLevel(actor.statuses ?? [], actor.system?.exhaustion), extra });
 }
 
 /** Resumo das condições ativas (nomes e dano de fim de turno). */

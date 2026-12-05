@@ -190,6 +190,17 @@ export function summarizeD616(dice) {
   };
 }
 
+/**
+ * O que um resultado Fantástico na iniciativa dá: "supreme" (6M6: rodada bônus e o dado Marvel vira M em uma ação
+ * dela, regra da Iniciativa Fantástica Suprema), "fantastic" (rodada bônus antes do combate) ou null.
+ * @param {{fantastic?: boolean, supreme?: boolean}} summary   O que `summarizeD616` devolve
+ * @returns {"supreme"|"fantastic"|null}
+ */
+export function initiativeBonus(summary) {
+  if (summary?.supreme) return "supreme";
+  return summary?.fantastic ? "fantastic" : null;
+}
+
 /** Edge ou Trouble de uma ação guardada ("karma-edge" vale como "edge"). */
 export function baseAction(action) {
   return String(action ?? "").replace(/^karma-/, "");

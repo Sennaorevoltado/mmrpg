@@ -11,7 +11,7 @@ import { defaultIconFor, isSystemIcon, isUnsetImage } from "./item-icons.mjs";
 export const CONTENT_FORMAT = "mmrpg-content";
 
 /** Tipos de item que o sistema entende. */
-export const ITEM_TYPES = ["power", "trait", "tag", "origin", "occupation", "weapon", "item", "form"];
+export const ITEM_TYPES = ["power", "trait", "tag", "origin", "occupation", "weapon", "item", "form", "iconic"];
 
 /** Quantos itens vão por vez ao banco de dados do Foundry. */
 const BATCH_SIZE = 100;
@@ -94,7 +94,7 @@ export function contentIcon(entry) {
     .map((part) => part.trim())
     .filter(Boolean)
     .reverse();
-  return defaultIconFor({ type: entry.type, powerSet: entry.system?.powerSet, folderNames });
+  return defaultIconFor({ type: entry.type, name: entry.name, kind: entry.system?.kind, powerSet: entry.system?.powerSet, folderNames });
 }
 
 /** Vazio para o Foundry: nada digitado, zero, falso, lista ou objeto sem nada. */
@@ -109,21 +109,23 @@ export function isEmptyValue(value) {
  * O que um arquivo de conteúdo acrescenta a um item que já existe no mundo, sem tirar nada.
  *
  * Só campos de `system` que estão **vazios** no item e **preenchidos** no arquivo entram. Um campo que a
- * pessoa já preencheu nunca é trocado. Com `img` no arquivo, a imagem só substitui a que ainda é o ícone
- * padrão do sistema (ou a sacola do Foundry).
+ * pessoa já preencheu nunca é trocado. A imagem só é trocada quando ainda é o ícone padrão do sistema (ou a
+ * sacola do Foundry): pela do arquivo, se ele traz `img`; senão pelo ícone padrão de hoje (`defaultImg`), que
+ * pode ser um desenho próprio do nome do item.
  *
  * @param {{img?: string, system?: object}} current   O item existente (`img` e `system` como objeto simples)
  * @param {{img?: string, system?: object}} entry     O item do arquivo
+ * @param {string} [defaultImg]                       Ícone padrão do item do arquivo (`contentIcon`)
  * @returns {Record<string, unknown>}                 Mudanças em caminho pontilhado, vazio se não há nada
  */
-export function fillPatch(current, entry) {
+export function fillPatch(current, entry, defaultImg = "") {
   const patch = {};
   const have = current?.system ?? {};
   for (const [key, value] of Object.entries(entry?.system ?? {})) {
     if (isEmptyValue(value) || !isEmptyValue(have[key])) continue;
     patch[`system.${key}`] = value;
   }
-  const img = entry?.img;
+  const img = isUnsetImage(entry?.img) ? defaultImg : entry.img;
   if (!isUnsetImage(img) && img !== current?.img && (isUnsetImage(current?.img) || isSystemIcon(current?.img))) patch.img = img;
   return patch;
 }
@@ -165,7 +167,7 @@ export async function importItems(items) {
     const key = `${entry.type}\u0000${entry.name}\u0000${folderId}`;
     if (existing.has(key)) {
       const doc = existing.get(key);
-      const patch = doc ? fillPatch({ img: doc.img, system: doc.system?.toObject?.() ?? doc.system }, entry) : {};
+      const patch = doc ? fillPatch({ img: doc.img, system: doc.system?.toObject?.() ?? doc.system }, entry, contentIcon(entry)) : {};
       if (Object.keys(patch).length) toUpdate.push({ _id: doc.id, ...patch });
       else skipped++;
       existing.set(key, null);

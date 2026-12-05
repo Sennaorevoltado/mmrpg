@@ -16,6 +16,11 @@ import { MARVEL_MULTIVERSE } from "../module/config.mjs";
 import { TEMPLATE_PATHS } from "../module/helpers/templates.mjs";
 import { ITEM_TYPES } from "../module/helpers/importer.mjs";
 import { FORM_CHANGE_TYPES, FORM_KINDS, FORM_RANK_MODES } from "../module/helpers/forms.mjs";
+import { MANEUVER_LEVELS, MANEUVER_TYPES, PROBLEM_CODES } from "../module/helpers/team-maneuver.mjs";
+import { SPECIAL_MANEUVERS, specialEffectKey } from "../module/helpers/team-maneuvers-catalog.mjs";
+import { WIZARD_STEPS } from "../module/helpers/levelup.mjs";
+import { BUILD_PROBLEM_CODES, CONDITIONS, PREREQ_KINDS } from "../module/helpers/rules.mjs";
+import { RULE_UPDATES } from "../module/helpers/rule-updates.mjs";
 import { walk, collectLiteralKeys, collectConfigKeys, flatten } from "./lib/keys.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -152,7 +157,15 @@ for (const kind of FORM_KINDS) {
   dynamic.add(`MARVEL_MULTIVERSE.Form.KindPlural.${kind}`);
 }
 for (const mode of FORM_RANK_MODES) dynamic.add(`MARVEL_MULTIVERSE.Form.RankMode.${mode}`);
+for (const code of PROBLEM_CODES) dynamic.add(`MARVEL_MULTIVERSE.TeamManeuver.Problem.${code}`);
+for (const type of MANEUVER_TYPES) for (const level of MANEUVER_LEVELS) dynamic.add(`MARVEL_MULTIVERSE.TeamManeuver.Effect.${type}${level}`);
+for (const entry of SPECIAL_MANEUVERS) dynamic.add(specialEffectKey(entry.id));
 for (const type of FORM_CHANGE_TYPES) dynamic.add(`MARVEL_MULTIVERSE.Form.ChangeType.${type}`);
+for (const step of WIZARD_STEPS) for (const group of ["step", "stepTitle", "stepHint"]) dynamic.add(`MARVEL_MULTIVERSE.LevelUp.${group}.${step}`);
+for (const code of BUILD_PROBLEM_CODES) dynamic.add(`MARVEL_MULTIVERSE.Build.Problem.${code}`);
+for (const kind of PREREQ_KINDS) dynamic.add(`MARVEL_MULTIVERSE.Build.Kind.${kind}`);
+for (const id of Object.keys(CONDITIONS)) for (const field of ["name", "text"]) dynamic.add(`MARVEL_MULTIVERSE.Condition.${id}.${field}`);
+for (const update of RULE_UPDATES) for (const field of ["text", "book"]) dynamic.add(`MARVEL_MULTIVERSE.RuleUpdate.${update.id}.${field}`);
 
 const literal = collectLiteralKeys(root);
 for (const [key, files] of literal) {

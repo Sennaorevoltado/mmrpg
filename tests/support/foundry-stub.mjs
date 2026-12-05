@@ -581,6 +581,10 @@ function applyChange(actor, change) {
 
 class Actor extends BaseDocument {
   static documentName = "Actor";
+  /** Quem pode mexer no personagem: o Narrador e os usuários listados em `ownerIds` (os testes preenchem). */
+  testUserPermission(user) {
+    return !!user?.isGM || (this.ownerIds ?? []).includes(user?.id);
+  }
   constructor(data, options) {
     super(data, options);
     this.items = new Collection();
@@ -681,9 +685,29 @@ class ChatMessage {
   static getSpeaker({ actor } = {}) {
     return { actor: actor?.id ?? null, alias: actor?.name ?? "" };
   }
+  constructor(data = {}) {
+    Object.assign(this, deepClone(data));
+    this.id = data._id ?? randomID();
+    this.flags = deepClone(data.flags ?? {});
+  }
+  getFlag(scope, key) {
+    return getProperty(this.flags, `${scope}.${key}`);
+  }
+  async update(changes) {
+    mergeObject(this, expandObject(changes));
+    ChatMessage.updated.push({ id: this.id, changes: deepClone(changes) });
+    return this;
+  }
+  async delete() {
+    globalThis.game?.messages?.delete(this.id);
+    return this;
+  }
+  static updated = [];
   static async create(data) {
     ChatMessage.created.push(deepClone(data));
-    return data;
+    const message = new ChatMessage(data);
+    globalThis.game?.messages?.set(message.id, message);
+    return message;
   }
 }
 
@@ -950,10 +974,29 @@ export function installFoundry({ lang = "pt-BR", generation = 14 } = {}) {
       register(scope, key, data) {
         this.values[key] = data.default;
       },
+      async set(scope, key, value) {
+        this.values[key] = value;
+        return value;
+      },
     },
     user: { id: "u1", isGM: true, targets: new Set() },
     actors: new Collection(),
     items: new Collection(),
+    messages: new Collection(),
+    socket: {
+      sent: [],
+      handlers: {},
+      emit(event, data) {
+        this.sent.push({ event, data: deepClone(data) });
+      },
+      on(event, fn) {
+        (this.handlers[event] ??= []).push(fn);
+      },
+      /** Entrega um evento aos ouvintes como o servidor do Foundry: o que foi emitido e, depois, o id de quem emitiu. */
+      receive(event, data, ...rest) {
+        return Promise.all((this.handlers[event] ?? []).map((fn) => fn(deepClone(data), ...rest)));
+      },
+    },
     macros: { find: () => null },
   };
   g.ui = {

@@ -10,6 +10,9 @@ import {
   canSpendFocus,
   clampRank,
   CONDITIONS,
+  EXHAUSTION_MAX,
+  exhaustionLevel,
+  focusSurcharge,
   pushHistory,
   powerFocusCost,
   recoveryAmount,
@@ -80,11 +83,51 @@ export async function setCondition(actor, id, active, { log = true } = {}) {
   const now = hasCondition(actor, id);
   const want = active === undefined ? !now : !!active;
   if (want === now) return false;
+  // Exausto tem nível: ao ligar começa no 1 (se a ficha ainda não tem um) e ao desligar volta a 0.
+  if (id === "exhausted" && want && toInt(actor.system?.exhaustion) < 1) await actor.update({ "system.exhaustion": 1 });
   await actor.toggleStatusEffect(id, { active: want });
+  if (id === "exhausted" && !want && toInt(actor.system?.exhaustion) > 0) await actor.update({ "system.exhaustion": 0 });
   if (log) {
     const name = localize(`MARVEL_MULTIVERSE.Condition.${id}.name`);
     await logHistory(actor, { type: "condition", text: format(want ? "MARVEL_MULTIVERSE.History.conditionOn" : "MARVEL_MULTIVERSE.History.conditionOff", { name }) });
   }
+  return true;
+}
+
+/** Nível de Exausto do personagem agora (0 se não está exausto). */
+export function actorExhaustion(actor) {
+  return exhaustionLevel(actor?.statuses ?? [], actor?.system?.exhaustion);
+}
+
+/** Foco somado ao custo dos poderes pelo Exausto (5 por nível). */
+export function actorFocusSurcharge(actor) {
+  return focusSurcharge(actor?.statuses ?? [], actor?.system?.exhaustion);
+}
+
+/**
+ * Põe o nível de Exausto: 0 desliga a condição; 1 ou mais liga (se preciso) e grava o nível.
+ * @param {Actor} actor
+ * @param {number} level
+ * @returns {Promise<number>}  O nível que ficou
+ */
+export async function setExhaustion(actor, level) {
+  const want = Math.min(EXHAUSTION_MAX, Math.max(0, toInt(level)));
+  if (want === 0) {
+    await setCondition(actor, "exhausted", false);
+    return 0;
+  }
+  if (toInt(actor.system?.exhaustion) !== want) await actor.update({ "system.exhaustion": want });
+  if (!hasCondition(actor, "exhausted")) await setCondition(actor, "exhausted", true);
+  return want;
+}
+
+/**
+ * A condição Exausto saiu do personagem por fora da ficha (pelo ícone do token, por exemplo):
+ * o nível gravado volta a 0, para a próxima exaustão não herdar o número antigo.
+ */
+export async function clearStaleExhaustion(actor) {
+  if (!actor || hasCondition(actor, "exhausted") || toInt(actor.system?.exhaustion) < 1) return false;
+  await actor.update({ "system.exhaustion": 0 });
   return true;
 }
 
@@ -167,24 +210,28 @@ export async function healPool(actor, type, amount, { reason = "" } = {}) {
  * @param {number} amount
  * @param {object} [options]
  * @param {string} [options.reason]   Poder ou motivo (para o histórico)
+ * @param {number} [options.extra=0]  Acréscimo que ignora o limite por vez (o do Exausto); só conta no piso
  * @returns {Promise<boolean>}        Verdadeiro se gastou
  */
-export async function spendFocus(actor, amount, { reason = "" } = {}) {
+export async function spendFocus(actor, amount, { reason = "", extra = 0 } = {}) {
   const spend = Math.max(0, toInt(amount));
   if (!spend) return true;
+  const surcharge = Math.max(0, toInt(extra));
+  const total = spend + surcharge;
   const rank = actor.system.attributes.rank.value;
   const current = toInt(actor.system.focus.value);
-  const check = canSpendFocus({ amount: spend, rank, current });
+  const check = canSpendFocus({ amount: spend, extra: surcharge, rank, current });
   if (!check.ok) {
     const key = check.reason === "limit" ? "MARVEL_MULTIVERSE.Vitals.focusLimit" : "MARVEL_MULTIVERSE.Vitals.focusLow";
-    ui.notifications.warn(format(key, { amount: spend, limit: check.limit, current }));
+    ui.notifications.warn(format(key, { amount: check.reason === "limit" ? spend : total, limit: check.limit, current }));
     return false;
   }
-  await actor.update({ "system.focus.value": current - spend });
+  const why = [reason, surcharge ? format("MARVEL_MULTIVERSE.Vitals.exhaustedExtra", { extra: surcharge }) : ""].filter(Boolean).join(", ");
+  await actor.update({ "system.focus.value": current - total });
   await logHistory(actor, {
     type: "focus",
-    delta: -spend,
-    text: format("MARVEL_MULTIVERSE.History.focus", { amount: spend, from: current, to: current - spend, reason: reason ? ` (${reason})` : "" }),
+    delta: -total,
+    text: format("MARVEL_MULTIVERSE.History.focus", { amount: total, from: current, to: current - total, reason: why ? ` (${why})` : "" }),
   });
   return true;
 }
@@ -392,7 +439,8 @@ export async function payPowerCost(actor, power) {
     if (asked === null) return false;
     amount = Math.max(cost, asked);
   }
-  return spendFocus(actor, amount, { reason: power.name });
+  // Exausto: +5 por nível no custo de todo poder que custa Foco (sem passar pelo limite de gasto por vez).
+  return spendFocus(actor, amount, { reason: power.name, extra: actorFocusSurcharge(actor) });
 }
 
 /** Pergunta um número ao jogador. Resolve com o número ou null se cancelar. */
@@ -526,7 +574,13 @@ export async function rest(actor, { restHours = 0, sleepHours = 0 } = {}) {
   }
   let karmaBack = 0;
   const details = [];
+  const notes = [];
   if (toInt(sleepHours) >= 8) {
+    // A exaustão acaba com uma boa noite de sono (Spider-Verse e Avengers).
+    if (hasCondition(actor, "exhausted")) {
+      await setCondition(actor, "exhausted", false);
+      notes.push(localize("MARVEL_MULTIVERSE.Vitals.exhaustedEnded"));
+    }
     // Boa noite de sono: o Karma volta ao padrão (o que passa disso some), paga Bad Karma antes e o empréstimo do dia zera.
     const state = karmaState(actor);
     const out = karmaAfterSleep({ value: state.value, max: state.max, bad: state.bad });
@@ -544,7 +598,7 @@ export async function rest(actor, { restHours = 0, sleepHours = 0 } = {}) {
   }
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<p>${format("MARVEL_MULTIVERSE.Vitals.rested", { name: `<b>${esc(actor.name)}</b>`, amount: `<b>${amount}</b>`, karma: karmaBack })}${details.length ? ` ${esc(details.join(" "))}` : ""}</p>`,
+    content: `<p>${format("MARVEL_MULTIVERSE.Vitals.rested", { name: `<b>${esc(actor.name)}</b>`, amount: `<b>${amount}</b>`, karma: karmaBack })}${details.length || notes.length ? ` ${esc([...details, ...notes].join(" "))}` : ""}</p>`,
   });
   return { amount, karmaBack, before };
 }
@@ -567,7 +621,7 @@ export async function restoreAll(actor) {
 /* -------------------------------------------- */
 
 /**
- * Dano de condições no fim do turno (Em Chamas, Sangrando).
+ * Dano de condições no fim do turno (Em Chamas, Sangrando, Corroendo).
  * @param {Actor} actor
  * @returns {Promise<number>}  Dano aplicado
  */
@@ -577,4 +631,47 @@ export async function applyTurnEndDamage(actor) {
   const names = causes.map((c) => localize(`MARVEL_MULTIVERSE.Condition.${c}.name`)).join(", ");
   await applyDamage(actor, amount, "health", { source: names, announce: true });
   return amount;
+}
+
+/**
+ * Condições que pedem um teste no início do turno (Envenenado): o teste e a NA de cada uma.
+ * @param {Iterable<string>} statuses
+ * @returns {{id: string, ability: string, tn: number}[]}
+ */
+export function turnStartChecks(statuses) {
+  const have = new Set(statuses);
+  return Object.entries(CONDITIONS)
+    .filter(([id, rule]) => have.has(id) && rule.check?.when === "turnStart")
+    .map(([id, rule]) => ({ id, ability: rule.check.ability, tn: rule.check.tn }));
+}
+
+/**
+ * Avisa no chat o teste que as condições pedem no início do turno do personagem (sem custo de ação).
+ * @param {Actor} actor
+ * @returns {Promise<number>}  Quantos avisos mandou
+ */
+export async function announceTurnStart(actor) {
+  const checks = turnStartChecks(actor?.statuses ?? []);
+  for (const { id, ability, tn } of checks) {
+    const text = format("MARVEL_MULTIVERSE.Conditions.TurnStart", {
+      name: `<b>${esc(actor.name)}</b>`,
+      condition: esc(localize(`MARVEL_MULTIVERSE.Condition.${id}.name`)),
+      ability: esc(localize(CONFIG.MARVEL_MULTIVERSE.abilities[ability])),
+      tn,
+    });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p class="mm-condition-reminder">${text}</p>` });
+  }
+  return checks.length;
+}
+
+/**
+ * Rola o teste que a condição pede (Assustado: Ego NA 13; Infectado: Resiliência NA 12; Envenenado: Resiliência NA 18).
+ * @param {Actor} actor
+ * @param {string} id   Condição
+ * @returns {Promise<object|null>}
+ */
+export async function rollConditionCheck(actor, id) {
+  const check = CONDITIONS[id]?.check;
+  if (!check) return null;
+  return actor.rollAbility(check.ability, { difficulty: check.tn, flavorExtra: localize(`MARVEL_MULTIVERSE.Condition.${id}.name`) });
 }

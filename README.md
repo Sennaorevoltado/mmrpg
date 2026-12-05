@@ -18,22 +18,25 @@ Compatível com Foundry **v13 e v14**. As fichas usam a API de janelas antiga do
 
 ## O que a ficha faz
 
-- **Atributos** Corpo a Corpo, Agilidade, Resiliência, Vigilância, Ego e Lógica, com a Defesa (10 + valor) e o bônus de teste fora de combate calculados.
+- **Atributos** com os nomes em inglês, como no Marvel: Melee, Agility, Resilience, Vigilance, Ego e Logic (as iniciais formam MARVEL), com a Defesa (10 + valor) e o bônus de teste fora de combate calculados.
 - **Saúde, Foco, Karma e Corrida calculados** a partir dos atributos e do Rank (veja "Ficha automática" abaixo), com redução de dano, velocidade (corrida, escalada, natação, salto, voo etc.), iniciativa (Vigilância) e manobra de equipe.
 - **Multiplicador de dano** de cada atributo de ataque (igual ao Rank).
-- Abas de **Atributos**, **Construção**, **Combate**, **Condições**, **Formas**, **Equipamento**, **Biografia**, **Efeitos** e **Histórico**. Poderes, traços e tags ficam na aba Atributos e na Construção.
+- Abas de **Atributos**, **Combate**, **Condições**, **Formas**, **Equipamento**, **Biografia**, **Efeitos** e **Histórico**. Poderes, traços e tags ficam na aba Atributos; origem e ocupação, na Biografia. Criar e subir de Rank é no **Construtor de Personagem** (botão no cabeçalho).
+- **Codinome e Nome real**: o cabeçalho tem os dois campos. O **Codinome** é o nome do personagem no Foundry (diretório, token, rolagens e chat); o **Nome real** fica só na ficha e no Construtor.
 - **Tamanho**: ao escolher o tamanho, a ficha cria o Efeito Ativo correspondente (Defesa, alcance, movimento, token).
-- **Origem e Ocupação**: escolha numa lista (aba Construção) ou arraste para a ficha; ela cria os traços, tags e poderes que concede, sem gastar as suas escolhas de poderes e traços.
+- **Origem e Ocupação**: escolha numa lista (passos 2 e 3 do Construtor) ou arraste para a ficha; ela cria os traços, tags e poderes que concede, sem gastar as suas escolhas de poderes e traços.
 - Clique no nome de um atributo para rolar o teste; clique em um poder, arma ou equipamento para mostrar o cartão no chat e, se o item tem um atributo de ataque, rolar. **Shift + clique** abre antes a janela **Rolar com opções** (bônus situacional e NA, veja "A rolagem d616").
-- **Assistente de construção (Subir de Rank)**: personagens novos nascem com Rank, atributos, poderes, traços e tags **travados** na ficha, e tudo isso se escolhe num passo a passo (veja "Assistente de construção" abaixo). Isso deixa a ficha limpa e a conferência das regras acontece antes de gravar.
+- **Construtor de Personagem**: personagens novos nascem com Rank, atributos, poderes, traços e tags **travados** na ficha, e tudo isso se escolhe num passo a passo de oito etapas, com o resumo do personagem ao lado (veja "Construtor de Personagem" abaixo). A conferência das regras acontece antes de gravar, e o botão **Conferência** do cabeçalho diz se a ficha está dentro delas.
 - Itens da ficha podem ser arrastados para a barra de macros.
+- **Visual escuro**: janela cinza-azulada, painéis com etiqueta vermelha inclinada, abas inclinadas, Rank em vermelho, Karma em amarelo e barras de Saúde (vermelha) e Foco (azul). Vale para as fichas de personagem, NPC, itens e para as janelas do Construtor de Personagem e da manobra de equipe. No cabeçalho ficam as **Ações rápidas**: abrir a manobra de equipe, recuperar Saúde, recuperar Foco, descansar e dormir.
+- **Acessibilidade**: todo campo tem nome para leitor de tela (clicar no rótulo foca o campo), as imagens têm texto alternativo, e as abas e os botões em forma de link (editar, apagar, rolar) entram na ordem do Tab e respondem a Enter e Espaço.
 
 ### Ficha automática
 
 Personagens novos já nascem no modo automático (a caixa **Calcular Saúde, Foco e Karma** na ficha liga e desliga). NPCs e fichas antigas, que já têm Saúde e Foco digitados, continuam manuais até você ligar a caixa.
 
 - **Saúde máxima** = Resiliência x 30 e **Foco máximo** = Vigilância x 30 (mínimo 10 cada). O 30 é o multiplicador da mesa (Configurações do Jogo > "Multiplicador de Saúde e Foco"). **Karma** = Rank (heróis). **Corrida** = 5 + 1 a cada 5 de Agilidade.
-- **Pontos de atributo** (5 x Rank, teto 3 + Rank, mínimo -3), **escolhas de poderes** (4 x Rank) e de **traços** (Rank), **bônus temático** e **pré-requisitos** (Rank, poderes, tags, traços, origens) são conferidos na aba **Construção**, com avisos em português do que passou do limite. A biblioteca de poderes lista o que está disponível, o que já tem e o que está bloqueado e por quê, e o botão **+** adiciona o poder.
+- **Pontos de atributo** (5 x Rank, teto 3 + Rank, mínimo -3), **escolhas de poderes** (4 x Rank) e de **traços** (Rank), **bônus temático** e **pré-requisitos** (Rank, poderes, tags, traços, origens) são conferidos no **Construtor** (passo **Revisão** e botão **Conferência** do cabeçalho), com avisos em português do que passou do limite. A lista de poderes do Construtor mostra o que está disponível, o que já tem e o que está bloqueado e por quê.
 - **Formas e efeitos**: o cálculo acompanha o valor final do atributo (uma armadura que sobe Resiliência sobe a Saúde máxima).
 - **Sturdy N** dá Redução de Dano de Saúde N.
 - **Velocidades pelos poderes**: **Speed Run** (Corrida x Patamar; fora de combate x3, nível 2 x50), **Speed Swim**, **Flight** (Voo = Patamar x Corrida; fora de combate x3, nível 2 x50), **Jump 1 a 3**, **Wallcrawling**, **Webgliding**, **Webslinging**, **Levitation** e os itens **Glider** e **Swingline** mudam as velocidades da ficha sozinhos; o Voo, o Planar, o Balanço e a Levitação aparecem quando o poder está na ficha. Poderes que afetam velocidade não se acumulam (regra do livro), então tudo parte da Corrida normal. A Velocidade de Voo não muda com o tamanho. O número entre parênteses é a velocidade fora de combate.
@@ -41,25 +44,32 @@ Personagens novos já nascem no modo automático (a caixa **Calcular Saúde, Foc
 
 Aba **Combate**: botões de **dano**, **cura**, **gastar Foco** (limite de 5 x Rank por vez, nunca abaixo de 1) e **gastar Karma**; **Recuperação** (gasta 1 de Karma, teste de Resiliência ou Vigilância NA 10, recupera dado Marvel x Rank, em dobro no Fantástico; se o personagem está inconsciente ou desmoralizado, um aliado pode pagar o Karma, veja "Karma" abaixo), **descanso** por horas e **restaurar tudo**. Saúde abaixo de 1 liga **Inconsciente**, no negativo igual ao máximo liga **Morto**; Foco em 0 liga **Desmoralizado** e no negativo igual ao máximo liga **Abalado** (e desligam sozinhas ao recuperar). Poderes com custo de Foco gastam o Foco ao serem usados.
 
-Aba **Condições**: as 14 condições do livro ligam e desligam como efeitos de status (também pelo ícone do token). **Em Chamas** e **Sangrando** tiram 5 de Saúde no fim do turno (só quem é Narrador aplica, no combate do Foundry).
+Aba **Condições**: as 20 condições do livro ligam e desligam como efeitos de status (também pelo ícone do token). **Em Chamas**, **Sangrando** e **Corroendo** tiram 5 de Saúde no fim do turno (só quem é Narrador aplica, no combate do Foundry). **Atordoado** segue a regra nova das expansões (veja "Regras que as expansões mudaram" abaixo), não a do Livro Básico. As seis condições novas das expansões (veja "Condições novas" abaixo) trazem o texto do livro e, as que pedem teste, um botão que rola o atributo certo contra a NA do livro.
 
 Aba **Histórico**: registro de rolagens, dano, cura, Foco, Karma, condições e descanso (guarda os últimos 200). **Arquivo do personagem**: exporta a ficha inteira (dados, itens, efeitos, formas ligadas, histórico) em JSON e importa de volta em outra ficha ou outro mundo.
 
 Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIAS.md): o sistema usa a leitura mais provável e o Narrador pode mudar o que for configurável.
 
-### Assistente de construção (Subir de Rank)
+### Construtor de Personagem
 
-O botão no cabeçalho da ficha (**Criar personagem**, **Completar construção** ou **Subir de Rank**, conforme o estado) abre uma janela em passos, como o level-up de outros sistemas:
+O botão no cabeçalho da ficha (**Criar personagem**, **Completar construção** ou **Subir de Rank**, conforme o estado) abre uma janela com oito passos, que cobrem o que o Livro Básico pede na criação (Cap. 5: Rank, antecedentes, atributos, poderes e dados do personagem), mais o conceito e a revisão. À esquerda ficam os passos, cada um com o seu resumo embaixo (marcado quando está completo); no meio, o passo; à direita, o **resumo do personagem ao vivo** (Saúde, Foco, Karma, Iniciativa, Corrida, Tamanho, atributos e o que já foi escolhido).
 
-1. **Rank e origem**: escolha o Rank de destino (do atual até o 6) e, se faltar, a origem e a ocupação. Os itens que elas concedem aparecem na hora e não gastam escolhas.
-2. **Atributos**: botões −/+ (ou digite) para distribuir 5 pontos por Rank, com teto de 3 + Rank e mínimo de −3.
-3. **Poderes**: a lista segue os conjuntos do livro; marque os poderes. Os bloqueados dizem o que falta (Rank, poder, tag, traço) e os que dependem de uma escolha do Narrador ficam marcados como narrativos. Há busca, filtro por conjunto e "só os disponíveis".
-4. **Traços e tags**: um traço por Rank; tags não gastam escolha.
-5. **Revisão**: mostra tudo o que vai mudar. **Nada é gravado antes de Confirmar.** Estourar pontos, escolhas de poder ou de traço trava o botão; sobrar pontos ou escolhas deixa confirmar (o que sobrou fica para outro dia, é só abrir o assistente de novo).
+1. **Conceito e Rank**: **codinome** e **nome real** (o passo só fica completo com os dois), imagem, o **conceito em uma frase** (*high concept*) e o Rank de destino (do atual até o teto), com a tabela do livro em cada Rank (pontos de atributo, escolhas de poder, traços e teto de atributo). O **teto de Rank** (*rank cap*, padrão 6) limita até onde o personagem sobe.
+2. **Origem**: escolha numa lista; mostra o que ela concede (poderes, traços e tags, que não gastam escolhas). Cabe uma origem, mais uma por traço **Extraordinary Origin**.
+3. **Ocupação**: igual à origem; cabe uma, mais uma por traço **Extra Occupation**.
+4. **Traços e Tags**: um traço por Rank; tags não gastam escolha. Escolher Extraordinary Origin ou Extra Occupation já abre a vaga extra nos passos 2 e 3.
+5. **Atributos**: botões −/+ (ou digite) para distribuir 5 pontos por Rank, com teto de 3 + Rank e mínimo de −3; cada atributo mostra a Defesa e o dano base. Os **pontos extras** (uma origem que sobe de Rank, por exemplo) somam ao total.
+6. **Poderes**: a lista segue os conjuntos do livro; os bloqueados dizem o que falta (Rank, poder, tag, traço) e os que dependem de uma escolha do Narrador ficam marcados como narrativos. Há busca, filtro por conjunto e "só os disponíveis". As escolhas de poder a mais podem ser **trocadas, uma por uma, por traços ou por pontos de atributo** (Cap. 7, *Extra Power Picks*).
+7. **Dados Pessoais**: gênero, tamanho, altura, peso, olhos, cabelo, equipes e base (os campos do livro; os mesmos da aba Biografia; o nome real fica no passo 1).
+8. **Revisão**: mostra tudo o que vai mudar e as concessões das origens. **Nada é gravado antes de Concluir.** Estourar pontos, escolhas de poder ou de traço trava o botão; sobrar pontos ou escolhas deixa concluir (o que sobrou fica para outro dia, é só abrir o Construtor de novo).
 
-Ao confirmar, o sistema grava o Rank e os atributos, cria os itens na ficha (origem e ocupação trazem o que concedem, como ao soltar na ficha) e anota no **Histórico**.
+Fechar a janela (pelo X, pelo Esc ou por **Cancelar**) com escolhas que ainda não foram aplicadas **pergunta antes de descartar**; quando a janela se redesenha (mudar de passo, escolher algo), o foco do teclado volta ao mesmo botão ou campo.
 
-**Editar livremente**: o botão ao lado liga a edição direta (como era antes: Rank, atributos, criar e apagar poderes, traços e tags na própria ficha, biblioteca de poderes e seletores). **Travar de novo** volta ao assistente. Fichas que já existiam (e as importadas) continuam livres: só personagens criados a partir desta versão começam travados. NPCs nunca travam. A trava vale para a ficha; macros e módulos que mexem direto nos dados não são barrados. O assistente só **adiciona** poderes, traços e tags: para tirar um, use **Editar livremente**.
+Ao concluir, o sistema grava o nome, o Rank, o conceito, os atributos e os dados pessoais, cria os itens na ficha (origem e ocupação trazem o que concedem, como ao soltar na ficha) e anota no **Histórico**.
+
+**Conferência**: o botão ao lado do Construtor fica verde ("tudo certo") ou amarelo (com o número de avisos; a dica lista cada um) e abre o Construtor direto na Revisão.
+
+**Editar livremente**: o botão ao lado liga a edição direta (Rank, atributos, criar e apagar poderes, traços e tags na própria ficha). **Travar de novo** volta ao Construtor. Fichas que já existiam (e as importadas) continuam livres: só personagens criados a partir desta versão começam travados. NPCs nunca travam. A trava vale para a ficha; macros e módulos que mexem direto nos dados não são barrados. O Construtor só **adiciona** poderes, traços e tags: para tirar um, use **Editar livremente**.
 
 ### A rolagem d616
 
@@ -67,7 +77,7 @@ A rolagem é `{1d6, 1dm, 1d6} + atributo`: o dado do meio é o **dado Marvel** (
 
 - **Edge** e **Trouble**: dois botões pequenos embaixo de cada dado rolam aquele dado de novo e ficam com o melhor (Edge) ou o pior (Trouble) resultado. No dado Marvel o "M" é o melhor resultado possível. Edges e troubles se **empilham** (Livro Básico): o mesmo dado pode receber vários, um de cada vez. Cada um deixa uma etiqueta (▲ Edge ou ▼ Trouble, com ★ se foi pago com Karma) e os resultados que saíram aparecem riscados no canto do dado. Um Fantástico Supremo (6, M, 6) é sucesso automático e **ignora Trouble**. Só quem fez a rolagem e o Narrador podem usar. Edge e Trouble que se anulam o Narrador decide: o sistema não anula sozinho.
 - **Rolar com opções** (Shift + clique no atributo, no poder ou na arma): uma janela pergunta o **bônus situacional** (soma ou subtrai do total; aparece na conta do cartão) e a **NA** (dificuldade, opcional). Com a NA, o cartão diz **Sucesso** ou **Falha** e acompanha Edge e Trouble (o total muda). O Fantástico Supremo (6, M, 6) é sucesso automático. Em branco, rola como sempre. Cancelar não rola e, num poder com custo, não gasta Foco.
-- **Acerto ou Erro contra a Defesa**: num ataque (Corpo a Corpo, Agilidade, Ego ou Lógica) feito com alvos marcados (tecla T), o cartão lista cada alvo com **Acerto** ou **Erro**, comparando o total com a Defesa do **mesmo atributo** do alvo. Um **poder** pode mandar outra Defesa no campo **Contra a defesa de** (um ataque de Ego contra a Defesa de Agilidade, por exemplo): o cartão passa a conferir essa. Igualar a Defesa acerta. Quem vê o número da Defesa é o Narrador e o dono do alvo; os outros jogadores só veem o resultado. É só informativo: o Narrador decide e o botão **Dano** continua igual.
+- **Acerto ou Erro contra a Defesa**: num ataque (Melee, Agility, Ego ou Logic) feito com alvos marcados (tecla T), o cartão lista cada alvo com **Acerto** ou **Erro**, comparando o total com a Defesa do **mesmo atributo** do alvo. Um **poder** pode mandar outra Defesa no campo **Contra a defesa de** (um ataque de Ego contra a Defesa de Agilidade, por exemplo): o cartão passa a conferir essa. Igualar a Defesa acerta. Quem vê o número da Defesa é o Narrador e o dono do alvo; os outros jogadores só veem o resultado. É só informativo: o Narrador decide e o botão **Dano** continua igual.
 - **Dano**: calcula `dado Marvel x (multiplicador - redução de dano do alvo) + atributo`, em dobro no Fantástico; se a redução deixa o multiplicador abaixo de 1, não há dano nenhum (regra do Livro). Usa o dado Marvel que vale na rolagem agora, depois de Edge ou Trouble. O cartão de dano mostra a conta inteira, inclusive o dobro do Fantástico. Se houver alvos marcados (tecla T), mostra um resultado por alvo. O sistema mostra o número no chat e, no botão **Aplicar** do cartão, tira a Saúde do alvo (confirme o resultado antes). Se algo falhar, o erro aparece na tela.
 
 ### Karma
@@ -86,6 +96,45 @@ Regras de outros livros, só valem para quem usa:
 - **Bad Karma e Karma emprestado** (Spider-Verse): quem tem o traço **Weird** (ou "Estranho") pode gastar mais de 1 Karma no mesmo teste e, sem Karma, pegar emprestado até o Rank por dia. Cada ponto extra ou emprestado cria 1 de **Bad Karma**. O Karma ganho (inclusive o do sono) paga Bad Karma antes, 1 por ponto. A ficha mostra o Bad Karma e o emprestado de hoje; o botão **Cobrou −1** tira 1 de Bad Karma quando o Narrador cobra uma consequência (Fantástico de falha, tecnologia que falha: o Narrador decide, o sistema não rola isso).
 - **A Primeira Família** (Secret Wars, Rally nível 2): ligue **A Primeira Família** em Configurações do Jogo durante a batalha. Quem ficou sem Karma gasta 1 Karma do colega que tem mais. Desliga sozinha quando o combate acaba. Vale para quem o usuário pode controlar (o Narrador sempre).
 
+### Manobra de equipe
+
+Segue o Livro Básico (Combate, Manobras de equipe). O botão com o ícone de grupo nas **Ações rápidas** do cabeçalho (e o botão **Abrir** da aba **Combate**, onde ficam o **tipo** e o **nível** que o personagem costuma usar) abre a janela da manobra.
+
+1. **Reunir a equipe**: quem vai chamar a equipe escolhe o tipo (ofensiva, defensiva ou reagrupar) e o nível (a lista mostra o custo, por exemplo "2 (10 de Foco)") e aperta **Reunir a equipe**. O chat recebe um cartão com o botão **Abrir**.
+2. **Entrar**: cada jogador abre o cartão, escolhe um personagem dele em **Entrar com** e aperta **Entrar**. A janela mostra Rank, Foco, Karma e o que cada membro paga; o **X** tira um membro (o dono tira o próprio personagem, e quem chamou a equipe tira qualquer um).
+3. **Ativar**: com pelo menos 2 membros que consigam pagar e o nível dentro do que o **Rank médio** permite (1-2 nível 1, 3-4 nível 2, 5-6 nível 3), quem chamou a equipe (ou o Narrador) aperta **Ativar manobra**. Cada membro paga o Foco do nível (5, 10 ou 15); quem não consegue (Foco baixo demais ou acima de 5 x Rank) gasta **1 de Karma**; quem não consegue nenhum dos dois fica de fora e não recebe os benefícios. Se a cobrança falhar no meio (a ficha de um membro foi apagada, por exemplo), o que já foi cobrado **volta** (com uma linha no Histórico) e a manobra não ativa.
+
+Depois da ativação o chat mostra o efeito do nível:
+
+- **Defensiva**: o sistema põe na ficha de quem pagou um efeito de uma rodada com **Redução de Dano de Saúde** 2, 4 ou 8. Ele não soma com outra Redução de Dano (vale a maior) e sai sozinho quando a rodada passa ou o combate acaba.
+- **Ofensiva e Reagrupar**: só o cartão do chat com o texto do efeito (vantagem, rolar de novo, Fantástico; desvantagem contra a equipe, recuperação, curar um caído). O sistema **não aplica** esses efeitos nas rolagens: o Narrador e os jogadores lembram.
+
+**Uma manobra por batalha**: quem pagou fica travado até o combate acabar (a trava mora no combate), e a janela mostra "Já usou nesta batalha". Sem combate ativo a manobra ainda funciona, mas a trava e o fim do efeito não funcionam sozinhos (o cartão avisa).
+
+Como os jogadores só mexem nos próprios personagens, **o Narrador precisa estar conectado**: o pedido do jogador vai por socket e o cliente do Narrador aplica (entrada, saída, ativação e a cobrança de Foco). Quem fez o pedido é o usuário que o próprio Foundry informa, não o que vem escrito dentro do pedido: um jogador não ativa, desfaz nem mexe na reunião de outro se passando pelo Narrador. O sistema **não confere** a distância de 5 casas entre os membros, nem que a ativação seja no começo de uma rodada, nem a troca de tipo uma vez por dia; a janela lembra essas regras.
+
+**Manobras de equipe por equipe** (Avengers, X-Men, Secret Wars e Spider-Verse): na janela e na aba **Combate** existe uma lista **Manobra especial** com as 45 manobras de equipe das expansões. Escolher uma delas troca o tipo e o nível pelos da própria manobra (o custo em Foco e o Rank médio exigido seguem o nível dela) e o cartão do chat mostra o texto da manobra **no lugar** do efeito padrão. Uma especial defensiva não aplica a Redução de Dano padrão. Alguns efeitos são aplicados sozinhos: a **Primeira Família** liga o Karma compartilhado (só quando há combate, e ele desliga no fim) e os **Thunderbolts** dão 1 de Karma a quem pagou. As manobras marcadas "uma vez por aventura" só têm a nota no cartão: o sistema não controla o uso.
+
+### Regras que as expansões mudaram
+
+Algumas regras do Livro Básico foram atualizadas nos livros seguintes. O sistema segue a versão nova:
+
+- **Atordoado** (Spider-Verse, X-Men, Avengers, Secret Wars): os poderes de concentração terminam; o personagem tem **Desvantagem em ação padrão e em reação** e **nenhuma ação de movimento** (a velocidade vai a 0), mas ainda usa poderes de ação padrão ou reação; ataques contra ele têm Vantagem; dura 1 rodada, salvo indicação em contrário. O Livro Básico dizia "sem ações". A Desvantagem aparece como lembrete no cartão do teste (os botões de Edge e Trouble continuam à mão); a Vantagem dos ataques contra ele fica só no texto da condição. **Abalado** continua como no Livro Básico (sem ações).
+- **Redução de Dano e condições** (X-Men, Secret Wars, Avengers): cada nível de Redução de Dano de Saúde protege 5 pontos por turno do dano de condições, no total (Sturdy 2 protege de até 10). Já era assim na ficha; agora o livro confirma.
+- **Iniciativa Fantástica suprema** (Avengers, Secret Wars, Solo): quem tira **6M6** na iniciativa pode virar o dado Marvel em M em uma única ação de teste da rodada bônus. O cartão da iniciativa avisa da **rodada bônus** (qualquer Fantástico) e do **6M6**. O sistema não conduz a rodada bônus nem marca isso no rastreador de combate.
+- **Teia** (Spider-Verse, cap. 10) e **escudo arremessado** (Secret Wars e Avengers): o texto desses poderes vem do arquivo de conteúdo e ainda diz a regra antiga. Por isso a ficha do poder e o cartão de uso mostram uma nota **Regra atualizada** ao lado dele, sem mexer no seu conteúdo. Teia (*Webcasting*, *Webgrabbing*, *Webtrapping*): NA para escapar ou romper **16** (não 20), reforço de +2 por ação extra até 22, enredar de novo exige 10, toda teia dura 1 hora, e arma cortante dá Vantagem para rompê-la. Escudo (*Hurled Shield Bash*, *Hurled Shield Block*, *Hurled Shield Deflection*, *Rico-Shield*): o escudo volta no início do próximo turno de quem o arremessou. Os números são só avisos; a ficha não rola a NA da teia nem leva o escudo de volta sozinha.
+
+### Condições novas
+
+Spider-Verse, X-Men e Avengers acrescentam seis condições, todas na aba **Condições** e no ícone de status do token:
+
+- **Exausto** (Spider-Verse, Avengers): Desvantagem em todas as ações (aparece como lembrete no cartão do teste) e **+5 de Foco por nível** no custo de todo poder que custa Foco. Cada nível são 24 horas a mais acordado (ou outra influência exaustiva); o nível sobe e desce pelos botões **−** e **+** da própria condição (no 0 ela desliga). O acréscimo **ignora o limite de gasto por vez** (o limite vale só para o custo do poder), mas o Foco continua sem poder ficar abaixo de 1. A aba Combate avisa o acréscimo. **Dormir 8 horas ou mais** pelo botão de descanso encerra o Exausto. O botão de gastar Foco à mão não leva o acréscimo, porque não é um poder.
+- **Corroendo** (Spider-Verse): 5 de Saúde no fim de cada turno, somando com Em Chamas e Sangrando (a Redução de Dano protege 5 por nível, no total).
+- **Adormecido** (X-Men, Avengers): sem ações, velocidade 0 e todas as defesas em 10 (ataques corpo a corpo acertam sozinhos, no texto). O texto traz como acordar.
+- **Assustado** (Spider-Verse): botão **Rolar teste: Ego (NA 13)**; falha paralisa por 1 rodada, sucesso foge, Fantástico acaba o medo (o Narrador aplica o resultado).
+- **Infectado** (Spider-Verse): botão **Rolar teste: Resilience (NA 12)**, a NA padrão da infecção (varia com a doença; para outra NA use o Shift + clique no atributo). O texto resume o contágio, o ar e o resfriado.
+- **Envenenado** (Spider-Verse): no início do turno de quem está envenenado o chat avisa o teste (**Resilience, NA 18**, sem ação), e a condição tem o botão para rolá-lo. Falha: 1 de Saúde; Fantástico: o veneno sai. O sistema não tira o ponto de Saúde sozinho.
+
 ### Formas: armaduras, formas alternativas e transformações
 
 Na aba **Formas** da ficha (e num bloco da ficha de NPC) ficam as formas do personagem, em três listas: **Armaduras**, **Formas alternativas** e **Transformações**. O botão **+** de cada lista pergunta o **nome**, a **categoria** e o **nome do token**, cria a forma e já abre a ficha dela para você preencher; você também pode arrastar uma do diretório de Itens. O ícone de **copiar** faz uma cópia desligada, boa para formas parecidas (as elementais, por exemplo): copie e mude só o que difere.
@@ -102,6 +151,15 @@ Na aba **Formas** da ficha (e num bloco da ficha de NPC) ficam as formas do pers
 - Forma copiada, arrastada para outra ficha ou importada **sempre chega desligada**. Apagar uma forma ligada desliga antes. Editar uma forma ligada refaz o efeito e as concessões.
 
 A forma **não** muda a rolagem sozinha: ela muda os números da ficha (Rank, atributos etc.), e as rolagens usam esses números.
+
+### Itens icônicos
+
+Segue a Expansão Avengers. O tipo de item **Item icônico** guarda a **origem**, os **poderes** e as **restrições** do item escritos como o livro os escreve (uma linha, separada por ponto e vírgula, por exemplo `Mighty 2; Healing Factor; Weapon (Range: Reach)`), a **posse** (dono ou emprestado) e a **dependência** (tecnologia ou magia). A ficha do item mostra na hora o **Valor de Poder** (poderes menos restrições, mínimo 1; um poder numerado conta um por nível), o tipo de cada restrição (Access, Challenging, Obvious, Unattached ou Use) e avisa quando o item quebra uma regra do livro (nenhum poder, mais de 3 restrições, dois tipos iguais fora Obvious, poder repetido).
+
+- **Custo:** o dono gasta tantas escolhas de poder quanto o Valor de Poder, abatendo os poderes que já tem (por nível e por elemento), no mínimo 1. Quem só empresta não gasta nada. O custo entra na **Conferência da construção** e no **Construtor**.
+- **Origem e traço grátis:** a origem do item ocupa um lugar de origem se o personagem ainda não tem a mesma, uma versão específica dela ou (no caso de Special Training) qualquer outra; o traço **Tech Reliance** ou **Magic Item Reliance** vem de graça e não gasta escolha de traço.
+- **Na ficha:** a aba **Equipamento** tem a lista **Itens icônicos** com o valor, o custo e a posse de cada um. Clicar no nome mostra o item no chat. Um **equipamento** do conteúdo importado que traz origem, poderes e restrições no formato do livro ganha o botão de varinha **Converter em item icônico** (o equipamento sai da ficha e o item icônico entra; os que só dizem "Veja X" usam os poderes do item citado). Fora de uma ficha a conversão não apaga o original.
+- O poder antigo **Iconic Item: nome** de um item que já está na ficha como item icônico não é contado duas vezes.
 
 ## Conteúdo (poderes, traços, origens...)
 
@@ -139,11 +197,13 @@ Quem não for o Narrador não vê o botão. O arquivo é só uma lista de dados:
 
 ### Imagens dos itens
 
-Todo item sem imagem própria usa um **ícone padrão do sistema** (pasta `icons/default`): um por tipo (poder, traço, tag, origem, ocupação, arma, equipamento, forma), um por **conjunto de poderes** e um por **categoria** do compêndio (Regras, Ações, Condições, Façanhas, Manobras de Equipe, Itens Icônicos, Veículos, Sedes, Equipamento, Itens Narrativos, Naves Estelares). A ordem é: imagem do próprio item, depois o ícone do conjunto ou da categoria, depois o do tipo. Itens novos já nascem com o ícone, o importador de conteúdo o aplica, e a lista da ficha mostra a imagem ao lado do nome.
+Todo item sem imagem própria usa um **ícone padrão do sistema** (pasta `icons/default`), e cada coisa tem o seu: **588 ícones** feitos para os poderes, traços, tags, origens, ocupações, armas, equipamentos e formas pelo **nome** (por exemplo, *Flight* ganha asas, *Danger Sense* um alarme tocando e *Webslinging* uma teia de aranha), mais um por **conjunto de poderes**, um por **categoria** do compêndio (Regras, Ações, Condições, Façanhas, Manobras de Equipe, Itens Icônicos, Veículos, Sedes, Equipamento, Itens Narrativos, Naves Estelares) e um por tipo. Cada tipo tem a sua cor de moldura (poderes e formas em vermelho, traços em azul, tags em amarelo, origens em verde, ocupações em roxo, armas e equipamentos em cinza), então o tipo se reconhece de longe.
 
-- Itens que você já tinha: na aba **Itens**, o Narrador clica em **Aplicar ícones padrão**. Só os itens do mundo **sem imagem** mudam; uma imagem que você escolheu nunca é trocada.
+A ordem é: imagem do próprio item, depois o ícone do **nome**, depois o do conjunto (poder) ou da categoria, depois o do tipo. O nome é reconhecido em inglês e em português, sem acento, no singular ou no plural (*Danger Sense*, *Sentido de Perigo*); um nome que o sistema não conhece cai no ícone do conjunto ou do tipo. Itens novos já nascem com o ícone, o importador de conteúdo o aplica, a lista da ficha mostra a imagem ao lado do nome, e **renomear** ou **mudar o conjunto** de um item que ainda usa um ícone do sistema troca o ícone junto.
+
+- Itens que você já tinha: as fichas já mostram os ícones novos na hora (nada foi gravado). Para gravá-los nos itens do mundo, na aba **Itens** o Narrador clica em **Aplicar ícones padrão**: só os itens **sem imagem** ou com um **ícone do sistema** mudam; uma imagem que você escolheu nunca é trocada.
 - Imagem sua: clique na imagem na ficha do item (ou use o campo `img` no arquivo de conteúdo). Ela tem prioridade sobre o ícone padrão.
-- Os ícones são de [game-icons.net](https://game-icons.net) (CC BY 3.0, artistas humanos, recoloridos); os créditos estão no arquivo `NOTICE`.
+- Os ícones são de [game-icons.net](https://game-icons.net) (CC BY 3.0, artistas humanos, recoloridos e emoldurados); nenhum foi gerado por IA. O crédito de **cada arquivo** (ícone original e artista) está no `NOTICE`; mantenha esse arquivo ao redistribuir o sistema.
 
 ## Desenvolvimento
 

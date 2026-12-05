@@ -48,7 +48,7 @@ for (const [kind, Sheet] of [["personagem", MarvelMultiverseCharacterSheet], ["N
     assert.deepEqual([...sys.missingKeys], []);
 
     // Atributos traduzidos e rolaveis.
-    for (const name of ["Corpo a Corpo", "Agilidade", "Resiliência", "Vigilância", "Ego", "Lógica"]) {
+    for (const name of ["Melee", "Agility", "Resilience", "Vigilance", "Ego", "Logic"]) {
       assert.ok(html.includes(name), `falta o atributo ${name}`);
     }
     for (const key of Object.keys(cfg.abilities)) assert.ok(html.includes(`data-ability="${key}"`), `atributo ${key} sem rolagem`);
@@ -295,7 +295,7 @@ test("abas de conteúdo longo rolam dentro da própria aba e o corpo da ficha te
   const tpl = fs.readFileSync(`${ROOT}/templates/actor/actor-character-sheet.hbs`, "utf8");
   const tabs = [...tpl.matchAll(/<div class="tab ([a-z]+)"[^>]*data-tab="[a-z]+">\s*(\{\{>|<div class="mm-)/g)];
   const plain = tabs.filter((m) => m[2] === "{{>").map((m) => m[1]);
-  assert.deepEqual(plain.sort(), ["build", "combat", "conditions", "effects", "history"]);
+  assert.deepEqual(plain.sort(), ["combat", "conditions", "effects", "history"]);
   const rule = css.match(/((?:\.marvel-multiverse\.sheet\.actor \.sheet-body \.tab\.[a-z]+,?\s*)+)\{([^}]*)\}/);
   assert.ok(rule, "regra de rolagem das abas");
   for (const name of plain) assert.ok(rule[1].includes(`.tab.${name}`), `aba ${name} rola`);

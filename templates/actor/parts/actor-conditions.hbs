@@ -1,4 +1,4 @@
-{{!-- Condições: liga e desliga as 14 condições do jogo --}}
+{{!-- Condições: liga e desliga as condições do jogo; as que pedem teste têm o botão, e o Exausto tem nível --}}
 <div class="mm-conditions">
   <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Conditions.Hint"}}</p>
   <div class="mm-condition-summary">
@@ -18,6 +18,16 @@
           <span class="mm-condition-name">{{condition.name}}{{#if condition.auto}} <small>({{localize "MARVEL_MULTIVERSE.Conditions.Auto"}})</small>{{/if}}</span>
         </button>
         <p class="mm-condition-text">{{condition.text}}</p>
+        {{#if condition.check}}
+          <button type="button" class="mm-condition-check" data-condition="{{condition.id}}"><i class="fas fa-dice" aria-hidden="true"></i> {{condition.check.label}}</button>
+        {{/if}}
+        {{#if condition.active}}{{#if condition.hasLevels}}
+          <div class="mm-condition-levels" role="group" aria-label="{{condition.levelLabel}}">
+            <button type="button" class="mm-condition-level" data-condition="{{condition.id}}" data-step="-1" aria-label="{{localize 'MARVEL_MULTIVERSE.Conditions.LevelDown'}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Conditions.LevelDown'}}"><span aria-hidden="true">&minus;</span></button>
+            <span class="mm-condition-level-value">{{condition.levelLabel}}</span>
+            {{#if condition.canLevelUp}}<button type="button" class="mm-condition-level" data-condition="{{condition.id}}" data-step="1" aria-label="{{localize 'MARVEL_MULTIVERSE.Conditions.LevelUp'}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Conditions.LevelUp'}}"><span aria-hidden="true">+</span></button>{{/if}}
+          </div>
+        {{/if}}{{/if}}
       </li>
     {{/each}}
   </ul>

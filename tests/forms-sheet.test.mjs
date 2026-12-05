@@ -150,7 +150,7 @@ test("a tabela mostra os atributos com nomes normais e nenhum caminho técnico",
   assert.equal(tables.length, 2);
   assert.ok(tables.every((t) => !t.includes("system.")), "nenhum caminho técnico dentro das tabelas");
   assert.equal((html.match(/<tr class="mm-stat-row">/g) ?? []).length, ABILITIES.length + FORM_OTHER_STATS.length);
-  for (const label of ["Corpo a Corpo", "Agilidade", "Resiliência", "Vigilância", "Ego", "Lógica", "Saúde máxima", "Foco máximo", "Iniciativa"]) {
+  for (const label of ["Melee", "Agility", "Resilience", "Vigilance", "Ego", "Logic", "Saúde máxima", "Foco máximo", "Iniciativa"]) {
     assert.ok(tables.join("").includes(label), label);
   }
 

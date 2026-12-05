@@ -1,6 +1,14 @@
 <div class="flexcol">
   <div class="flexrow -nowrap -gap-md">
     <div class="mm-styled-field -flex-relative -sm">
+      <label class="mm-styled-label -align-left" for="system.highConcept"><span>{{localize "MARVEL_MULTIVERSE.Sheet.HighConcept"}}</span></label>
+      <div class="mm-styled-input">
+        <input type="text" id="system.highConcept" name="system.highConcept" value="{{system.highConcept}}" data-dtype="String" placeholder="{{localize 'MARVEL_MULTIVERSE.LevelUp.highConceptHint'}}"/>
+      </div>
+    </div>
+  </div>
+  <div class="flexrow -nowrap -gap-md">
+    <div class="mm-styled-field -flex-relative -sm">
       <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Occupation"}}</span></label>
       <div class="mm-styled-input">
         {{> "systems/mmrpg/templates/actor/parts/actor-occupation.hbs"}}
@@ -14,12 +22,6 @@
     </div>
   </div>
   <div class="flexrow -nowrap -gap-md">
-    <div class="mm-styled-field -flex-relative -sm">
-      <label class="mm-styled-label -align-left" for="system.realname"><span>{{localize "MARVEL_MULTIVERSE.Sheet.RealName"}}</span></label>
-      <div class="mm-styled-input">
-        <input type="text" id="system.realname" name="system.realname" value="{{system.realname}}" data-dtype="String"/>
-      </div>
-    </div>
     <div class="mm-styled-field -flex-relative -sm">
       <label class="mm-styled-label -align-left" for="system.gender"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Gender"}}</span></label>
       <div class="mm-styled-input">

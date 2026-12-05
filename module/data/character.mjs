@@ -8,6 +8,8 @@ export default class MarvelMultiverseCharacter extends MarvelMultiverseActorBase
     schema.teamManeuver = new fields.SchemaField({
       maneuverType: new fields.StringField({ required: true, blank: true }),
       level: new fields.NumberField({ min: 1, max: 3, integer: true }),
+      // Manobra de uma equipe específica (catálogo em helpers/team-maneuvers-catalog.mjs); vazio = manobra padrão.
+      special: new fields.StringField({ required: true, blank: true, initial: "" }),
     });
 
     return schema;

@@ -1,6 +1,8 @@
 import { askRollOptions } from "../helpers/roll-dialog.mjs";
 import { payPowerCost } from "../helpers/vitals.mjs";
-import { defaultIconForItem, isUnsetImage } from "../helpers/item-icons.mjs";
+import { ruleUpdatesFor } from "../helpers/rule-updates.mjs";
+import { analyzeIconic, parseIconicDescription, referencedItem, relianceFromText, stripIconicLabels } from "../helpers/iconic.mjs";
+import { defaultIconFor, defaultIconForItem, folderNamesOf, isSystemIcon, isUnsetImage } from "../helpers/item-icons.mjs";
 
 /**
  * Item do sistema (poder, arma, trait, tag, origem, ocupação, equipamento).
@@ -31,6 +33,33 @@ export class MarvelMultiverseItem extends Item {
   }
 
   /**
+   * Um item com ícone automático (sem imagem, ou com um ícone do sistema) troca de ícone quando muda o que
+   * decide o ícone: o nome, o conjunto de poderes, o tipo de forma ou a pasta. Renomear "Poder novo" para
+   * "Flight" põe o ícone de voo. A imagem que a pessoa escolheu nunca é trocada, e uma imagem enviada no
+   * mesmo update vale mais que a automática.
+   * @override
+   */
+  async _preUpdate(changes, options, user) {
+    const allowed = await super._preUpdate(changes, options, user);
+    if (allowed === false) return false;
+    const utils = foundry.utils;
+    if (utils.hasProperty(changes, "img")) return;
+    if (!isUnsetImage(this.img) && !isSystemIcon(this.img)) return;
+    const watched = ["name", "folder", "system.kind", "system.powerSet"];
+    if (!watched.some((path) => utils.hasProperty(changes, path))) return;
+
+    const next = (path, current) => (utils.hasProperty(changes, path) ? utils.getProperty(changes, path) : current);
+    const icon = defaultIconFor({
+      type: this.type,
+      name: next("name", this.name),
+      kind: next("system.kind", this.system?.kind),
+      powerSet: next("system.powerSet", this.system?.powerSet),
+      folderNames: folderNamesOf(utils.hasProperty(changes, "folder") ? changes.folder : this.folder),
+    });
+    if (icon !== this.img) changes.img = icon;
+  }
+
+  /**
    * Apagar uma forma ligada desliga antes (tira o efeito, as concessões e devolve as imagens).
    * @override
    */
@@ -44,6 +73,51 @@ export class MarvelMultiverseItem extends Item {
         console.warn("mmrpg | não foi possível desligar a forma antes de apagá-la", err);
       }
     }
+  }
+
+  /**
+   * Transforma um equipamento escrito como item icônico (origem, poderes, restrições, Valor de Poder) em item icônico.
+   * Quando o equipamento só remete a outro ("Veja Mjolnir: funcionalmente idêntico"), usa os poderes do citado.
+   * Na ficha, o equipamento é substituído pelo item icônico; fora dela, nada é apagado: o item novo nasce ao lado.
+   * @returns {Promise<Item|null>}  o item icônico criado, ou null se o equipamento não está nesse formato
+   */
+  async toIconic() {
+    if (this.type !== "item") return null;
+    const own = String(this.system.description ?? "");
+    let parsed = parseIconicDescription(own);
+    if (!parsed) {
+      const target = referencedItem(own);
+      const found = target
+        ? [...(this.actor?.items ?? []), ...(game.items ?? [])].find((i) => i.type === "item" && i.name.toLowerCase() === target.toLowerCase() && parseIconicDescription(i.system.description))
+        : null;
+      if (target && !found) {
+        ui.notifications.warn(game.i18n.format("MARVEL_MULTIVERSE.Iconic.ConvertMissing", { name: this.name, target }));
+        return null;
+      }
+      if (found) parsed = parseIconicDescription(found.system.description);
+    }
+    if (!parsed) {
+      ui.notifications.warn(game.i18n.format("MARVEL_MULTIVERSE.Iconic.ConvertFail", { name: this.name }));
+      return null;
+    }
+    const data = {
+      name: this.name,
+      type: "iconic",
+      img: isSystemIcon(this.img) || isUnsetImage(this.img) ? undefined : this.img,
+      folder: this.actor ? undefined : this.folder?.id,
+      system: {
+        description: stripIconicLabels(own),
+        origin: parsed.origin,
+        powers: parsed.powers,
+        restrictions: parsed.restrictions,
+        reliance: relianceFromText(own),
+        ownership: "owner",
+      },
+    };
+    const created = await Item.create(data, this.actor ? { parent: this.actor } : {});
+    if (created && this.actor) await this.actor.deleteEmbeddedDocuments("Item", [this.id]);
+    if (created) ui.notifications.info(game.i18n.format("MARVEL_MULTIVERSE.Iconic.Converted", { name: this.name }));
+    return created ?? null;
   }
 
   /**
@@ -82,10 +156,24 @@ export class MarvelMultiverseItem extends Item {
       const value = this.system[field];
       if (value) info.push(`<li><b>${esc(game.i18n.localize(`MARVEL_MULTIVERSE.Item.Field.${field}`))}:</b> ${esc(value)}</li>`);
     }
+    // Regra que uma expansão mudou neste poder (o texto do poder, vindo do conteúdo, ainda diz a regra antiga).
+    const updates = ruleUpdatesFor(this)
+      .map((u) => `<div class="mm-rule-update" role="note"><b>${esc(u.title)}</b> <small>(${esc(u.book)})</small><p>${esc(u.text)}</p></div>`)
+      .join("");
+    if (this.type === "iconic") {
+      const havePowers = actor.items.filter((i) => i.type === "power").map((i) => i.name);
+      const iconic = analyzeIconic(this.system, havePowers);
+      const line = (key, value) => (value ? info.push(`<li><b>${esc(game.i18n.localize(`MARVEL_MULTIVERSE.Iconic.${key}`))}:</b> ${esc(value)}</li>`) : null);
+      line("CardOrigin", iconic.origin);
+      line("CardPowers", this.system.powers);
+      line("CardRestrictions", this.system.restrictions);
+      line("CardValue", String(iconic.value));
+    }
     const body = [
       info.length ? `<ul class="mm-card-info">${info.join("")}</ul>` : "",
       this.system.description ? `<div class="mm-card-text">${this.system.description}</div>` : "",
       this.system.effect ? `<div class="mm-card-text">${this.system.effect}</div>` : "",
+      updates,
     ].join("");
 
     await ChatMessage.create({

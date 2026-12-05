@@ -1,0 +1,91 @@
+<form class="{{cssClass}}" autocomplete="off">
+  <header class="sheet-header">
+    <div class="mm-styled-field -lg -img">
+      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}" />
+      <div class="mm-styled-input">
+        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sheet-tabs tabs mm-tabs -two" data-group="primary">
+    <a class="item" data-tab="attributes">{{localize "MARVEL_MULTIVERSE.Item.TabIconic"}}</a>
+    <a class="item" data-tab="effects">{{localize "MARVEL_MULTIVERSE.Sheet.TabEffects"}}</a>
+  </nav>
+
+  <section class="sheet-body">
+    <div class="tab flexcol -gap-sm" data-group="primary" data-tab="attributes">
+      {{!-- A conta do item: o que ele vale e o que custa --}}
+      <div class="mm-iconic-summary" role="group" aria-label="{{localize 'MARVEL_MULTIVERSE.Item.TabIconic'}}">
+        <p class="mm-iconic-value">{{iconic.valueText}}</p>
+        <p>{{iconic.costText}}</p>
+        {{#if iconic.originNote}}<p class="mm-iconic-note">{{iconic.originNote}}</p>{{/if}}
+        {{#if iconic.traitNote}}<p class="mm-iconic-note">{{iconic.traitNote}}</p>{{/if}}
+        {{#each iconic.problems as |problem|}}
+          <p class="mm-iconic-warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{problem}}</p>
+        {{/each}}
+      </div>
+
+      <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left" for="mm-iconic-origin-{{item.id}}"><span>{{localize "MARVEL_MULTIVERSE.Iconic.Origin"}}</span></label>
+        <div class="mm-styled-input">
+          <input type="text" id="mm-iconic-origin-{{item.id}}" name="system.origin" value="{{system.origin}}" data-dtype="String" list="mm-iconic-origins-{{item.id}}"/>
+          <datalist id="mm-iconic-origins-{{item.id}}">
+            {{#each iconic.originOptions as |origin|}}<option value="{{origin}}"></option>{{/each}}
+          </datalist>
+        </div>
+      </div>
+      <p class="mm-hint">{{localize "MARVEL_MULTIVERSE.Iconic.OriginHint"}}</p>
+
+      <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left" for="mm-iconic-ownership-{{item.id}}"><span>{{localize "MARVEL_MULTIVERSE.Iconic.Ownership"}}</span></label>
+        <div class="mm-styled-input">
+          <select id="mm-iconic-ownership-{{item.id}}" name="system.ownership">
+            {{selectOptions iconic.ownerships selected=system.ownership}}
+          </select>
+        </div>
+      </div>
+      <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left" for="mm-iconic-reliance-{{item.id}}"><span>{{localize "MARVEL_MULTIVERSE.Iconic.Reliance"}}</span></label>
+        <div class="mm-styled-input">
+          <select id="mm-iconic-reliance-{{item.id}}" name="system.reliance">
+            {{selectOptions iconic.reliances selected=system.reliance}}
+          </select>
+        </div>
+      </div>
+
+      <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left" for="mm-iconic-powers-{{item.id}}"><span>{{localize "MARVEL_MULTIVERSE.Iconic.Powers"}}</span></label>
+        <div class="mm-styled-input">
+          <textarea class="plain-text" id="mm-iconic-powers-{{item.id}}" name="system.powers" rows="4" data-dtype="String">{{system.powers}}</textarea>
+        </div>
+      </div>
+      <p class="mm-hint">{{localize "MARVEL_MULTIVERSE.Iconic.PowersHint"}}</p>
+
+      <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left" for="mm-iconic-restrictions-{{item.id}}"><span>{{localize "MARVEL_MULTIVERSE.Iconic.Restrictions"}}</span></label>
+        <div class="mm-styled-input">
+          <textarea class="plain-text" id="mm-iconic-restrictions-{{item.id}}" name="system.restrictions" rows="2" data-dtype="String">{{system.restrictions}}</textarea>
+        </div>
+      </div>
+      <p class="mm-hint">{{localize "MARVEL_MULTIVERSE.Iconic.RestrictionsHint"}}</p>
+      {{#if iconic.restrictionKinds.length}}
+        <ul class="mm-grant-chips mm-iconic-kinds">
+          {{#each iconic.restrictionKinds as |entry|}}
+            <li class="mm-chip{{#unless entry.known}} -warn{{/unless}}"><span>{{entry.text}}: {{entry.kind}}</span></li>
+          {{/each}}
+        </ul>
+      {{/if}}
+
+      <div class="mm-styled-field -fill">
+        <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Item.Description"}}</span></label>
+        <div class="mm-styled-input">
+          {{editor system.description target="system.description" button=false engine="prosemirror" collaborate=false editable=editable}}
+        </div>
+      </div>
+    </div>
+    <div class="tab effects" data-group="primary" data-tab="effects">
+      {{> "systems/mmrpg/templates/item/parts/item-effects.hbs"}}
+    </div>
+  </section>
+</form>

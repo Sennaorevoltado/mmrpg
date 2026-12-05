@@ -1,6 +1,27 @@
 {{!-- Combate: reservas, dano, cura, Foco, Karma, recuperação, descanso, defesas e ataques --}}
 <div class="mm-combat">
   <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Combat.Hint"}}</p>
+  {{!-- Manobra de equipe: o tipo e o nível que este personagem costuma usar, e o botão da reunião --}}
+  <div class="mm-styled-container mm-team-prefs">
+    <h3>{{localize "MARVEL_MULTIVERSE.Sheet.TeamManeuver"}}</h3>
+    <div class="mm-styled-container-body team-maneuver">
+      <select name="system.teamManeuver.special" class="mm-team-special" aria-label="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.specialLabel'}}">
+        <option value="" {{#unless system.teamManeuver.special}}selected{{/unless}}>{{localize "MARVEL_MULTIVERSE.TeamManeuver.specialStandard"}}</option>
+        {{#each teamManeuverSpecials as |group|}}
+          <optgroup label="{{group.label}}">
+            {{#each group.options as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}
+          </optgroup>
+        {{/each}}
+      </select>
+      <select name="system.teamManeuver.maneuverType" aria-label="{{localize 'MARVEL_MULTIVERSE.Sheet.TeamManeuver'}}" {{#if teamManeuverLocked}}disabled{{/if}}>
+        {{selectOptions teamManeuverTypes selected=system.teamManeuver.maneuverType blank=""}}
+      </select>
+      <select name="system.teamManeuver.level" aria-label="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.level'}}" {{#if teamManeuverLocked}}disabled{{/if}}>
+        {{selectOptions teamManeuverLevels selected=system.teamManeuver.level}}
+      </select>
+      <button type="button" class="mm-team-open-sheet" data-tooltip="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.openHint'}}"><i class="fa-solid fa-people-group"></i> {{localize "MARVEL_MULTIVERSE.TeamManeuver.open"}}</button>
+    </div>
+  </div>
   <div class="mm-pools">
     {{#each pools as |pool|}}
       <div class="mm-pool -{{pool.key}} -{{pool.state}}" data-pool="{{pool.key}}">
@@ -47,6 +68,23 @@
     {{/each}}
   </div>
   <p class="mm-note">{{focusLimitText}}</p>
+  {{#if exhaustionNote}}<p class="mm-note mm-exhausted-note">{{exhaustionNote}}</p>{{/if}}
+
+  {{!-- Como as reservas são calculadas: sozinhas pelas regras ou digitadas à mão --}}
+  <div class="mm-styled-container mm-pool-options">
+    <h3>{{localize "MARVEL_MULTIVERSE.Combat.PoolOptions"}}</h3>
+    <div class="mm-styled-container-body mm-pool-options-body">
+      <label class="mm-check">
+        <input type="checkbox" name="system.autoResources" {{checked system.autoResources}}/>
+        <span>{{localize "MARVEL_MULTIVERSE.Sheet.AutoResources"}}</span>
+      </label>
+      <p class="mm-note">{{autoHint}}</p>
+      <label class="mm-check">
+        <input type="checkbox" name="system.heroic" {{checked system.heroic}}/>
+        <span>{{localize "MARVEL_MULTIVERSE.Sheet.Heroic"}}</span>
+      </label>
+    </div>
+  </div>
 
   <div class="mm-styled-container">
     <h3>{{localize "MARVEL_MULTIVERSE.Combat.Pools"}}</h3>

@@ -1,8 +1,12 @@
+import { activateByKeyboard, linkLabels } from "../helpers/a11y.mjs";
 import { itemImage } from "../helpers/item-icons.mjs";
 import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
 import { legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_CHANGE_TYPES, FORM_KINDS, FORM_OTHER_STATS, FORM_RANK_MODES, formStatDefs, suggestedChangeKeys } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantLabel, parseGrantLabel } from "../helpers/grants.mjs";
+import { ruleUpdatesFor } from "../helpers/rule-updates.mjs";
+import { problemText } from "../helpers/sheet-data.mjs";
+import { analyzeIconic, originCovered, relianceTrait } from "../helpers/iconic.mjs";
 import { joinChanges, putChangeRows, splitChanges, takeChangeRows, takeStatFields, withBlankRow, withoutRow } from "../helpers/form-data.mjs";
 
 const { ItemSheet } = legacySheets();
@@ -16,7 +20,7 @@ const localize = (key) => game.i18n.localize(key);
 export class MarvelMultiverseItemSheet extends ItemSheet {
   /** Poderes, armas e origens têm mais campos: a janela deles já abre maior. */
   constructor(item, options = {}) {
-    const size = { power: [600, 680], weapon: [600, 680], origin: [520, 660], form: [580, 720] }[item?.type] ?? [520, 520];
+    const size = { power: [600, 680], weapon: [600, 680], origin: [520, 660], form: [580, 720], iconic: [560, 740] }[item?.type] ?? [520, 520];
     super(item, { width: size[0], height: size[1], ...options });
   }
 
@@ -67,6 +71,7 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
     context.attackKinds = Object.fromEntries(Object.entries(cfg.attackKinds).map(([key, label]) => [key, localize(label)]));
     context.attackEdgeModes = Object.fromEntries(Object.entries(cfg.edgeModes).map(([key, label]) => [key, localize(label)]));
     context.selectedElement = context.system.element;
+    context.ruleUpdates = ruleUpdatesFor(this.item);
 
     // O que uma Origem ou Ocupação concede (só leitura: vem do conteúdo importado).
     const label = (entry) => {
@@ -84,8 +89,59 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
       .filter((grant) => grant.text);
 
     if (this.item.type === "form") this._prepareFormContext(context);
+    if (this.item.type === "iconic") this._prepareIconicContext(context);
 
     return context;
+  }
+
+  /**
+   * A conta do item icônico (Valor de Poder, custo, origem nova, traço grátis, avisos) e as listas dos campos.
+   * @param {object} context
+   * @protected
+   */
+  _prepareIconicContext(context) {
+    const system = this.item.system;
+    const actor = this.item.actor;
+    const items = actor ? actor.items.contents : [];
+    const havePowers = items.filter((i) => i.type === "power").map((i) => i.name);
+    const haveOrigins = items.filter((i) => i.type === "origin").map((i) => i.name);
+    const info = analyzeIconic(system, havePowers);
+    const format = (key, data) => game.i18n.format(key, data);
+
+    let costText;
+    if (!info.owner) costText = localize("MARVEL_MULTIVERSE.Iconic.CostBorrowed");
+    else if (!actor) costText = format("MARVEL_MULTIVERSE.Iconic.CostLoose", { value: info.value });
+    else {
+      const overlapNote = info.overlap ? format("MARVEL_MULTIVERSE.Iconic.CostOverlap", { overlap: info.overlap }) : "";
+      costText = format("MARVEL_MULTIVERSE.Iconic.CostOwner", { cost: info.cost, actor: actor.name, overlapNote });
+    }
+    const trait = relianceTrait(info.reliance);
+    const kindLabel = (kind) => localize(`MARVEL_MULTIVERSE.Iconic.Restriction.${kind || "unknown"}`);
+
+    context.iconic = {
+      valueText: format("MARVEL_MULTIVERSE.Iconic.Value", { powers: info.powerCount, restrictions: info.restrictionCount, value: info.value }),
+      costText,
+      originNote:
+        info.owner && actor && info.origin && !originCovered(info.origin, haveOrigins)
+          ? format("MARVEL_MULTIVERSE.Iconic.OriginNew", { origin: info.origin })
+          : "",
+      traitNote: info.owner && trait ? format("MARVEL_MULTIVERSE.Iconic.FreeTrait", { trait }) : "",
+      problems: info.problems.map((problem) => {
+        const { code, ...detail } = problem;
+        return problemText({ code: `iconic${code.charAt(0).toUpperCase()}${code.slice(1)}`, item: this.item.name, ...detail });
+      }),
+      restrictionKinds: info.restrictions.map((r) => ({ text: r.text, kind: kindLabel(r.kind), known: !!r.kind })),
+      ownerships: {
+        owner: localize("MARVEL_MULTIVERSE.Iconic.OwnershipOption.owner"),
+        borrowed: localize("MARVEL_MULTIVERSE.Iconic.OwnershipOption.borrowed"),
+      },
+      reliances: {
+        "": localize("MARVEL_MULTIVERSE.Iconic.RelianceOption.none"),
+        tech: localize("MARVEL_MULTIVERSE.Iconic.RelianceOption.tech"),
+        magic: localize("MARVEL_MULTIVERSE.Iconic.RelianceOption.magic"),
+      },
+      originOptions: [...new Set([...haveOrigins, ...(game.items?.filter?.((i) => i.type === "origin").map((i) => i.name) ?? [])])].sort(),
+    };
   }
 
   /**
@@ -185,8 +241,10 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
   /** @override */
   activateListeners(html) {
     super.activateListeners(html);
-    if (!this.isEditable) return;
     const root = rootOf(html);
+    linkLabels(root, `mm-${this.appId}`);
+    if (!this.isEditable) return;
+    activateByKeyboard(root);
 
     root.addEventListener("click", (event) => this._onSheetClick(event));
 

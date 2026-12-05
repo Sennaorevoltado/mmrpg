@@ -140,7 +140,144 @@
     "TeamManeuver": {
       "offensive": "Offensive",
       "defensive": "Defensive",
-      "rally": "Rally"
+      "rally": "Rally",
+      "none": "No type",
+      "title": "Team maneuver",
+      "type": "Type",
+      "pickType": "Pick a type",
+      "level": "Level",
+      "levelOption": "{level} ({cost} Focus)",
+      "average": "Average Rank",
+      "maxLevel": "Highest level",
+      "members": "Members",
+      "caller": "called the team",
+      "remove": "Remove from the maneuver",
+      "joinWith": "Join with",
+      "join": "Join",
+      "gather": "Gather the team",
+      "activate": "Activate maneuver",
+      "cancel": "Call off the gathering",
+      "close": "Close",
+      "open": "Open",
+      "openHint": "Opens the team maneuver: pick a type and level, gather the members and activate.",
+      "costFocus": "{cost} Focus",
+      "costKarma": "1 Karma",
+      "costNone": "Cannot pay",
+      "costLocked": "Already used this battle",
+      "statusActive": "Maneuver activated.",
+      "statusCancelled": "Gathering called off.",
+      "gatherTitle": "Team maneuver: {type}, level {level}",
+      "gatherCall": "{name} calls the team. Anyone who wants to take part, open the window and join.",
+      "activatedTitle": "Team maneuver activated: {type}, level {level}",
+      "skipped": "Left out (did not pay or already used one this battle): {names}.",
+      "remindRound": "The effect lasts until the end of this round. Each member must be within 5 spaces of another member.",
+      "remindNoCombat": "There is no active combat: the system does not track the one-maneuver-per-battle limit or end the effect by itself.",
+      "payReason": "Team maneuver {type}, level {level}",
+      "refundReason": "Team maneuver not activated, cost refunded",
+      "effectName": "Team maneuver {type}, level {level}",
+      "noGm": "No Narrator is connected to apply the team maneuver.",
+      "notAllowed": "You cannot do that in this gathering.",
+      "alreadyIn": "{name} is already in the gathering.",
+      "closed": "The gathering has already ended.",
+      "cannotActivate": "The maneuver cannot be activated: {problems}.",
+      "noteMin": "The team needs at least {min} characters. Anyone who cannot pay the cost gets no benefits.",
+      "noteDistance": "Each member must be within 5 spaces of another member; the system does not check the distance.",
+      "noteRound": "It can only be activated at the start of a round, and each character takes part in only one maneuver per battle.",
+      "noteNoCombat": "Without an active combat, the one-maneuver-per-battle limit and the end of the effect do not work by themselves.",
+      "Problem": {
+        "closed": "the gathering has already ended",
+        "noType": "pick the maneuver type",
+        "fewMembers": "gather at least 2 characters",
+        "fewPayers": "fewer than 2 members can pay the cost",
+        "levelTooHigh": "the team's average Rank does not reach this level"
+      },
+      "Effect": {
+        "offensive1": "Every member who paid has an edge on any attack they make this round.",
+        "offensive2": "Every member who paid can reroll all their dice on any attack this round and keep the better result.",
+        "offensive3": "Every member who paid can turn their Marvel die into a Fantastic success on any attack roll this round against targets of equal or higher Rank.",
+        "defensive1": "Every member who paid has Damage Reduction 2 this round (already on the sheet, as an effect).",
+        "defensive2": "Every member who paid has Damage Reduction 4 this round (already on the sheet, as an effect).",
+        "defensive3": "Every member who paid has Damage Reduction 8 this round (already on the sheet, as an effect).",
+        "rally1": "All actions taken against team members have trouble this round.",
+        "rally2": "Every member who paid can make a recovery roll for either Health or Focus, as if they had spent a point of Karma.",
+        "rally3": "A single member who was killed or shattered in this battle is healed to at least Health 0 and Focus 0."
+      },
+      "specialLabel": "Team-specific maneuver",
+      "specialStandard": "Standard (pick type and level)",
+      "specialHeroes": "Hero teams",
+      "specialVillains": "Villain teams",
+      "specialOption": "{label} ({meta})",
+      "specialMeta": "{type}, level {level}",
+      "specialHint": "Optional: pick a maneuver from a specific team (X-Men, Spider-Verse, Avengers or Secret Wars) in place of the standard ones. The type and level become the maneuver's own.",
+      "gatherTitleSpecial": "Team maneuver: {name} ({team}), {type} level {level}",
+      "activatedTitleSpecial": "Team maneuver activated: {name} ({team}), {type} level {level}",
+      "payReasonSpecial": "Team maneuver {name}, level {level}",
+      "remindSpecial": "The duration is whatever the maneuver text says; the system does not track it. Each member must be within 5 spaces of another member.",
+      "remindOnce": "It can only be used once per adventure; the system does not track that.",
+      "assumedType": "The book does not give this maneuver's type; the system treats it as Offensive.",
+      "autoHint": "The system does part of this by itself on activation.",
+      "autoKarma": "Gained 1 Karma: {names}.",
+      "autoShared": "The First Family (team Karma) is on and turns itself off when the combat ends.",
+      "autoSharedNoCombat": "There is no active combat, so The First Family was not turned on. Turn the option on in the system settings if you want it.",
+      "autoFailed": "The system could not do the automatic part of this maneuver. Apply it by hand.",
+      "Special": {
+        "alpha-flight-need-a-hand": "Wolverine (Logan) makes a surprise appearance and fights alongside the team until the end of the fight. He is passing through on another mission and leaves right after.",
+        "exiles-outta-here": "If the team includes a Tallus, it sees the group is at a disadvantage and takes everyone back to the Crystal Palace on its own.",
+        "marauders-boarding-action": "Each member gets one extra move action this round, for free.",
+        "new-mutants-lessons-learned": "At the end of the adventure, each member ticks one extra box on the Schooling Advancement Chart. It only works once until the character gains a Rank.",
+        "x-factor-get-a-clue": "Each member has an Edge to search for clues or question people, for an hour or until they leave the neighborhood.",
+        "x-force-gloves-off": "Every damaging attack the members make this round leaves the target Bleeding, whatever the type of attack.",
+        "x-men-instant-comeback": "Meant for the Krakoan era (or any setting with resurrection): a member who died this battle is resurrected at the end of the round with full Health and Focus and all memories, and rejoins the team at once if there is a way (a Krakoan gate, say).",
+        "clones-no-youre-the-clone": "The teammates are clones of each other: any of them in the battle can swap places with another at once. Anyone attacking these heroes has Trouble this round. Only for clones of the same person, or a person and their clone.",
+        "daredevil-neighborhood-heroes": "Each member doubles their Swingline Speed this round.",
+        "deadpool-very-funny": "Each member gains the Wisecracker power until the end of the battle. Anyone who already has it can use it with an action instead of a reaction.",
+        "fantastic-four-worlds-greatest": "Each member has an Edge on Ego checks to influence people until the end of the battle.",
+        "human-torch-haul-them-in": "At the start of the turn this round, each member picks an enemy and moves it up to 5 spaces in any direction.",
+        "spider-army-summon-spider-help": "The team calls an absent Spider-Army member until the end of the battle. Their Rank must be equal to or lower than the number of team members. They have other urgent business and leave right after.",
+        "spider-society-summon-a-spider-leader": "The team calls Araña, Madame Web or Spider-Man 2099 until the end of the battle. The helper has other urgent business and leaves right after.",
+        "symbiotes-hive-minding": "Each member with a symbiote can copy, once, a power from another symbiote member during the rest of the battle.",
+        "web-warriors-life-and-destiny": "Only right after the initiative rolls: each member can use the Danger Sense power (act in the bonus round) even without having it.",
+        "inheritors-feeding-time": "This round, every use of the Leech Life power costs 0 Focus and any success with it counts as a Fantastic Success.",
+        "klyntar-better-together": "Until the end of the battle, whatever would trigger a reaction for a symbiote teammate can get a suitable reaction from any other symbiote teammate. Range is measured from whoever reacts.",
+        "maggia-our-thing": "1d6 more Maggia henchmen arrive to join the fight.",
+        "sinister-six-all-together-now": "Until the end of the battle, all members act on the initiative number of the member with the highest initiative. This does not put anyone in the bonus round without a Fantastic Success on initiative.",
+        "sinister-squadron-mirror-mirror": "The team summons, until the end of the fight, an other-universe duplicate of an enemy with the Heroic tag, but with the Villainous tag. Its Rank must be equal to or lower than the team member with the highest Rank. It is only passing through and leaves right after.",
+        "avengers-once-an-avenger": "The team calls Captain America (Steve Rogers) until the end of the fight. He is passing through on a more urgent mission and leaves right after.",
+        "champions-reaction-speed": "Each member gets one additional reaction this turn.",
+        "new-avengers-battle-suit-shuffle": "A teammate summons and puts on a battle armor from the headquarters (it replaces the one they already wear). They take no actions this round and, at its end, wear the new armor.",
+        "shield-calling-in-big-backup": "A Helicarrier appears and hovers over the battle on the heroes' side. At the end of each round, it attacks every enemy in sight with one of its weapons.",
+        "thunderbolts-justice-like-lightning": "Each member gains 1 Karma point, even if they normally have none.",
+        "ultimates-1610-the-ultimate-betrayal": "One of the team's enemies, chosen by the Narrator, is revealed to be an impostor and helps the team until the end of the fight. They leave right after, to keep up the ruse.",
+        "ultimates-616-big-blue-marvel": "The team calls Blue Marvel until the end of the fight. He is passing through on a more urgent mission and leaves right after.",
+        "ultimates-6160-a-way-out": "All members teleport back to the team's headquarters at once.",
+        "west-coast-avengers-sky-cycling": "The team summons a group of Sky-Cycles, one for each member.",
+        "black-order-enter-thanos": "The team calls Thanos until the end of the fight. He teleports in to join and leaves right after. If the team wins, Thanos knocks one member out with a bolt for wasting his time on such trifles.",
+        "dark-avengers-void-where-prohibited": "The team calls Sentry until the end of the fight. He flies in but refuses to attack anyone directly, and leaves right after.",
+        "hydra-cut-off-one-head": "For each Hydra agent defeated so far in this battle, the team calls two new Hydra agents.",
+        "masters-of-evil-zemo-returns": "The team calls Baron Helmut Zemo until the end of the fight. He teleports in and leaves right after. If the team is not one of Zemo's own and wins, the members owe him a favor.",
+        "fantastic-four-the-first-family": "For the rest of the battle, a member with no Karma can spend 1 Karma point from another team member.",
+        "fantastic-four-first-steps": "The next time each member activates a power, they do not pay Focus for it.",
+        "future-foundation-science": "For the rest of the battle, each member has an Edge on Logic checks made outside combat.",
+        "guardians-who-can-it-be-now": "The team creates a distraction: all opponents have Trouble this round.",
+        "illuminati-hard-choices": "The team picks any level 1 or 2 defensive maneuver and uses it now.",
+        "secret-wars-heroes-all-together-now": "For the rest of the battle, everyone counts as a teammate for the Help Teammate reaction.",
+        "thor-corps-krakadoom": "This turn, the members use the Elemental Barrage (Electricity) power for free, after paying the maneuver's Focus. Anyone who does so has an Edge on that power's Ego check.",
+        "annihilation-wave-swarm": "The members pick one of them and give up the round's standard action in that member's favor. The chosen one gains 1 Karma per action given up, up to a maximum equal to their Rank.",
+        "cabal-justify-the-means": "The team picks any level 1 or 2 offensive maneuver and uses it now.",
+        "frightful-four-evil-plan": "For the rest of the battle, every member can use, on any Logic check, the highest Logic among the conscious, present members.",
+        "secret-wars-villains-strange-bedfellows": "For the rest of the battle, everyone counts as a teammate for the Help Teammate reaction."
+      }
+    },
+    "RuleUpdate": {
+      "title": "Updated rule",
+      "webbing": {
+        "book": "Spider-Verse, ch. 10",
+        "text": "The TN to escape or break webbing is 16 (not 20). The caster can spend extra actions (standard or reaction) to reinforce it: each adds +2 to the TN, up to 22. Re-entangling a target that is already entangled needs 10, and a reaction can be used to entangle again right away. All webbing lasts 1 hour, replacing Webtrapping's 15 minutes per Rank. Anyone with Melee Weapons and a ready Sharp weapon has Edge to break it."
+      },
+      "thrownShield": {
+        "book": "Secret Wars and Avengers",
+        "text": "A shield thrown with a Shield Bearer power returns at the start of the thrower's next turn. Until then, the character cannot use other Shield Bearer powers or enjoy the shield's benefit."
+      }
     },
     "SheetLabels": {
       "Actor": "Marvel Multiverse: character sheet",
@@ -163,7 +300,9 @@
       "edgeApplied": "Edge",
       "troubleApplied": "Trouble",
       "kept": "kept",
-      "discarded": "discarded"
+      "discarded": "discarded",
+      "initiativeFantastic": "Fantastic initiative: acts in the bonus round, before combat begins.",
+      "initiativeSupreme": "Ultimate Fantastic (6M6): on top of the bonus round, may turn the Marvel die to an M on a single action check during that round."
     },
     "Karma": {
       "Edge": "Karma: Edge",
@@ -269,6 +408,7 @@
       "Codename": "Codename",
       "TeamManeuver": "Team Maneuver",
       "DamageReduction": "Damage Reduction",
+      "QuickActions": "Quick actions",
       "DamageReductionShort": "DR",
       "Speed": "Speed",
       "SpeedAuto": "Calculated by the rules: {auto}",
@@ -323,7 +463,6 @@
       "Items": "Items",
       "DropOccupation": "Drag an occupation here",
       "DropOrigin": "Drag an origin here",
-      "TabBuild": "Build",
       "TabCombat": "Combat",
       "TabConditions": "Conditions",
       "TabHistory": "History",
@@ -333,12 +472,15 @@
       "AutoResources": "Calculate Health, Focus, Karma and Run automatically",
       "AutoResourcesHint": "Health = Resilience × {mult}, Focus = Vigilance × {mult}, Karma = Rank (heroes only), Run = 5 + 1 per 5 Agility. Turn off to type them by hand.",
       "Heroic": "Hero (has Karma)",
-      "Max": "max."
+      "Max": "max.",
+      "HighConcept": "High concept",
+      "RankCap": "Rank cap",
+      "Iconic": "Iconic items"
     },
     "Icons": {
       "Button": "Apply default icons",
-      "Hint": "Gives the system's default icon to every world item that has no image. Images you picked are left alone.",
-      "Nothing": "Every item already has an image.",
+      "Hint": "Gives every world item the default icon for its name (Flight, Soldier, Shield...), or for its power set, category or type. It covers items with no image and items still using an older default icon. Images you picked are left alone.",
+      "Nothing": "No item needs a new icon: each one already has the right default icon or an image of your own.",
       "Done": "Icons applied to {count} items.",
       "Failed": "Could not apply the icons: {error}",
       "OnlyGM": "Only the Game Master can apply the default icons."
@@ -346,9 +488,9 @@
     "Import": {
       "Button": "Import content",
       "Title": "Import content",
-      "Confirm": "Import {count} items from \"{file}\" into this world? Items that already exist are skipped.",
+      "Confirm": "Import {count} items from \"{file}\" into this world? Items that already exist are not duplicated or replaced: they only get the fields that are empty.",
       "Running": "Importing content... this can take a moment.",
-      "Done": "Import finished: {created} created, {skipped} skipped.",
+      "Done": "Import finished: {created} created, {updated} completed, {skipped} unchanged.",
       "NotContent": "This file is not a content file for this system.",
       "BadFile": "Could not read the file: {error}",
       "Empty": "The file has no items to import.",
@@ -363,7 +505,8 @@
         "occupation": "Occupations",
         "weapon": "Weapons",
         "item": "Gear",
-        "form": "Forms"
+        "form": "Forms",
+        "iconic": "Iconic items"
       }
     },
     "Form": {
@@ -415,6 +558,7 @@
       "ChangeRemove": "Remove change",
       "ChangeKey": "Field",
       "ChangeValue": "Value",
+      "ChangeKind": "Change type",
       "ChangeType": {
         "add": "Add",
         "multiply": "Multiply",
@@ -511,7 +655,8 @@
       "FocusVariable": "Variable cost (asks when used)",
       "MinRank": "Minimum Rank",
       "Narrative": "Narrative power (GM decides)",
-      "SpecialTraining": "Special training"
+      "SpecialTraining": "Special training",
+      "TabIconic": "Iconic item"
     },
     "FantasticSupreme": "Supreme Fantastic (6, M, 6)",
     "Condition": {
@@ -553,11 +698,35 @@
       },
       "stunned": {
         "name": "Stunned",
-        "text": "No actions; all attacks against it have Edge; concentration powers end. Lasts 1 round unless stated otherwise."
+        "text": "Concentration powers end. Trouble on standard actions and reactions and no movement actions (it can still use powers that take a standard action or reaction). Attacks against it have Edge. Lasts 1 round unless stated otherwise."
       },
       "surprised": {
         "name": "Surprised",
         "text": "Does not act in the bonus round; whoever surprised it has Edge on attacks for one round."
+      },
+      "asleep": {
+        "name": "Asleep",
+        "text": "Can take no actions. All defenses are 10 and melee attacks hit automatically. Anyone can wake them with a standard action (shaking, shouting). If forced asleep and in real danger, they try to wake on their own turn, once per round: a Challenging test with the ability they used to resist (Resilience against drugs, Vigilance against magic), with Edge if someone tried to wake them."
+      },
+      "corroding": {
+        "name": "Corroding",
+        "text": "Burned by corrosive chemicals such as acid: loses 5 Health at the end of each of their turns, adding to Ablaze and Bleeding (Damage Reduction blocks 5 per level, in total). Lasts until death or until it ends; washing with plenty of water removes the corrosive."
+      },
+      "exhausted": {
+        "name": "Exhausted",
+        "text": "Trouble on all actions. Adds +5 per level to the Focus cost of every power that costs Focus, and that extra ignores the normal per-use spending limit. Each level is 24 more hours awake (or another exhausting influence). Ends with a good night's sleep."
+      },
+      "frightened": {
+        "name": "Frightened",
+        "text": "Immediately makes an Ego action check against TN 13. Fail: fear paralyzes them for 1 round. Success: they use their standard and move actions to flee the source of fear at top speed for 1 round. Fantastic success: no longer frightened and acts normally, even reacting to what scared them."
+      },
+      "infected": {
+        "name": "Infected",
+        "text": "Has a disease; effects, incubation, cure and duration vary. When exposed, makes a Resilience check (no action) against the infection's TN, default 12; a Fantastic success gives immunity to that disease for a day. Airborne: within 3 spaces of the source; by contact: a melee attack that deals at least 1 damage. Characters who don't breathe can't catch airborne infections; holding breath takes a standard action or reaction and a Resilience TN 10 check at the start of each turn. Common cold: Trouble on all actions, and after a good night's rest a Resilience TN 12 check (cured on success; on failure TN −1 per day)."
+      },
+      "poisoned": {
+        "name": "Poisoned",
+        "text": "At the start of each of their turns, makes a Resilience action check against TN 18 (no action). Fail: loses 1 Health. Success: fine this turn. Fantastic success: the poison leaves the body. Antidotes, activated charcoal (if ingested) and certain powers cure it; Healing Factor restores the lost point; if it hasn't killed them in 24 hours, the body clears it."
       },
       "unconscious": {
         "name": "Unconscious",
@@ -616,7 +785,9 @@
       "recoveryOk": "{name} recovered {amount} {pool}.",
       "restReason": "rest: {rest} h light, {sleep} h sleep",
       "rested": "{name} rested and recovered {amount} Health and Focus. Karma returned: {karma}.",
-      "noActions": "No actions in this condition."
+      "noActions": "No actions in this condition.",
+      "exhaustedExtra": "Exhausted +{extra}",
+      "exhaustedEnded": "The exhaustion ended."
     },
     "Settings": {
       "battleMultiplier": {
@@ -628,8 +799,8 @@
         "hint": "The book text says Marvel die × Rank, but the book's own example adds the test ability (6 × 4 + 3 = 27). On: adds it, like the example. PENDING VALIDATION."
       },
       "turnEndDamage": {
-        "name": "Ablaze and Bleeding damage at end of turn",
-        "hint": "When a turn ends in combat, applies 5 Health damage per condition, minus 5 per level of Damage Reduction. PENDING VALIDATION: the book does not say whether the protection applies per condition or in total (here: in total)."
+        "name": "Condition damage at end of turn",
+        "hint": "When a turn ends in combat, applies 5 Health damage per condition (Ablaze, Bleeding, Corroding), minus 5 per level of Health Damage Reduction across all conditions combined (rule from the X-Men, Secret Wars and Avengers expansions: Sturdy 2 blocks up to 10 points per turn)."
       },
       "sharedKarma": {
         "name": "The First Family (team Karma)",
@@ -647,16 +818,7 @@
       "Import": "Import character (JSON)"
     },
     "Build": {
-      "Title": "Build",
       "Points": "Ability points",
-      "PointsLine": "{spent} of {allowed} spent",
-      "Powers": "Power choices",
-      "Traits": "Traits chosen",
-      "Of": "{used} of {allowed}",
-      "AbilityCap": "Ability cap at this Rank: {cap}",
-      "Thematic": "Thematic bonus: +{bonus} (uses {sets} set(s))",
-      "OK": "All good: no problems found.",
-      "Check": "Check",
       "Level": {
         "error": "Error",
         "warn": "Check",
@@ -671,7 +833,13 @@
         "traitsOver": "Traits chosen: {used}; the limit is {allowed}.",
         "prereq": "{power}: missing {kind} {value}.",
         "prereqManual": "{power}: check by hand: {value}",
-        "specialTraining": "{power} ({set}): Special Training only allows Martial Arts, Melee Weapons, Ranged Weapons, Shield Bearer, Tactics and marked basic powers."
+        "specialTraining": "{power} ({set}): Special Training only allows Martial Arts, Melee Weapons, Ranged Weapons, Shield Bearer, Tactics and marked basic powers.",
+        "originsOver": "Origins: {used}; the limit is {allowed} (more only with the Extraordinary Origin trait).",
+        "occupationsOver": "Occupations: {used}; the limit is {allowed} (more only with the Extra Occupation trait).",
+        "iconicNoPowers": "{item}: the iconic item gives no powers.",
+        "iconicTooManyRestrictions": "{item}: has {count} restrictions; the maximum is 3.",
+        "iconicRepeatedKind": "{item}: more than one {restriction} restriction (only Obvious may repeat).",
+        "iconicDuplicatePower": "{item}: the power {name} appears more than once."
       },
       "Kind": {
         "rank": "Rank",
@@ -681,26 +849,16 @@
         "trait": "the trait",
         "origin": "the origin"
       },
-      "Extra": "Options",
-      "PowerTraitSwaps": "Power choices swapped for traits",
-      "ExtraPoints": "Extra ability points",
-      "OriginsOccupations": "Choices",
       "Origins": "Origins",
       "Occupations": "Occupations",
       "TraitsTags": "Traits and tags",
-      "Add": "Add",
-      "Choose": "Choose...",
       "NoWorld": "No item of this kind in the world. The GM imports the content in the Items tab (Import content button).",
-      "Library": "Library",
       "Search": "Search powers",
       "AllSets": "All sets",
       "OnlyAvailable": "Only available",
       "Available": "Can choose",
       "Missing": "Missing: {list}",
       "Have": "Already has",
-      "Narrative": "Narrative (only the Narrator grants)",
-      "NoMatches": "No power found.",
-      "Cost": "Cost",
       "Granted": "granted"
     },
     "Combat": {
@@ -736,7 +894,9 @@
         }
       },
       "Pools": "Recovery",
-      "AmountShort": "Qty."
+      "AmountShort": "Qty.",
+      "PoolOptions": "Pool calculation",
+      "ExhaustedNote": "Exhausted (level {level}): powers that cost Focus cost +{extra} Focus, and that extra ignores the limit above."
     },
     "Conditions": {
       "Title": "Conditions",
@@ -745,7 +905,12 @@
       "Active": "Active now",
       "EndTurn": "End-of-turn damage: {amount}",
       "Toggle": "Turn on or off",
-      "Hint": "Conditions also toggle from the token's status icons. Unconscious, Killed, Demoralized and Shattered turn on by themselves when Health or Focus reach the limit."
+      "Hint": "Conditions also toggle from the token's status icons. Unconscious, Killed, Demoralized and Shattered turn on by themselves when Health or Focus reach the limit.",
+      "Check": "Roll check: {ability} (TN {tn})",
+      "Level": "Level {level} (+{extra} Focus)",
+      "LevelUp": "Raise one level (24 more hours of exhaustion)",
+      "LevelDown": "Lower one level (at 0 the condition ends)",
+      "TurnStart": "{name} is {condition}: at the start of the turn, make a {ability} check against TN {tn} (no action). The Conditions tab has the check button."
     },
     "RollOptions": {
       "title": "Roll with options",
@@ -770,48 +935,55 @@
       "buttonCreate": "Create character",
       "buttonUp": "Rank up",
       "buttonComplete": "Finish building",
-      "buttonHint": "Opens the build assistant: Rank, abilities, powers, traits and tags.",
-      "title": "Build: {name}",
+      "buttonHint": "Opens the Character Builder: concept and Rank, origin, occupation, traits and tags, abilities, powers and personal data.",
+      "title": "Character Builder: {name}",
       "step": {
-        "rank": "Rank and origin",
-        "points": "Abilities",
+        "concept": "Concept & Rank",
+        "origin": "Origin",
+        "occupation": "Occupation",
+        "traits": "Traits & Tags",
+        "abilities": "Abilities",
         "powers": "Powers",
-        "traits": "Traits and tags",
+        "personal": "Personal Data",
         "review": "Review"
       },
       "stepTitle": {
-        "rank": "Rank and start",
-        "points": "Ability points",
-        "powers": "Power picks",
-        "traits": "Traits and tags",
-        "review": "Review and confirm"
+        "concept": "Concept & Rank",
+        "origin": "Origin",
+        "occupation": "Occupation",
+        "traits": "Traits & Tags",
+        "abilities": "Abilities",
+        "powers": "Powers",
+        "personal": "Personal Data",
+        "review": "Review"
       },
       "stepHint": {
-        "rank": "Pick the target Rank. Each Rank gives 5 ability points, 4 power picks and 1 trait.",
-        "points": "Spend the points: {points} in total for Rank {rank}. Each ability goes from -3 up to {cap}.",
-        "powers": "Tick the powers. The list follows the book's power sets; blocked ones show what is missing.",
-        "traits": "Tick the trait (1 per Rank). Tags do not use a pick.",
-        "review": "Check what will change. Nothing is saved until you confirm."
+        "concept": "Rank sets every budget: 5 ability points, 4 power picks and 1 trait pick per Rank; scores are capped at 3 + Rank (Core Rulebook, pp. 44-49).",
+        "origin": "The origin says where the powers come from and grants traits and tags. A character has one origin; more only with the Extraordinary Origin trait.",
+        "occupation": "The occupation is what the character does for a living and grants traits and tags. A character has one occupation; more only with the Extra Occupation trait.",
+        "traits": "Traits have a rules effect and use the extra picks ({traits} at Rank {rank}); tags are narrative only and cost nothing. What the origin and occupation give comes free.",
+        "abilities": "Scores start at 0. Lowering one below 0 (down to -3) gives points back. That is {points} points at Rank {rank}, and each score goes up to {cap}.",
+        "powers": "Pick powers from any set; blocked ones show what is missing. Using fewer sets than your Rank gives bonus picks (thematic bonus).",
+        "personal": "Details that barely touch the rules but bring the character to life (Core Rulebook, p. 47). Nothing is final: you can change it later in the Biography tab.",
+        "review": "Check what will change. Nothing is saved until you conclude."
       },
-      "rankTarget": "Target Rank",
       "rankSame": "The Rank stays the same: this only finishes the build.",
       "grantsHint": "The origin and occupation grant these items (they do not use picks):",
-      "was": "was",
       "willChange": "What will change",
       "nothing": "Nothing to change yet.",
       "leftPoints": "{n} ability points left.",
       "leftPowers": "You can still pick {n} power(s).",
       "leftTraits": "You can still pick {n} trait(s).",
-      "leftoversHint": "You can confirm like this: what is left waits for later (open the assistant again).",
-      "blocked": "There are errors above: fix them before confirming.",
+      "leftoversHint": "You can conclude like this: what is left waits for later (open the Builder again).",
+      "blocked": "There are errors above: fix them before concluding.",
       "cancel": "Cancel",
       "back": "Back",
       "next": "Next",
-      "finish": "Confirm",
+      "finish": "Conclude",
       "picked": "Picked",
       "narrativeFree": "Narrative (does not use a pick)",
-      "notOwner": "Only whoever controls the character can use the assistant.",
-      "noApi": "This Foundry version lacks the window the assistant needs. Use Free edit.",
+      "notOwner": "Only whoever controls the character can use the Builder.",
+      "noApi": "This Foundry version lacks the window the Builder needs. Use Free edit.",
       "done": "Build updated.",
       "someFailed": "{n} item(s) could not be created; see the console (F12).",
       "logRank": "Rank {from} → {to}",
@@ -821,12 +993,112 @@
       "logPowers": "powers: {list}",
       "logTraits": "traits: {list}",
       "logTags": "tags: {list}",
-      "lockedNote": "Build locked: Rank, abilities, powers, traits and tags change through the assistant.",
-      "freeEditOnNote": "Free edit on: the sheet edits everything directly, without the assistant.",
+      "lockedNote": "Build locked: Rank, abilities, powers, traits and tags change through the Builder.",
+      "freeEditOnNote": "Free edit on: the sheet edits everything directly, without the Builder.",
       "freeEdit": "Free edit",
       "freeEditOff": "Lock again",
       "freeEditHint": "Turns direct editing on (as before). Use it to fix mistakes or apply house rules.",
-      "freeEditOffHint": "Turns direct editing off: Rank, abilities, powers, traits and tags change only through the assistant."
+      "freeEditOffHint": "Turns direct editing off: Rank, abilities, powers, traits and tags change only through the Builder.",
+      "navLabel": "Builder steps",
+      "builtNote": "This character already has a build. Concluding again only adds what you pick; to remove or swap something, use Free edit on the sheet.",
+      "changeImage": "Change image",
+      "highConceptHint": "One sentence about who the hero is",
+      "noPicker": "Foundry's file picker is not available. Change the image by clicking it on the sheet.",
+      "discardTitle": "Discard your choices?",
+      "discardBody": "The Builder has choices that were not applied to {name} yet. Closing now throws them all away.",
+      "discardYes": "Discard and close",
+      "discardNo": "Keep editing",
+      "tilePoints": "Points",
+      "tilePowers": "Powers",
+      "tileTraits": "Traits",
+      "tileCap": "Cap",
+      "rankCap": "Rank cap",
+      "rankCapHint": "How far this hero goes (Spider-Man, 4; Captain Marvel, 6). The default is 6, the game's maximum. The target Rank never goes past it.",
+      "originNote": "Origins: {have} of {allowed}.",
+      "occupationNote": "Occupations: {have} of {allowed}.",
+      "noRoomOrigin": "No room for another (needs the Extraordinary Origin trait)",
+      "noRoomOccupation": "No room for another (needs the Extra Occupation trait)",
+      "search": "Search…",
+      "chipPointsLeft": "Points left",
+      "chipCap": "Cap",
+      "chipPicksLeft": "Picks left",
+      "chipTraitsLeft": "Traits left",
+      "colScore": "Score",
+      "colDef": "Defense",
+      "colDamage": "Base damage",
+      "damageHint": "Damage = Marvel die × multiplier + ability. Here the multiplier is the Rank, without power bonuses such as Mighty or Accuracy.",
+      "extraPoints": "Extra points",
+      "extraPointsHint": "Ability points an origin gives beyond the Rank (few do).",
+      "yourChoices": "Your choices",
+      "noPicks": "No power picked yet.",
+      "remove": "Remove",
+      "powersLine": "Picks: {base} (Rank) + {bonus} thematic bonus ({sets} power set(s) used). Powers chosen: {used}.",
+      "swapTraits": "Picks traded for traits",
+      "swapPoints": "Picks traded for ability points",
+      "swapHint": "If you do not want to use every power pick, trade the extras for traits or ability points, one for one (Core Rulebook, p. 67).",
+      "personalNote": "History, personality and distinguishing features live in the Biography tab.",
+      "budgetTraits": "Trait picks",
+      "budgetPowers": "Power picks",
+      "summaryBudget": "Budget",
+      "summaryScores": "Scores",
+      "runSpeed": "Run speed",
+      "navTraits": "{traits} trait(s) · {tags} tag(s)",
+      "checkOk": "Check: all good",
+      "checkWarn": "Check: {n} notice(s)",
+      "checkHint": "Opens the Builder on the Review step.",
+      "logRankCap": "Rank cap {cap}",
+      "logConcept": "name, image or concept",
+      "logPersonal": "{n} personal detail(s)",
+      "logSwaps": "pick trades and extra points"
+    },
+    "Iconic": {
+      "Origin": "Item origin",
+      "OriginHint": "The same list as character origins (Magic, High-Tech, Mythic: Asgardian, Special Training...).",
+      "Ownership": "Ownership",
+      "OwnershipOption": {
+        "owner": "Owner (spends power picks)",
+        "borrowed": "Borrowed (just uses it, spends nothing)"
+      },
+      "Reliance": "Reliance",
+      "RelianceOption": {
+        "none": "None",
+        "tech": "Technology (free Tech Reliance)",
+        "magic": "Magic (free Magic Item Reliance)"
+      },
+      "Powers": "Powers the item gives",
+      "PowersHint": "Separate with semicolons. A numbered power counts once per level (Mighty 3 counts 3). Example: Mighty 2; Healing Factor; Weapon (Range: Reach).",
+      "Restrictions": "Restrictions",
+      "RestrictionsHint": "Separate with semicolons. Three at most, one of each type (Access, Challenging, Unattached, Use) except Obvious. Example: Carried; Flashy.",
+      "Restriction": {
+        "access": "Access",
+        "challenging": "Challenging",
+        "obvious": "Obvious",
+        "unattached": "Unattached",
+        "use": "Use",
+        "unknown": "no type"
+      },
+      "Value": "Powers {powers} − restrictions {restrictions} = Power Value {value}",
+      "CostLoose": "Owning it costs {value} power pick(s), minus the powers the character already has (at least 1).",
+      "CostOwner": "Costs {actor} {cost} power pick(s){overlapNote}.",
+      "CostOverlap": " (already has {overlap} of the item's powers)",
+      "CostBorrowed": "Borrowed: spends no power picks, origin or trait.",
+      "OriginNew": "The origin {origin} is new to the character: they need the Extraordinary Origin trait.",
+      "FreeTrait": "Gives the {trait} trait for free; it does not count against trait picks.",
+      "Summary": "Value {value}",
+      "SummaryCost": "Value {value} · costs {cost}",
+      "Owner": "Owner",
+      "Borrowed": "Borrowed",
+      "None": "No iconic items.",
+      "Convert": "Convert to iconic item",
+      "ConvertHint": "This piece of gear is written as an iconic item (origin, powers, restrictions). Converting creates the iconic item and removes the gear item from the sheet.",
+      "Converted": "{name} is now an iconic item.",
+      "ConvertMissing": "{name} only points to {target}, which is neither on this sheet nor in the world.",
+      "ConvertFail": "{name} has no origin and powers in the iconic item format.",
+      "CardTitle": "Iconic item",
+      "CardOrigin": "Origin",
+      "CardPowers": "Powers",
+      "CardRestrictions": "Restrictions",
+      "CardValue": "Power Value"
     }
   },
   "TYPES": {
@@ -842,7 +1114,8 @@
       "origin": "Origin",
       "occupation": "Occupation",
       "power": "Power",
-      "form": "Form"
+      "form": "Form",
+      "iconic": "Iconic item"
     }
   }
 }

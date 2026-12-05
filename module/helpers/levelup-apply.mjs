@@ -1,5 +1,5 @@
 /**
- * Confirmar o assistente: grava o Rank e os atributos, cria os itens escolhidos (origem e ocupação
+ * Concluir o construtor: grava o nome, o Rank, os atributos e os dados pessoais, cria os itens escolhidos (origem e ocupação
  * concedem o resto, como ao soltar na ficha) e anota no histórico.
  */
 import { actorUpdates, draftChanges, hasChanges, itemsToAdd } from "./levelup.mjs";
@@ -11,12 +11,17 @@ const format = (key, data) => game.i18n.format(key, data);
 export function changesText(changes) {
   const parts = [];
   if (changes.rankTo !== changes.rankFrom) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logRank", { from: changes.rankFrom, to: changes.rankTo }));
+  if (changes.rankCap.to !== changes.rankCap.from) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logRankCap", { cap: changes.rankCap.to }));
+  if (changes.name || changes.img || changes.highConcept) parts.push(localize("MARVEL_MULTIVERSE.LevelUp.logConcept"));
   if (changes.abilities.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logAbilities", { n: changes.abilities.length }));
-  if (changes.origin) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logOrigin", { name: changes.origin }));
-  if (changes.occupation) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logOccupation", { name: changes.occupation }));
+  if (changes.origins.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logOrigin", { name: changes.origins.join(", ") }));
+  if (changes.occupations.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logOccupation", { name: changes.occupations.join(", ") }));
   if (changes.powers.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logPowers", { list: changes.powers.join(", ") }));
   if (changes.traits.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logTraits", { list: changes.traits.join(", ") }));
   if (changes.tags.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logTags", { list: changes.tags.join(", ") }));
+  if (changes.personal.length) parts.push(format("MARVEL_MULTIVERSE.LevelUp.logPersonal", { n: changes.personal.length }));
+  const swapped = changes.swaps.traits.to !== changes.swaps.traits.from || changes.swaps.points.to !== changes.swaps.points.from || changes.extraPoints.to !== changes.extraPoints.from;
+  if (swapped) parts.push(localize("MARVEL_MULTIVERSE.LevelUp.logSwaps"));
   return parts.join("; ");
 }
 
@@ -33,7 +38,7 @@ export async function applyDraft(actor, state, world, draft, { addItem } = {}) {
   const changes = draftChanges(state, world, draft);
   if (!hasChanges(changes)) return { applied: false, failed: [], changes };
 
-  // Rank e atributos primeiro: os pré-requisitos de Rank e o cálculo automático já enxergam o novo valor.
+  // Dados e atributos primeiro: os pré-requisitos de Rank e o cálculo automático já enxergam o novo valor.
   const updates = actorUpdates(state, draft);
   if (Object.keys(updates).length) await actor.update(updates);
 
@@ -43,7 +48,7 @@ export async function applyDraft(actor, state, world, draft, { addItem } = {}) {
     try {
       await add(id);
     } catch (err) {
-      console.warn("mmrpg | não foi possível criar um item do assistente", id, err);
+      console.warn("mmrpg | não foi possível criar um item do Construtor", id, err);
       failed.push(id);
     }
   }

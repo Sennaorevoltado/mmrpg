@@ -11,6 +11,8 @@
 /*  Números básicos                             */
 /* -------------------------------------------- */
 
+import { iconicBuild } from "./iconic.mjs";
+
 export const MIN_RANK = 1;
 export const MAX_RANK = 6;
 /** Mínimo de cada atributo. */
@@ -191,11 +193,12 @@ export function afterGain(value, max, amount) {
  *  - `dot`: perde essa Saúde no fim de cada turno;
  *  - `speed`: "half" (velocidade pela metade) ou "zero" (não se move);
  *  - `defenseTo10`: todas as defesas caem para 10;
- *  - `disadvantage`: Desvantagem em todos os testes;
+ *  - `disadvantage`: Desvantagem nos testes (Desmoralizado: todos; Atordoado: ação padrão e reação);
  *  - `noActions`: não faz ações;
  *  - `endsConcentration`: encerra poderes de concentração;
  *  - `auto`: ligada sozinha pela reserva (health/focus);
- *  - `end`: como acaba (texto curto do jogo).
+ *  - `focusSurcharge`: Foco somado ao custo de cada poder com custo de Foco, por nível da condição (Exausto);
+ *  - `check`: o teste que a condição pede (`ability`, `tn` fixa e `when`: "turnStart" avisa no começo do turno).
  */
 export const CONDITIONS = Object.freeze({
   ablaze: { img: "icons/svg/fire.svg", dot: 5 },
@@ -207,8 +210,17 @@ export const CONDITIONS = Object.freeze({
   pinned: { img: "icons/svg/anchor.svg", speed: "zero" },
   paralyzed: { img: "icons/svg/paralysis.svg", speed: "zero", noActions: true },
   prone: { img: "icons/svg/falling.svg" },
-  stunned: { img: "icons/svg/daze.svg", speed: "zero", noActions: true, endsConcentration: true },
+  // Regra nova (Spider-Verse, X-Men, Avengers, Secret Wars): Desvantagem em ação padrão e reação, sem ação de
+  // movimento; ainda usa poderes de ação padrão ou reação. O Livro Básico dizia "sem ações".
+  stunned: { img: "icons/svg/daze.svg", speed: "zero", disadvantage: true, endsConcentration: true },
   surprised: { img: "icons/svg/hazard.svg" },
+  // Condições novas (Spider-Verse, X-Men e Avengers). Os ícones são do próprio Foundry.
+  asleep: { img: "icons/svg/sleep.svg", speed: "zero", noActions: true, defenseTo10: true },
+  corroding: { img: "icons/svg/acid.svg", dot: 5 },
+  exhausted: { img: "icons/svg/downgrade.svg", disadvantage: true, focusSurcharge: 5 },
+  frightened: { img: "icons/svg/eye.svg", check: { ability: "ego", tn: 13 } },
+  infected: { img: "icons/svg/biohazard.svg", check: { ability: "res", tn: 12 } },
+  poisoned: { img: "icons/svg/poison.svg", check: { ability: "res", tn: 18, when: "turnStart" } },
   unconscious: { img: "icons/svg/unconscious.svg", speed: "zero", noActions: true, defenseTo10: true, endsConcentration: true, auto: "health" },
   shattered: { img: "icons/svg/degen.svg", speed: "zero", noActions: true, auto: "focus" },
   killed: { img: "icons/svg/skull.svg", speed: "zero", noActions: true, auto: "health" },
@@ -241,9 +253,9 @@ export function vitalConditions({ health, focus }) {
 }
 
 /**
- * Dano por condições no fim do turno (Em Chamas, Sangrando). Condições diferentes somam; a mesma não.
- * Cada nível de Redução de Dano de Saúde protege 5 pontos por turno. PENDENTE: o livro não diz se a
- * proteção vale por condição ou no total; aqui vale no total.
+ * Dano por condições no fim do turno (Em Chamas, Sangrando, Corroendo). Condições diferentes somam; a mesma não.
+ * Cada nível de Redução de Dano de Saúde protege 5 pontos por turno, no total das condições
+ * (X-Men, Secret Wars e Avengers: "Sturdy 2 protege de até 10 pontos de dano de condições por turno").
  * @param {Iterable<string>} statuses
  * @param {number} reduction
  */
@@ -260,17 +272,42 @@ export function turnEndDamage(statuses, reduction = 0) {
   return { amount: Math.max(0, total - 5 * Math.max(0, toInt(reduction))), raw: total, causes };
 }
 
+/** Nível máximo de Exausto que a ficha aceita (cada nível são 24 horas a mais acordado). */
+export const EXHAUSTION_MAX = 20;
+
+/**
+ * Nível de Exausto: 0 sem a condição; com ela, o número gravado na ficha, mas nunca menos de 1
+ * (a condição pode ser ligada pelo ícone do token, que não grava nível).
+ * @param {Iterable<string>} statuses
+ * @param {number} stored   `system.exhaustion` do personagem
+ */
+export function exhaustionLevel(statuses, stored = 0) {
+  if (!new Set(statuses).has("exhausted")) return 0;
+  return Math.min(EXHAUSTION_MAX, Math.max(1, toInt(stored)));
+}
+
+/**
+ * Foco somado ao custo de cada poder que custa Foco: 5 por nível de Exausto. Esse excesso ignora o limite
+ * de gasto por vez (Spider-Verse e Avengers: Webtrapping 10 + 15 = 25 com limite 20).
+ */
+export function focusSurcharge(statuses, stored = 0) {
+  return exhaustionLevel(statuses, stored) * CONDITIONS.exhausted.focusSurcharge;
+}
+
 /** Resumo do que as condições ativas fazem (para a ficha e para a rolagem). */
 export function conditionEffects(statuses) {
   const have = new Set(statuses);
-  const out = { speed: "normal", defenseTo10: false, disadvantage: false, noActions: false, endsConcentration: false, active: [] };
+  const out = { speed: "normal", defenseTo10: false, disadvantage: false, disadvantageFrom: [], noActions: false, endsConcentration: false, active: [] };
   for (const [key, rule] of Object.entries(CONDITIONS)) {
     if (!have.has(key)) continue;
     out.active.push(key);
     if (rule.speed === "zero") out.speed = "zero";
     else if (rule.speed === "half" && out.speed !== "zero") out.speed = "half";
     if (rule.defenseTo10) out.defenseTo10 = true;
-    if (rule.disadvantage) out.disadvantage = true;
+    if (rule.disadvantage) {
+      out.disadvantage = true;
+      out.disadvantageFrom.push(key);
+    }
     if (rule.noActions) out.noActions = true;
     if (rule.endsConcentration) out.endsConcentration = true;
   }
@@ -297,6 +334,9 @@ export function powerSetOf(power) {
   const raw = String(power?.powerSet ?? "").split(",")[0].trim();
   return raw || "Basic";
 }
+
+/** Os tipos de pré-requisito que `checkPrerequisites` aponta como faltando (cada um tem o seu texto em `Build.Kind.*`). */
+export const PREREQ_KINDS = Object.freeze(["rank", "power", "powerAny", "tag", "trait", "origin"]);
 
 /**
  * Confere os pré-requisitos de um poder contra o que o personagem tem.
@@ -351,6 +391,44 @@ export function thematicBonus(rank, setNames) {
 }
 
 /**
+ * Quantas origens e ocupações o personagem pode ter: uma de cada, mais uma por cópia do traço
+ * Extraordinary Origin (origem) e Extra Occupation (ocupação). Cada cópia do traço pode vir com uma nota
+ * entre parênteses, e conta mesmo se a origem ou a ocupação a concedeu.
+ * @param {Array<{name?: string}|string>} traits
+ * @returns {{origins: number, occupations: number}}
+ */
+export function backgroundSlots(traits = []) {
+  const base = (entry) => norm(String(entry?.name ?? entry ?? "").replace(/\s*\(.*\)\s*$/, ""));
+  const count = (name) => traits.filter((t) => base(t) === name).length;
+  return { origins: 1 + count("extraordinary origin"), occupations: 1 + count("extra occupation") };
+}
+
+/** Teto de Rank do personagem (o livro: "rank cap"): do Rank atual ao máximo do jogo; sem valor (vazio, nulo, texto), o máximo. */
+export function clampRankCap(cap, floor = MIN_RANK) {
+  const value = cap === null || cap === undefined || cap === "" ? MAX_RANK : toInt(cap, MAX_RANK);
+  return Math.min(MAX_RANK, Math.max(clampRank(floor), value));
+}
+
+/** Os códigos de problema que `buildReport` pode produzir (cada um tem o seu texto em `Build.Problem.*`). */
+export const BUILD_PROBLEM_CODES = Object.freeze([
+  "pointsOver",
+  "pointsLeft",
+  "abilityCap",
+  "abilityMin",
+  "powersOver",
+  "traitsOver",
+  "originsOver",
+  "occupationsOver",
+  "prereq",
+  "prereqManual",
+  "specialTraining",
+  "iconicNoPowers",
+  "iconicTooManyRestrictions",
+  "iconicRepeatedKind",
+  "iconicDuplicatePower",
+]);
+
+/**
  * Relatório de construção do personagem: pontos de atributo, cotas e problemas.
  *
  * @param {object} input
@@ -360,16 +438,22 @@ export function thematicBonus(rank, setNames) {
  * @param {Array<object>} input.traits                  `{ name, granted }` (granted: veio de origem/ocupação)
  * @param {string[]} [input.tags]
  * @param {string[]} [input.origins]
+ * @param {string[]} [input.occupations]
  * @param {number} [input.powerTraitSwaps=0]            Escolhas de poder trocadas por traço (+traço, -poder)
+ * @param {number} [input.powerPointSwaps=0]            Escolhas de poder trocadas por ponto de atributo (+ponto, -poder)
  * @param {number} [input.extraPoints=0]                Pontos de atributo extras (origem que sobe de Rank etc.)
+ * @param {Array<{name: string, system: object}>} [input.iconic]   Itens icônicos da ficha (veja `iconicBuild`): o dono gasta escolhas
+ *   de poder (o Valor de Poder do item, abatidos os poderes que já tem), soma a origem do item se ela for nova e ganha de graça o
+ *   traço de dependência (Tech Reliance ou Magic Item Reliance); o poder "Iconic Item: nome" de mesmo nome não conta de novo.
  */
-export function buildReport({ rank, abilities, powers = [], traits = [], tags = [], origins = [], powerTraitSwaps = 0, extraPoints = 0 }) {
+export function buildReport({ rank, abilities, powers = [], traits = [], tags = [], origins = [], occupations = [], powerTraitSwaps = 0, powerPointSwaps = 0, extraPoints = 0, iconic = [] }) {
   const r = clampRank(rank);
   const problems = [];
   const add = (level, code, data = {}) => problems.push({ level, code, ...data });
 
-  // Pontos de atributo.
-  const allowed = abilityPointsForRank(r) + toInt(extraPoints);
+  // Pontos de atributo: os do Rank, os extras e as escolhas de poder que viraram ponto (uma por uma).
+  const pointSwaps = Math.max(0, toInt(powerPointSwaps));
+  const allowed = abilityPointsForRank(r) + toInt(extraPoints) + pointSwaps;
   const spent = Object.values(abilities ?? {}).reduce((sum, v) => sum + toInt(v), 0);
   const left = allowed - spent;
   if (left < 0) add("error", "pointsOver", { by: -left });
@@ -381,17 +465,32 @@ export function buildReport({ rank, abilities, powers = [], traits = [], tags = 
     if (toInt(value) < MIN_ABILITY) add("error", "abilityMin", { ability: key, value: toInt(value) });
   }
 
-  // Poderes: cota (com bônus temático e trocas por traço).
-  const chosen = powers.filter((p) => !p.granted && !p.system?.narrative);
+  // Poderes: cota (com bônus temático e as trocas por traço e por ponto).
+  const traitSwaps = Math.max(0, toInt(powerTraitSwaps));
+  const owned = iconicBuild({ items: iconic, powers: powers.map((p) => p.name), origins, traits: traits.map((t) => t.name) });
+  const chosen = powers.filter((p) => !p.granted && !p.system?.narrative && !owned.represented.has(norm(p.name)));
   const { bonus, sets } = thematicBonus(r, chosen.map((p) => powerSetOf(p.system)));
-  const powerAllowed = powerSlotsForRank(r) + bonus - toInt(powerTraitSwaps);
-  const powerUsed = chosen.length;
+  const powerAllowed = powerSlotsForRank(r) + bonus - traitSwaps - pointSwaps;
+  const powerUsed = chosen.length + owned.picks;
   if (powerUsed > powerAllowed) add("error", "powersOver", { used: powerUsed, allowed: powerAllowed });
 
   // Traços: cota (os da origem e da ocupação não gastam).
-  const traitAllowed = traitSlotsForRank(r) + toInt(powerTraitSwaps);
-  const traitUsed = traits.filter((t) => !t.granted).length;
+  const traitAllowed = traitSlotsForRank(r) + traitSwaps;
+  const baseName = (t) => norm(String(t?.name ?? "").replace(/\s*\(.*\)\s*$/, ""));
+  const freeTraits = new Set(owned.freeTraits.map(norm));
+  const traitUsed = traits.filter((t) => !t.granted && !freeTraits.has(baseName(t))).length;
   if (traitUsed > traitAllowed) add("error", "traitsOver", { used: traitUsed, allowed: traitAllowed });
+
+  // Origens e ocupações: uma de cada, mais as que os traços Extraordinary Origin e Extra Occupation dão.
+  const slots = backgroundSlots(traits);
+  const originUsed = origins.length + owned.origins.length;
+  if (originUsed > slots.origins) add("warn", "originsOver", { used: originUsed, allowed: slots.origins });
+
+  // Itens icônicos: o que o item tem de errado pelas regras de construção do livro.
+  for (const entry of owned.entries) {
+    for (const { code, ...detail } of entry.problems) add("warn", `iconic${code.charAt(0).toUpperCase()}${code.slice(1)}`, { item: entry.name, ...detail });
+  }
+  if (occupations.length > slots.occupations) add("warn", "occupationsOver", { used: occupations.length, allowed: slots.occupations });
 
   // Pré-requisitos de cada poder.
   const have = {
@@ -425,10 +524,13 @@ export function buildReport({ rank, abilities, powers = [], traits = [], tags = 
 
   return {
     rank: r,
-    points: { allowed, spent, left },
+    points: { allowed, spent, left, fromPicks: pointSwaps, extra: toInt(extraPoints) },
     abilityCap: cap,
     powers: { allowed: powerAllowed, used: powerUsed, bonus, sets, base: powerSlotsForRank(r) },
-    traits: { allowed: traitAllowed, used: traitUsed },
+    traits: { allowed: traitAllowed, used: traitUsed, swaps: traitSwaps },
+    origins: { allowed: slots.origins, used: originUsed },
+    iconic: { picks: owned.picks, entries: owned.entries, origins: owned.origins, freeTraits: owned.freeTraits },
+    occupations: { allowed: slots.occupations, used: occupations.length },
     problems,
     ok: !problems.some((p) => p.level === "error"),
   };
@@ -454,13 +556,15 @@ export function powerFocusCost(system = {}) {
 
 /**
  * Pode gastar este Foco agora? Máximo de 5 x Rank por vez e nunca deixa o Foco abaixo de 1 de propósito.
+ * O `extra` (o acréscimo do Exausto) não conta no limite por vez, mas conta no piso: o Foco gasto de verdade é `amount + extra`.
  * @returns {{ok: boolean, reason?: "limit"|"low", limit?: number}}
  */
-export function canSpendFocus({ amount, rank, current }) {
+export function canSpendFocus({ amount, rank, current, extra = 0 }) {
   const a = Math.max(0, toInt(amount));
+  const e = Math.max(0, toInt(extra));
   const limit = focusSpendLimit(rank);
   if (a > limit) return { ok: false, reason: "limit", limit };
-  if (toInt(current) - a < 1) return { ok: false, reason: "low", limit };
+  if (toInt(current) - a - e < 1) return { ok: false, reason: "low", limit };
   return { ok: true, limit };
 }
 

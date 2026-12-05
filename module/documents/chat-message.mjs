@@ -1,5 +1,5 @@
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
-import { checkOutcome, evaluateTargets, parseDifficulty } from "../helpers/check.mjs";
+import { checkOutcome, defenseKeyFor, evaluateTargets, parseDifficulty } from "../helpers/check.mjs";
 import { confirmDialog, rootOf } from "../helpers/compat.mjs";
 import { damageOf, toInt, weaponMultiplier } from "../helpers/rules.mjs";
 import {
@@ -9,6 +9,7 @@ import {
   applyRetro,
   baseAction,
   bestDieIndex,
+  initiativeBonus,
   retroActions,
   retroBlockedReason,
   retroExpression,
@@ -19,6 +20,7 @@ import {
 import { karmaSpentOn, withKarmaSpent } from "../helpers/karma.mjs";
 import { askKarmaDie, askKarmaTarget } from "../helpers/karma-dialogs.mjs";
 import { karmaPlanOk, payKarma, planKarma } from "../helpers/vitals.mjs";
+import { openTeamManeuver } from "../helpers/team-maneuver-app.mjs";
 
 /** O grupo de dados {d6, dM, d6} de uma rolagem d616, ou null se não for uma. */
 export function d616Pool(roll) {
@@ -180,13 +182,14 @@ export function buildDamageCard({ attackerName, abilityName, abilityScore, typeN
  * @param {number} input.total                Total da rolagem agora
  * @param {boolean} [input.supreme]           Fantástico Supremo (6, M, 6): sucesso automático
  * @param {number|null} [input.difficulty]    NA pedida (ou nada)
- * @param {string} [input.abilityKey]         Atributo do ataque (a Defesa lida é a do mesmo atributo)
+ * @param {string} [input.abilityKey]         Atributo do ataque (a Defesa lida é a do mesmo atributo, salvo se `defenseKey` mandar outra)
+ * @param {string} [input.defenseKey]         Atributo da Defesa que o poder manda conferir (vazio: o do ataque)
  * @param {Array<{uuid: string, name: string}>} [input.targets]
  * @param {(uuid: string) => Actor|null} [input.resolve]
  * @param {(actor: Actor|null) => boolean} [input.canSeeDefense]  Quem vê o número da Defesa (o Narrador e o dono do alvo)
  * @returns {string}   HTML, ou "" se não há nada para mostrar
  */
-export function buildCheckBlock({ total, supreme = false, difficulty = null, abilityKey = "", targets = [], resolve = () => null, canSeeDefense = () => false }) {
+export function buildCheckBlock({ total, supreme = false, difficulty = null, abilityKey = "", defenseKey = "", targets = [], resolve = () => null, canSeeDefense = () => false }) {
   const i18n = game.i18n;
   const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
   const parts = [];
@@ -199,7 +202,7 @@ export function buildCheckBlock({ total, supreme = false, difficulty = null, abi
     parts.push(`<p class="mm-check-line ${success ? "-success" : "-fail"}"><span>${esc(i18n.format("MARVEL_MULTIVERSE.Check.difficulty", { na }))}</span> <b>${esc(result)}</b>${note}</p>`);
   }
 
-  const evaluated = abilityKey && targets?.length ? evaluateTargets({ total, supreme, abilityKey, targets, resolve }) : [];
+  const evaluated = abilityKey && targets?.length ? evaluateTargets({ total, supreme, abilityKey: defenseKeyFor(defenseKey, abilityKey, Object.keys(CONFIG.MARVEL_MULTIVERSE.abilities)), targets, resolve }) : [];
   if (evaluated.length) {
     const rows = evaluated.map((t) => {
       const state = t.hit === null ? "unknown" : t.hit ? "hit" : "miss";
@@ -258,6 +261,12 @@ export class ChatMessageMarvel extends ChatMessage {
   _enrichChatCard(html) {
     if (!html?.querySelectorAll) return;
 
+    // Cartão da reunião de manobra de equipe: só tem o botão que abre a janela.
+    if (this.getFlag("mmrpg", "teamManeuver")) {
+      this._enrichTeamCard(html);
+      return;
+    }
+
     this._enrichApplyButtons(html);
 
     const buttons = [...html.querySelectorAll("button.retroEdgeMode, button.damage, button.mm-karma-btn")];
@@ -300,6 +309,20 @@ export class ChatMessageMarvel extends ChatMessage {
   }
 
   /**
+   * Liga o botão "Abrir" do cartão da manobra de equipe.
+   * @param {HTMLElement} html
+   * @protected
+   */
+  _enrichTeamCard(html) {
+    for (const el of html.querySelectorAll("button.mm-team-open")) {
+      el.addEventListener("click", (event) => {
+        event.preventDefault();
+        openTeamManeuver({ messageId: this.id });
+      });
+    }
+  }
+
+  /**
    * Completa o cartão de uma rolagem d616: aviso de Fantástico, a conta da soma e o que cada dado já recebeu de Edge ou Trouble.
    * Todos veem isto, mesmo sem poder mexer nos botões.
    * @param {HTMLElement} html
@@ -324,6 +347,18 @@ export class ChatMessageMarvel extends ChatMessage {
         badge.textContent = i18n.localize(summary.supreme ? "MARVEL_MULTIVERSE.FantasticSupreme" : "MARVEL_MULTIVERSE.Fantastic");
         if (summary.supreme) badge.classList.add("-supreme");
         anchor.before(badge);
+      }
+    }
+
+    // Iniciativa Fantástica: lembra da rodada bônus; no 6M6, do dado Marvel que vira M (regra da Iniciativa Fantástica Suprema).
+    const bonus = this.getFlag("core", "initiativeRoll") ? initiativeBonus(summary) : null;
+    if (bonus && !html.querySelector(".mm-initiative-note")) {
+      const anchor = html.querySelector(".mm-roll-foot") ?? html.querySelector(".dice-total");
+      if (anchor) {
+        const note = document.createElement("div");
+        note.className = "mm-initiative-note";
+        note.textContent = i18n.localize(bonus === "supreme" ? "MARVEL_MULTIVERSE.Roll.initiativeSupreme" : "MARVEL_MULTIVERSE.Roll.initiativeFantastic");
+        anchor.before(note);
       }
     }
 
@@ -391,6 +426,7 @@ export class ChatMessageMarvel extends ChatMessage {
       supreme: summarizeD616(poolDice(pool)).supreme,
       difficulty: info.difficulty,
       abilityKey: isAttack ? info.ability : "",
+      defenseKey: isAttack ? info.defense : "",
       targets: isAttack && Array.isArray(info.targets) ? info.targets : [],
       resolve: (uuid) => {
         try {

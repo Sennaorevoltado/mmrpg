@@ -19,7 +19,8 @@ import { addImportButton, importContent } from "./module/helpers/importer.mjs";
 import { addIconsButton } from "./module/helpers/item-icons-apply.mjs";
 import { registerFormHooks, registerFormSettings } from "./module/helpers/form-hooks.mjs";
 import { registerRuleSettings, sharedKarmaEnabled, turnEndDamageEnabled } from "./module/helpers/settings.mjs";
-import { applyTurnEndDamage } from "./module/helpers/vitals.mjs";
+import { announceTurnStart, applyTurnEndDamage, clearStaleExhaustion } from "./module/helpers/vitals.mjs";
+import { cleanupManeuverEffects, registerTeamManeuverSocket } from "./module/helpers/team-maneuver-run.mjs";
 import { statusEffectDefs } from "./module/helpers/rules.mjs";
 import { MARVEL_MULTIVERSE } from "./module/config.mjs";
 // Modelos de dados e dados
@@ -77,6 +78,7 @@ Hooks.once("init", () => {
     tag: models.MarvelMultiverseTag,
     power: models.MarvelMultiversePower,
     form: models.MarvelMultiverseForm,
+    iconic: models.MarvelMultiverseIconic,
   };
 
   // Dado Marvel (dm) e rolagem d616.
@@ -174,19 +176,58 @@ function _configureFonts() {
 
 Hooks.once("ready", () => {
   Hooks.on("hotbarDrop", (bar, data, slot) => createItemMacro(data, slot));
+  registerTeamManeuverSocket();
 });
 
-// Fim do turno: Em Chamas e Sangrando tiram Saúde (só o Narrador ativo aplica, para não repetir).
-Hooks.on("combatTurnChange", async (combat, prior) => {
-  if (!turnEndDamageEnabled()) return;
-  const active = game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM;
-  if (!active || !prior?.combatantId) return;
-  const actor = combat.combatants.get(prior.combatantId)?.actor;
-  if (!actor) return;
+/** Só o Narrador ativo mexe nos efeitos da manobra de equipe, para não repetir. */
+const isActiveGM = () => (game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM);
+
+// A manobra de equipe defensiva dura uma rodada: quando a rodada muda, o efeito da anterior sai; quando o combate acaba, todos saem.
+Hooks.on("updateCombat", async (combat, changes) => {
+  if (!("round" in (changes ?? {})) || !isActiveGM()) return;
   try {
-    await applyTurnEndDamage(actor);
+    await cleanupManeuverEffects(combat);
   } catch (err) {
-    console.warn(`${SYSTEM_ID} | dano de fim de turno`, err);
+    console.warn(`${SYSTEM_ID} | efeitos da manobra de equipe`, err);
+  }
+});
+Hooks.on("deleteCombat", async (combat) => {
+  if (!isActiveGM()) return;
+  try {
+    await cleanupManeuverEffects(combat, { ended: true });
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | efeitos da manobra de equipe`, err);
+  }
+});
+
+// Fim do turno: Em Chamas, Sangrando e Corroendo tiram Saúde; começo do turno: avisa o teste do Envenenado
+// (só o Narrador ativo age, para não repetir).
+Hooks.on("combatTurnChange", async (combat, prior, current) => {
+  const active = game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM;
+  if (!active) return;
+  if (turnEndDamageEnabled() && prior?.combatantId) {
+    const actor = combat.combatants.get(prior.combatantId)?.actor;
+    try {
+      if (actor) await applyTurnEndDamage(actor);
+    } catch (err) {
+      console.warn(`${SYSTEM_ID} | dano de fim de turno`, err);
+    }
+  }
+  const next = combat.combatants.get(current?.combatantId)?.actor;
+  try {
+    if (next) await announceTurnStart(next);
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | aviso de início de turno`, err);
+  }
+});
+
+// Exausto desligado por fora da ficha (ícone do token): o nível gravado volta a 0.
+Hooks.on("deleteActiveEffect", async (effect, options, userId) => {
+  if (userId !== game.user?.id || ![...(effect.statuses ?? [])].includes("exhausted")) return;
+  try {
+    if (effect.parent?.documentName === "Actor") await clearStaleExhaustion(effect.parent);
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | nível de Exausto`, err);
   }
 });
 

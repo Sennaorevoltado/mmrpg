@@ -275,12 +275,12 @@ test("a Redução de Dano que deixa o multiplicador abaixo de 1 anula o dano, me
 /** O Handlebars escreve "=" como &#x3D;: o navegador mostra igual, o teste compara o texto que se lê. */
 const text = (html) => html.replaceAll("&#x3D;", "=");
 
-const base = { attackerName: "Herói", abilityName: "Corpo a Corpo", abilityScore: 4, typeName: "Saúde", damageType: "health", multiplier: 3 };
+const base = { attackerName: "Herói", abilityName: "Melee", abilityScore: 4, typeName: "Saúde", damageType: "health", multiplier: 3 };
 
 test("cartão de dano sem alvo mostra o dano e a conta", () => {
   const html = text(buildDamageCard({ ...base, marvelValue: 5, fantastic: false }));
   assert.match(html, /<span class="mm-damage-amount">19<\/span>/);
-  assert.match(html, /Dado Marvel 5 × 3 \+ Corpo a Corpo 4 = 19/);
+  assert.match(html, /Dado Marvel 5 × 3 \+ Melee 4 = 19/);
   assert.match(html, /data-amount="19"/);
   assert.match(html, /data-uuid=""/);
   assert.doesNotMatch(html, /mm-damage-badge/);
@@ -288,7 +288,7 @@ test("cartão de dano sem alvo mostra o dano e a conta", () => {
 
 test("cartão de dano mostra a Redução de Dano e o dobro do Fantástico", () => {
   const html = text(buildDamageCard({ ...base, marvelValue: 6, fantastic: true, targets: [{ uuid: "Actor.abc", name: "Capanga <b>", reduction: 1 }] }));
-  assert.match(html, /Dado Marvel 6 × 2 \(multiplicador 3 − Redução de Dano 1\) \+ Corpo a Corpo 4 = 16/);
+  assert.match(html, /Dado Marvel 6 × 2 \(multiplicador 3 − Redução de Dano 1\) \+ Melee 4 = 16/);
   assert.match(html, /Fantástico dobra o dano: 16 × 2 = 32/);
   assert.match(html, /<span class="mm-damage-amount">32<\/span>/);
   assert.match(html, /Fantástico ×2/);

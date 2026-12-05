@@ -1,9 +1,9 @@
 <form class="{{cssClass}}" autocomplete="off">
   <header class="sheet-header">
     <div class="mm-styled-field -lg -img">
-      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" />
+      <img class="profile-img" src="{{itemImg}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}" />
       <div class="mm-styled-input">
-        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
+        <input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Item.Name'}}"/>
       </div>
     </div>
   </header>
@@ -39,10 +39,10 @@
       <div class="mm-styled-field -fill">
         <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.Form.RankLabel"}}</span></label>
         <div class="mm-styled-input mm-rank-fields">
-          <select name="system.rank.mode">
+          <select name="system.rank.mode" aria-label="{{localize 'MARVEL_MULTIVERSE.Form.RankLabel'}}">
             {{selectOptions rankModes selected=system.rank.mode}}
           </select>
-          <input type="number" name="system.rank.value" value="{{system.rank.value}}" data-dtype="Number"/>
+          <input type="number" name="system.rank.value" value="{{system.rank.value}}" data-dtype="Number" aria-label="{{localize 'MARVEL_MULTIVERSE.Form.RankLabel'}}"/>
         </div>
       </div>
       <div class="mm-styled-field -fill">
@@ -155,11 +155,11 @@
         <ol class="mm-change-list">
           {{#each changeRows as |row|}}
             <li class="mm-change-row">
-              <input type="text" name="system.changes.{{row.index}}.key" value="{{row.key}}" list="mm-change-keys" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeKey'}}"/>
-              <select name="system.changes.{{row.index}}.type">
+              <input type="text" name="system.changes.{{row.index}}.key" value="{{row.key}}" list="mm-change-keys" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeKey'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Form.ChangeKey'}}"/>
+              <select name="system.changes.{{row.index}}.type" aria-label="{{localize 'MARVEL_MULTIVERSE.Form.ChangeKind'}}">
                 {{selectOptions @root.changeTypes selected=row.type}}
               </select>
-              <input type="text" name="system.changes.{{row.index}}.value" value="{{row.value}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeValue'}}"/>
+              <input type="text" name="system.changes.{{row.index}}.value" value="{{row.value}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.ChangeValue'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Form.ChangeValue'}}"/>
               <input type="hidden" name="system.changes.{{row.index}}.priority" value="{{row.priority}}"/>
               <a class="item-control change-remove" data-index="{{row.index}}" title="{{localize 'MARVEL_MULTIVERSE.Form.ChangeRemove'}}">
                 <i class="fas fa-trash"></i>
@@ -193,7 +193,7 @@
             {{/each}}
           </ul>
           <div class="mm-grant-add">
-            <input type="text" data-grant-input="{{section.field}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.GrantPlaceholder'}}"/>
+            <input type="text" data-grant-input="{{section.field}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Form.GrantPlaceholder'}}" aria-label="{{section.label}}"/>
             <button type="button" class="grant-add" data-field="{{section.field}}">
               <i class="fas fa-plus"></i> {{localize "MARVEL_MULTIVERSE.Form.GrantAdd"}}
             </button>

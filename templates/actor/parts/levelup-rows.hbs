@@ -1,0 +1,25 @@
+{{!-- Lista de escolha do Construtor (origens, ocupações, traços ou tags): busca e uma linha por item. --}}
+<div class="mm-lu-list-block" data-scope="{{scope}}">
+  <div class="mm-lu-filters">
+    <input type="search" class="mm-lu-search" placeholder="{{localize 'MARVEL_MULTIVERSE.LevelUp.search'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.search'}}"/>
+  </div>
+  {{#if rows.length}}
+    <ol class="mm-lu-rows">
+      {{#each rows as |row|}}
+        <li class="mm-lu-row -{{row.status}}" data-search="{{row.search}}" data-status="{{row.status}}">
+          <button type="button" class="mm-lu-pick" data-action="{{../action}}" data-kind="{{../kind}}" data-id="{{row.id}}" {{#if row.disabled}}disabled{{/if}} aria-pressed="{{#if row.picked}}true{{else}}false{{/if}}">
+            <img class="mm-lu-icon" src="{{row.img}}" alt="" loading="lazy"/>
+            <span class="mm-lu-info">
+              <strong class="mm-lu-name">{{row.name}}</strong>
+              {{#if row.grantsText}}<span class="mm-lu-desc">{{row.grantsText}}</span>{{/if}}
+            </span>
+            <span class="mm-lu-status">{{row.statusText}}</span>
+            <i class="fas {{#if row.picked}}fa-square-check{{else}}fa-square{{/if}} mm-lu-box"></i>
+          </button>
+        </li>
+      {{/each}}
+    </ol>
+  {{else}}
+    <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Build.NoWorld"}}</p>
+  {{/if}}
+</div>

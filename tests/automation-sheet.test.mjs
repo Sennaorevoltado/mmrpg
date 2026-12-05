@@ -439,7 +439,7 @@ test("o histórico mostra da linha mais nova para a mais antiga, com tipo e vari
 });
 
 /* -------------------------------------------- */
-/*  Construção e biblioteca                     */
+/*  Construção                                  */
 /* -------------------------------------------- */
 
 test("relatório de construção da ficha: pontos, cotas e problemas em português", async () => {
@@ -452,11 +452,11 @@ test("relatório de construção da ficha: pontos, cotas e problemas em portugu�
   assert.equal(report.points.spent, 7 + 5 + 2 + 1 + 1 + 2);
   const texts = report.messages.map((m) => m.text);
   assert.ok(texts.some((t) => /passam 3 ponto/.test(t)), texts.join(" | "));
-  assert.ok(texts.some((t) => /Corpo a Corpo está em 7.*teto 6/.test(t)));
+  assert.ok(texts.some((t) => /Melee está em 7.*teto 6/.test(t)));
   assert.ok(texts.some((t) => /Mighty 3: falta Rank 4/.test(t)));
   assert.ok(texts.some((t) => /Mighty 3: falta o poder Mighty 2/.test(t)));
   assert.equal(report.ok, false);
-  assert.equal(report.meters[0].over, true);
+  assert.ok(report.points.left < 0, "os pontos passam do limite");
 });
 
 test("a construção confere os atributos escolhidos, não os que uma forma ligada mudou", async () => {
@@ -470,27 +470,6 @@ test("a construção confere os atributos escolhidos, não os que uma forma liga
   const report = data.buildSummary(actor);
   assert.equal(report.points.spent, 15);
   assert.equal(report.problems.length, 0);
-});
-
-test("biblioteca de poderes: pré-requisitos, quem já tem e narrativos", async () => {
-  reset();
-  await Item.create({ name: "Mighty 1", type: "power", system: { powerSet: "Super-Strength" } });
-  await Item.create({ name: "Mighty 2", type: "power", system: { powerSet: "Super-Strength", minRank: 2, prereqPowers: ["Mighty 1"] } });
-  await Item.create({ name: "Mighty 4", type: "power", system: { powerSet: "Super-Strength", minRank: 4, prereqPowers: ["Mighty 3"] } });
-  await Item.create({ name: "Imortal", type: "power", system: { powerSet: "Narrative", narrative: true } });
-  await Item.create({ name: "Voo", type: "power", system: { powerSet: "Basic", focusCost: 2, focusVariable: true } });
-
-  const actor = hero({}, [{ name: "Mighty 1", type: "power", system: { powerSet: "Super-Strength" } }]);
-  const { rows, sets } = data.powerLibrary(actor);
-  const by = Object.fromEntries(rows.map((r) => [r.name, r]));
-  assert.equal(by["Mighty 1"].status, "have");
-  assert.equal(by["Mighty 2"].status, "ok");
-  assert.equal(by["Mighty 4"].status, "blocked");
-  assert.match(by["Mighty 4"].statusText, /Rank 4.*Mighty 3/);
-  assert.equal(by["Imortal"].status, "narrative");
-  assert.equal(by["Voo"].cost, "2+");
-  assert.deepEqual(sets.map((s) => s.label), ["Basic", "Super-Strength", "Narrative"].filter((l) => sets.some((s) => s.label === l)).sort((a, b) => sets.findIndex((s) => s.label === a) - sets.findIndex((s) => s.label === b)));
-  assert.ok(sets.length >= 3);
 });
 
 /* -------------------------------------------- */
@@ -582,7 +561,7 @@ test("aba Condições: o botão liga e desliga a condição", async () => {
   assert.ok(!actor.statuses.has("stunned"));
 });
 
-test("construção: escolher uma origem no seletor concede traços, tags e poderes sem gastar cotas", async () => {
+test("construção: adicionar uma origem do mundo concede traços, tags e poderes sem gastar cotas", async () => {
   reset();
   await Item.create({ name: "Weird Science", type: "trait" });
   await Item.create({ name: "Heroic", type: "tag" });
@@ -592,13 +571,7 @@ test("construção: escolher uma origem no seletor concede traços, tags e poder
     system: { traits: [{ name: "Weird" }, { name: "Tough" }], tags: [{ name: "Heroic" }], powers: [{ name: "Spider-Sense" }] },
   });
   const actor = hero();
-  const { root } = wire(actor);
-  const select = { value: origin.id };
-  const picker = { querySelector: (sel) => (sel === ".mm-pick-select" ? select : null) };
-  const add = new FakeElement({ tag: "button", classes: ["mm-pick-add"], dataset: { kind: "origin" } });
-  add.closest = (sel) => (sel === ".mm-pick-add" ? add : sel === ".mm-picker" ? picker : null);
-  root.fire("click", eventOn(add));
-  await settle();
+  await new MarvelMultiverseCharacterSheet(actor)._addWorldItem(origin.id, null);
 
   const names = (type) => actor.items.filter((i) => i.type === type).map((i) => i.name).sort();
   assert.deepEqual(names("origin"), ["Weird Science"]);
@@ -612,16 +585,11 @@ test("construção: escolher uma origem no seletor concede traços, tags e poder
   assert.equal(report.powers.used, 0, "poder da origem não gasta escolha");
 });
 
-test("biblioteca: o botão + cria o poder na ficha", async () => {
+test("adicionar um poder do mundo cria o poder na ficha", async () => {
   reset();
   const power = await Item.create({ name: "Mighty 1", type: "power", system: { powerSet: "Super-Strength" } });
   const actor = hero();
-  const { root } = wire(actor);
-  const row = { dataset: { id: power.id } };
-  const add = new FakeElement({ tag: "a", classes: ["lib-add"] });
-  add.closest = (sel) => (sel === ".lib-add" ? add : sel === ".mm-lib-row" ? row : null);
-  root.fire("click", eventOn(add));
-  await settle();
+  await new MarvelMultiverseCharacterSheet(actor)._addWorldItem(power.id, null);
   assert.deepEqual(actor.items.filter((i) => i.type === "power").map((i) => i.name), ["Mighty 1"]);
   assert.equal(data.buildSummary(actor).powers.used, 1);
 });
@@ -652,16 +620,18 @@ test("a ficha mostra as abas novas com os números calculados e sem texto vazand
   assert.match(html, /<strong>45<\/strong><small>\/ 60<\/small>/);
   assert.match(html, /M x 3 \+ 4/);
   assert.match(html, /Soco[\s\S]*Pistola \(Pistol\)/);
-  // Condições: Sangrando ligada, 14 botões.
-  assert.equal((html.match(/class="mm-condition-toggle"/g) ?? []).length, 14);
+  // Condições: Sangrando ligada, 20 botões.
+  assert.equal((html.match(/class="mm-condition-toggle"/g) ?? []).length, 20);
   assert.match(html, /mm-condition -on" data-condition="bleeding"/);
   assert.match(html, /Dano no fim do turno: 5/);
   // Histórico.
   assert.match(html, /mm-history-row -damage/);
-  // Construção e biblioteca.
-  assert.match(html, /15 de 15 gastos/);
-  assert.match(html, /data-key="mighty 1"/);
-  assert.match(html, /<option value="[^"]+">Estudante<\/option>/);
+  // Construção: a aba saiu; a barra do Construtor mostra a conferência.
+  assert.ok(!html.includes('data-tab="build"'), "sem aba Construção");
+  assert.match(html, /class="mm-levelup-check -ok"/, "construção sem avisos");
+  assert.ok(html.includes("Conferência: tudo certo"));
+  // Combate: como as reservas são calculadas.
+  assert.ok(html.includes('name="system.autoResources"') && html.includes('name="system.heroic"'));
 });
 
 test("ficha em modo manual mostra os campos de máximo digitáveis", async () => {
@@ -673,13 +643,6 @@ test("ficha em modo manual mostra os campos de máximo digitáveis", async () =>
   assert.match(html, /name="system.focus.max" value="12"/);
   assert.match(html, /name="system.karma.max" value="4"/);
   assert.ok(!html.includes("mm-max-auto"));
-});
-
-test("ficha sem itens no mundo explica como importar o conteúdo", async () => {
-  reset();
-  const sheet = new MarvelMultiverseCharacterSheet(hero());
-  const html = await renderTemplate(sheet.template, sheet.getData());
-  assert.match(html, /Nenhum item deste tipo no mundo/);
 });
 
 /* -------------------------------------------- */
@@ -781,7 +744,7 @@ test("o personagem de teste do repositório importa e fecha as contas da constru
 
   const report = data.buildSummary(target);
   assert.equal(report.ok, true, report.messages.map((m) => m.text).join(" | "));
-  assert.deepEqual(report.points, { allowed: 15, spent: 15, left: 0 });
+  assert.deepEqual(report.points, { allowed: 15, spent: 15, left: 0, fromPicks: 0, extra: 0 });
   assert.equal(report.powers.used, 11, "só os 11 poderes escolhidos; os da origem não contam");
   assert.ok(target.items.some((i) => i.type === "origin") && target.items.some((i) => i.type === "occupation"));
 

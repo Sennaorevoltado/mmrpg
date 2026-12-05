@@ -60,6 +60,18 @@ export function checkOutcome({ total, supreme = false, target }) {
 }
 
 /**
+ * Atributo cuja Defesa o ataque confere. Por regra é o do próprio ataque (Corpo a Corpo contra Corpo a Corpo,
+ * Agilidade contra Agilidade), mas vários poderes mandam outra (um ataque de Ego contra a Defesa de Agilidade).
+ * @param {string} [requested]    Atributo da Defesa pedido pelo poder (vazio = o do ataque)
+ * @param {string} abilityKey     Atributo do ataque
+ * @param {string[]} validKeys    Atributos que existem
+ * @returns {string}
+ */
+export function defenseKeyFor(requested, abilityKey, validKeys = []) {
+  return requested && validKeys.includes(requested) ? requested : abilityKey;
+}
+
+/**
  * Defesa do alvo contra um atributo de ataque, ou `null` se o alvo não tem esse dado.
  * @param {Actor|object|null} actor
  * @param {string} abilityKey

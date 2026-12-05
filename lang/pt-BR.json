@@ -50,19 +50,19 @@
     },
     "Ability": {
       "Mel": {
-        "long": "Corpo a Corpo",
-        "abbr": "cac"
+        "long": "Melee",
+        "abbr": "mel"
       },
       "Agl": {
-        "long": "Agilidade",
-        "abbr": "agi"
+        "long": "Agility",
+        "abbr": "agl"
       },
       "Res": {
-        "long": "Resiliência",
+        "long": "Resilience",
         "abbr": "res"
       },
       "Vig": {
-        "long": "Vigilância",
+        "long": "Vigilance",
         "abbr": "vig"
       },
       "Ego": {
@@ -70,7 +70,7 @@
         "abbr": "ego"
       },
       "Log": {
-        "long": "Lógica",
+        "long": "Logic",
         "abbr": "log"
       }
     },
@@ -140,7 +140,144 @@
     "TeamManeuver": {
       "offensive": "Ofensiva",
       "defensive": "Defensiva",
-      "rally": "Reagrupar"
+      "rally": "Reagrupar",
+      "none": "Sem tipo",
+      "title": "Manobra de equipe",
+      "type": "Tipo",
+      "pickType": "Escolha o tipo",
+      "level": "Nível",
+      "levelOption": "{level} ({cost} de Foco)",
+      "average": "Rank médio",
+      "maxLevel": "Nível máximo",
+      "members": "Membros",
+      "caller": "chamou a equipe",
+      "remove": "Tirar da manobra",
+      "joinWith": "Entrar com",
+      "join": "Entrar",
+      "gather": "Reunir a equipe",
+      "activate": "Ativar manobra",
+      "cancel": "Desfazer reunião",
+      "close": "Fechar",
+      "open": "Abrir",
+      "openHint": "Abre a manobra de equipe: escolher tipo e nível, reunir os membros e ativar.",
+      "costFocus": "{cost} de Foco",
+      "costKarma": "1 de Karma",
+      "costNone": "Não consegue pagar",
+      "costLocked": "Já usou nesta batalha",
+      "statusActive": "Manobra ativada.",
+      "statusCancelled": "Reunião desfeita.",
+      "gatherTitle": "Manobra de equipe: {type}, nível {level}",
+      "gatherCall": "{name} chama a equipe. Quem quiser participar, abra a janela e entre.",
+      "activatedTitle": "Manobra de equipe ativada: {type}, nível {level}",
+      "skipped": "Ficam de fora (não pagaram ou já usaram nesta batalha): {names}.",
+      "remindRound": "O efeito vale até o fim desta rodada. Cada membro precisa estar a até 5 casas de outro membro.",
+      "remindNoCombat": "Não há combate ativo: o sistema não marca a trava de uma manobra por batalha nem encerra o efeito sozinho.",
+      "payReason": "Manobra de equipe {type}, nível {level}",
+      "refundReason": "Manobra de equipe não ativada, custo devolvido",
+      "effectName": "Manobra de equipe {type}, nível {level}",
+      "noGm": "Nenhum Narrador conectado para aplicar a manobra de equipe.",
+      "notAllowed": "Você não pode fazer isso nesta reunião.",
+      "alreadyIn": "{name} já está na reunião.",
+      "closed": "A reunião já foi encerrada.",
+      "cannotActivate": "Não dá para ativar a manobra: {problems}.",
+      "noteMin": "A equipe precisa de pelo menos {min} personagens. Quem não pagar o custo fica sem os benefícios.",
+      "noteDistance": "Cada membro precisa estar a até 5 casas de outro membro; o sistema não confere a distância.",
+      "noteRound": "Só se ativa no começo de uma rodada, e cada personagem participa de uma só manobra por batalha.",
+      "noteNoCombat": "Sem combate ativo, a trava de uma manobra por batalha e o fim do efeito não funcionam sozinhos.",
+      "Problem": {
+        "closed": "a reunião já foi encerrada",
+        "noType": "escolha o tipo da manobra",
+        "fewMembers": "reúna pelo menos 2 personagens",
+        "fewPayers": "menos de 2 membros conseguem pagar o custo",
+        "levelTooHigh": "o Rank médio da equipe não chega a este nível"
+      },
+      "Effect": {
+        "offensive1": "Todos os membros que pagaram têm vantagem (Edge) em qualquer ataque que fizerem nesta rodada.",
+        "offensive2": "Cada membro que pagou pode rolar de novo todos os dados de qualquer ataque desta rodada e ficar com o melhor resultado.",
+        "offensive3": "Cada membro que pagou pode virar o dado Marvel em Sucesso Fantástico em qualquer ataque desta rodada contra alvos de Rank igual ou maior.",
+        "defensive1": "Todos os membros que pagaram têm Redução de Dano 2 nesta rodada (já está na ficha, como efeito).",
+        "defensive2": "Todos os membros que pagaram têm Redução de Dano 4 nesta rodada (já está na ficha, como efeito).",
+        "defensive3": "Todos os membros que pagaram têm Redução de Dano 8 nesta rodada (já está na ficha, como efeito).",
+        "rally1": "Todas as ações contra os membros da equipe têm desvantagem (Trouble) nesta rodada.",
+        "rally2": "Cada membro que pagou pode fazer uma recuperação de Saúde ou de Foco, como se tivesse gasto 1 de Karma.",
+        "rally3": "Um único membro que tenha sido morto ou ficado Abalado nesta batalha volta a pelo menos Saúde 0 e Foco 0."
+      },
+      "specialLabel": "Manobra por equipe",
+      "specialStandard": "Padrão (escolher tipo e nível)",
+      "specialHeroes": "Equipes de heróis",
+      "specialVillains": "Equipes de vilões",
+      "specialOption": "{label} ({meta})",
+      "specialMeta": "{type}, nível {level}",
+      "specialHint": "Opcional: escolha a manobra de uma equipe específica (X-Men, Spider-Verse, Vingadores ou Secret Wars) no lugar das padrão. O tipo e o nível passam a ser os dela.",
+      "gatherTitleSpecial": "Manobra de equipe: {name} ({team}), {type} nível {level}",
+      "activatedTitleSpecial": "Manobra de equipe ativada: {name} ({team}), {type} nível {level}",
+      "payReasonSpecial": "Manobra de equipe {name}, nível {level}",
+      "remindSpecial": "A duração é a que o texto da manobra diz; o sistema não a controla. Cada membro precisa estar a até 5 casas de outro membro.",
+      "remindOnce": "Só pode ser usada uma vez por aventura; o sistema não controla isso.",
+      "assumedType": "O livro não diz o tipo desta manobra; o sistema a trata como Ofensiva.",
+      "autoHint": "O sistema faz sozinho uma parte disto na ativação.",
+      "autoKarma": "Ganharam 1 de Karma: {names}.",
+      "autoShared": "A Primeira Família foi ligada (Karma da equipe) e desliga sozinha quando o combate acabar.",
+      "autoSharedNoCombat": "Não há combate ativo, então A Primeira Família não foi ligada. Ligue a opção nas configurações do sistema se quiser usá-la.",
+      "autoFailed": "O sistema não conseguiu fazer a parte automática desta manobra. Aplique à mão.",
+      "Special": {
+        "alpha-flight-need-a-hand": "Wolverine (Logan) aparece de surpresa e luta ao lado da equipe até o fim da luta. Ele está de passagem em outra missão e vai embora logo depois.",
+        "exiles-outta-here": "Se a equipe tem um Tallus, ele vê que o grupo está em desvantagem e a leva de volta ao Crystal Palace por conta própria.",
+        "marauders-boarding-action": "Cada membro ganha, de graça, uma ação de movimento extra nesta rodada.",
+        "new-mutants-lessons-learned": "Ao fim da aventura, cada membro marca uma caixa extra na Tabela de Avanço Escolar. Só vale uma vez até o personagem subir de Patamar.",
+        "x-factor-get-a-clue": "Cada membro tem vantagem (Edge) para procurar pistas ou interrogar pessoas, por uma hora ou até sair da vizinhança.",
+        "x-force-gloves-off": "Todo ataque dos membros que causar dano nesta rodada deixa o alvo Sangrando, seja qual for o tipo de ataque.",
+        "x-men-instant-comeback": "Para a era krakoana (ou qualquer cenário com ressurreição): um membro que morreu nesta batalha ressuscita ao fim da rodada, com Saúde e Foco cheios e todas as memórias, e volta na hora à equipe se houver como (um portão de Krakoa, por exemplo).",
+        "clones-no-youre-the-clone": "Os colegas são clones uns dos outros: quem está na batalha pode trocar de lugar com outro na hora. Quem ataca esses heróis tem desvantagem (Trouble) nesta rodada. Só para clones da mesma pessoa, ou uma pessoa e seu clone.",
+        "daredevil-neighborhood-heroes": "Cada membro dobra a Velocidade de Swingline nesta rodada.",
+        "deadpool-very-funny": "Cada membro ganha o poder Wisecracker até o fim da batalha. Quem já o tem pode usá-lo com uma ação em vez de uma reação.",
+        "fantastic-four-worlds-greatest": "Cada membro tem vantagem (Edge) em testes de Ego para influenciar pessoas até o fim da batalha.",
+        "human-torch-haul-them-in": "No início do turno nesta rodada, cada membro escolhe um inimigo e o move até 5 casas em qualquer direção.",
+        "spider-army-summon-spider-help": "A equipe chama um membro ausente do Spider-Army até o fim da batalha. O Patamar dele deve ser igual ou menor que o número de membros da equipe. Ele tem outros assuntos urgentes e parte logo depois.",
+        "spider-society-summon-a-spider-leader": "A equipe chama Arana, Madame Web ou Spider-Man 2099 até o fim da batalha. O ajudante tem outros assuntos urgentes e parte logo depois.",
+        "symbiotes-hive-minding": "Cada membro com simbionte pode copiar, uma vez, um poder de outro membro com simbionte durante o resto da batalha.",
+        "web-warriors-life-and-destiny": "Só logo após as rolagens de iniciativa: cada membro pode usar o poder Danger Sense (agir na rodada bônus) mesmo sem tê-lo.",
+        "inheritors-feeding-time": "Nesta rodada, todo uso do poder Leech Life custa 0 de Foco e qualquer sucesso com ele conta como Sucesso Fantástico.",
+        "klyntar-better-together": "Até o fim da batalha, o que daria uma reação a um colega com simbionte pode render uma reação adequada de qualquer outro colega com simbionte. O alcance conta a partir de quem reage.",
+        "maggia-our-thing": "Chegam 1d6 capangas (henchmen) da Maggia para entrar na luta.",
+        "sinister-six-all-together-now": "Até o fim da batalha, todos os membros agem no número de iniciativa do membro com a maior iniciativa. Isso não leva ninguém à rodada bônus sem um Sucesso Fantástico na iniciativa.",
+        "sinister-squadron-mirror-mirror": "A equipe convoca, até o fim da luta, o duplicado de outro universo de um inimigo com a tag Heroic, mas com a tag Villainous. O Patamar dele deve ser igual ou menor que o do membro de maior Patamar da equipe. Ele está só de passagem e parte logo depois.",
+        "avengers-once-an-avenger": "A equipe chama o Capitão América (Steve Rogers) até o fim da luta. Ele está de passagem em uma missão mais urgente e parte logo depois.",
+        "champions-reaction-speed": "Cada membro ganha uma reação adicional neste turno.",
+        "new-avengers-battle-suit-shuffle": "Um colega invoca e veste uma armadura de batalha da sede (ela substitui a que ele já usa). Ele não faz ações nesta rodada e, ao fim dela, está com a armadura nova.",
+        "shield-calling-in-big-backup": "Um Helicarrier aparece e paira sobre a batalha, do lado dos heróis. Ao fim de cada rodada, ataca cada inimigo à vista com uma de suas armas.",
+        "thunderbolts-justice-like-lightning": "Cada membro ganha 1 ponto de Karma, mesmo que normalmente não tenha.",
+        "ultimates-1610-the-ultimate-betrayal": "Um inimigo da equipe, escolhido pelo Narrador, revela ser um impostor e passa a ajudá-la até o fim da luta. Ele parte logo depois, para manter a farsa.",
+        "ultimates-616-big-blue-marvel": "A equipe chama Blue Marvel até o fim da luta. Ele está de passagem em uma missão mais urgente e parte logo depois.",
+        "ultimates-6160-a-way-out": "Todos os membros se teletransportam de volta à sede da equipe na hora.",
+        "west-coast-avengers-sky-cycling": "A equipe invoca um grupo de Sky-Cycles, uma para cada membro.",
+        "black-order-enter-thanos": "A equipe chama Thanos até o fim da luta. Ele se teletransporta para participar e parte logo depois. Se a equipe vencer, Thanos nocauteia um membro com um raio por perder tempo com ninharias.",
+        "dark-avengers-void-where-prohibited": "A equipe chama Sentry até o fim da luta. Ele chega voando, mas se recusa a atacar alguém diretamente, e parte logo depois.",
+        "hydra-cut-off-one-head": "Para cada agente da Hydra derrotado até agora nesta batalha, a equipe chama dois novos agentes da Hydra.",
+        "masters-of-evil-zemo-returns": "A equipe chama o Barão Helmut Zemo até o fim da luta. Ele se teletransporta e parte logo depois. Se a equipe não for uma das de Zemo e vencer, os membros ficam devendo um favor a ele.",
+        "fantastic-four-the-first-family": "Pelo resto da batalha, um membro sem Karma pode gastar 1 ponto de Karma de outro membro da equipe.",
+        "fantastic-four-first-steps": "Na próxima vez que cada membro ativar um poder, ele não paga Foco por isso.",
+        "future-foundation-science": "Pelo resto da batalha, cada membro tem vantagem (Edge) em testes de Lógica feitos fora de combate.",
+        "guardians-who-can-it-be-now": "A equipe cria uma distração: todos os oponentes têm desvantagem (Trouble) nesta rodada.",
+        "illuminati-hard-choices": "A equipe escolhe qualquer manobra defensiva de nível 1 ou 2 e a usa agora.",
+        "secret-wars-heroes-all-together-now": "Pelo resto da batalha, todos se tratam como companheiros de equipe para a reação Ajudar Companheiro (Help Teammate).",
+        "thor-corps-krakadoom": "Neste turno, os membros usam de graça o poder Elemental Barrage (Electricity), depois de pagar o Foco da manobra. Quem faz isso tem vantagem (Edge) no teste de Ego desse poder.",
+        "annihilation-wave-swarm": "Os membros escolhem um deles e abrem mão da ação padrão da rodada em favor dele. O escolhido ganha 1 de Karma por ação cedida, até o máximo igual ao seu Patamar.",
+        "cabal-justify-the-means": "A equipe escolhe qualquer manobra ofensiva de nível 1 ou 2 e a usa agora.",
+        "frightful-four-evil-plan": "Pelo resto da batalha, todo membro pode usar, em qualquer teste de Lógica, a maior Lógica entre os membros conscientes e presentes.",
+        "secret-wars-villains-strange-bedfellows": "Pelo resto da batalha, todos se tratam como companheiros de equipe para a reação Ajudar Companheiro (Help Teammate)."
+      }
+    },
+    "RuleUpdate": {
+      "title": "Regra atualizada",
+      "webbing": {
+        "book": "Spider-Verse, cap. 10",
+        "text": "A NA para escapar da teia ou rompê-la é 16 (e não 20). Quem lançou pode gastar ações adicionais (padrão ou reação) para reforçá-la: cada uma soma +2 à NA, até 22. Enredar de novo um alvo já enredado exige 10, e uma reação serve para enredá-lo logo em seguida. Toda teia dura 1 hora, no lugar dos 15 minutos por Patamar do Webtrapping. Quem tem Melee Weapons com uma arma cortante pronta tem Vantagem para rompê-la."
+      },
+      "thrownShield": {
+        "book": "Secret Wars e Avengers",
+        "text": "O escudo arremessado com um poder de Shield Bearer volta no início do próximo turno de quem o arremessou. Até lá, ele não pode usar outros poderes de Shield Bearer nem aproveitar o benefício do escudo."
+      }
     },
     "SheetLabels": {
       "Actor": "Marvel Multiverse: ficha de personagem",
@@ -163,7 +300,9 @@
       "edgeApplied": "Edge",
       "troubleApplied": "Trouble",
       "kept": "ficou",
-      "discarded": "descartado"
+      "discarded": "descartado",
+      "initiativeFantastic": "Iniciativa Fantástica: age na rodada bônus, antes de o combate começar.",
+      "initiativeSupreme": "Fantástico supremo (6M6): além da rodada bônus, pode virar o dado Marvel em M em uma única ação de teste dessa rodada."
     },
     "Karma": {
       "Edge": "Karma: Edge",
@@ -254,7 +393,7 @@
     },
     "Warn": {
       "noAbility": "Atributo desconhecido para esta rolagem.",
-      "noDamageAbility": "Este cartão não é um ataque com atributo de dano (Corpo a Corpo, Agilidade, Ego ou Lógica).",
+      "noDamageAbility": "Este cartão não é um ataque com atributo de dano (Melee, Agility, Ego ou Logic).",
       "noRollActor": "Não achei o personagem que fez esta rolagem. Selecione o token dele e clique em Dano de novo.",
       "noMarvelDie": "Não consegui ler o dado Marvel desta rolagem.",
       "retroNotYours": "Só quem fez a rolagem (ou o Narrador) pode aplicar Edge ou Trouble nela.",
@@ -269,13 +408,14 @@
       "Codename": "Codinome",
       "TeamManeuver": "Manobra de equipe",
       "DamageReduction": "Redução de dano",
+      "QuickActions": "Ações rápidas",
       "DamageReductionShort": "RD",
       "Speed": "Velocidade",
       "SpeedAuto": "Calculado pelas regras: {auto}",
       "SpeedSource": "Poder: {source}",
       "SpeedBonus": "Ajuste manual: {bonus}",
       "SpeedNonCombat": "Fora de combate: {value}",
-      "SpeedEditHint": "Clique e digite o valor que quiser: a ficha guarda só a diferença para o calculado, então continua valendo se a Agilidade, o Patamar ou os poderes mudarem. Para voltar ao automático, apague o campo.",
+      "SpeedEditHint": "Clique e digite o valor que quiser: a ficha guarda só a diferença para o calculado, então continua valendo se a Agility, o Patamar ou os poderes mudarem. Para voltar ao automático, apague o campo.",
       "SpeedLocked": "Uma condição (Cego, Paralisado etc.) está mudando a velocidade; tire a condição para editar.",
       "Initiative": "Iniciativa",
       "RollInitiative": "Rolar iniciativa",
@@ -323,7 +463,6 @@
       "Items": "Itens",
       "DropOccupation": "Arraste uma ocupação para cá",
       "DropOrigin": "Arraste uma origem para cá",
-      "TabBuild": "Construção",
       "TabCombat": "Combate",
       "TabConditions": "Condições",
       "TabHistory": "Histórico",
@@ -331,14 +470,17 @@
       "Import": "Importar",
       "Auto": "automático",
       "AutoResources": "Calcular Saúde, Foco, Karma e Corrida sozinho",
-      "AutoResourcesHint": "Saúde = Resiliência × {mult}, Foco = Vigilância × {mult}, Karma = Rank (só heróis), Corrida = 5 + 1 a cada 5 de Agilidade. Desligue para digitar à mão.",
+      "AutoResourcesHint": "Saúde = Resilience × {mult}, Foco = Vigilance × {mult}, Karma = Rank (só heróis), Corrida = 5 + 1 a cada 5 de Agility. Desligue para digitar à mão.",
       "Heroic": "Herói (tem Karma)",
-      "Max": "máx."
+      "Max": "máx.",
+      "HighConcept": "Conceito",
+      "RankCap": "Teto de Rank",
+      "Iconic": "Itens icônicos"
     },
     "Icons": {
       "Button": "Aplicar ícones padrão",
-      "Hint": "Põe o ícone padrão do sistema nos itens do mundo que estão sem imagem. Imagens que você escolheu não mudam.",
-      "Nothing": "Todos os itens já têm imagem.",
+      "Hint": "Dá a cada item do mundo o ícone padrão do nome dele (Flight, Soldado, Escudo...), ou do conjunto de poderes, da categoria ou do tipo. Vale para os itens sem imagem e para os que ainda usam um ícone padrão antigo. Imagens que você escolheu não mudam.",
+      "Nothing": "Nenhum item precisa de ícone novo: todos já têm o ícone padrão certo ou uma imagem sua.",
       "Done": "Ícones aplicados em {count} itens.",
       "Failed": "Não foi possível aplicar os ícones: {error}",
       "OnlyGM": "Só o Narrador pode aplicar os ícones padrão."
@@ -346,9 +488,9 @@
     "Import": {
       "Button": "Importar conteúdo",
       "Title": "Importar conteúdo",
-      "Confirm": "Importar {count} itens de \"{file}\" para este mundo? Itens que já existem são ignorados.",
+      "Confirm": "Importar {count} itens de \"{file}\" para este mundo? Itens que já existem não são duplicados nem trocados: só recebem os campos que estiverem vazios.",
       "Running": "Importando conteúdo... pode levar um instante.",
-      "Done": "Importação concluída: {created} criados, {skipped} ignorados.",
+      "Done": "Importação concluída: {created} criados, {updated} completados, {skipped} sem mudança.",
       "NotContent": "Este arquivo não é um arquivo de conteúdo deste sistema.",
       "BadFile": "Não foi possível ler o arquivo: {error}",
       "Empty": "O arquivo não tem itens para importar.",
@@ -363,7 +505,8 @@
         "occupation": "Ocupações",
         "weapon": "Armas",
         "item": "Equipamentos",
-        "form": "Formas"
+        "form": "Formas",
+        "iconic": "Itens icônicos"
       }
     },
     "Form": {
@@ -415,6 +558,7 @@
       "ChangeRemove": "Remover alteração",
       "ChangeKey": "Campo",
       "ChangeValue": "Valor",
+      "ChangeKind": "Tipo de alteração",
       "ChangeType": {
         "add": "Somar",
         "multiply": "Multiplicar",
@@ -440,7 +584,7 @@
       "DropIgnored": "Só dá para soltar aqui poderes, traços e tags.",
       "TokenName": "Nome do token enquanto ligada",
       "TokenNameHint": "Ex.: Homem de Gelo",
-      "StatsHint": "Preencha só o que muda enquanto a forma está ligada e deixe o resto em branco. A Defesa de cada atributo já acompanha o valor; use a coluna Defesa só para um bônus extra. Saúde, Foco, Corrida e Karma acompanham Resistência, Vigilância, Agilidade e Rank sozinhos. O Rank da forma fica na aba Forma.",
+      "StatsHint": "Preencha só o que muda enquanto a forma está ligada e deixe o resto em branco. A Defesa de cada atributo já acompanha o valor; use a coluna Defesa só para um bônus extra. Saúde, Foco, Corrida e Karma acompanham Resilience, Vigilance, Agility e Rank sozinhos. O Rank da forma fica na aba Forma.",
       "StatsAbility": "Atributo",
       "StatsHow": "Como",
       "StatsValue": "Valor",
@@ -511,17 +655,18 @@
       "FocusVariable": "Custo variável (pergunta ao usar)",
       "MinRank": "Rank mínimo",
       "Narrative": "Poder narrativo (decisão do Narrador)",
-      "SpecialTraining": "Treinamento especial"
+      "SpecialTraining": "Treinamento especial",
+      "TabIconic": "Item icônico"
     },
     "FantasticSupreme": "Fantástico Supremo (6, M, 6)",
     "Condition": {
       "ablaze": {
         "name": "Em Chamas",
-        "text": "Perde 5 de Saúde no fim de cada turno. Apaga com água, extintor ou rolando no chão (ação + teste de Agilidade NA 10)."
+        "text": "Perde 5 de Saúde no fim de cada turno. Apaga com água, extintor ou rolando no chão (ação + teste de Agility NA 10)."
       },
       "bleeding": {
         "name": "Sangrando",
-        "text": "Perde 5 de Saúde no fim de cada turno. Estanca com uma ação e um teste de Lógica NA 10, ou ao recuperar 1 ou mais de Saúde."
+        "text": "Perde 5 de Saúde no fim de cada turno. Estanca com uma ação e um teste de Logic NA 10, ou ao recuperar 1 ou mais de Saúde."
       },
       "blinded": {
         "name": "Cego",
@@ -541,11 +686,11 @@
       },
       "pinned": {
         "name": "Imobilizado",
-        "text": "Como agarrado, mas com Desvantagem em Corpo a Corpo e Agilidade e sem ações de movimento."
+        "text": "Como agarrado, mas com Desvantagem em Melee e Agility e sem ações de movimento."
       },
       "paralyzed": {
         "name": "Paralisado",
-        "text": "Não se move nem faz ações que pedem teste de Corpo a Corpo ou Agilidade. Defesa de Agilidade 10 contra ataques à distância; ataques corpo a corpo acertam sozinhos."
+        "text": "Não se move nem faz ações que pedem teste de Melee ou Agility. Defesa de Agility 10 contra ataques à distância; ataques corpo a corpo acertam sozinhos."
       },
       "prone": {
         "name": "Caído",
@@ -553,11 +698,35 @@
       },
       "stunned": {
         "name": "Atordoado",
-        "text": "Sem ações; todos os ataques contra ele têm Vantagem; poderes de concentração terminam. Dura 1 rodada, salvo indicação em contrário."
+        "text": "Poderes de concentração terminam. Desvantagem em ação padrão e em reação e nenhuma ação de movimento (ainda usa poderes de ação padrão ou reação). Ataques contra ele têm Vantagem. Dura 1 rodada, salvo indicação em contrário."
       },
       "surprised": {
         "name": "Surpreso",
         "text": "Não age na rodada bônus; quem o surpreendeu tem Vantagem nos ataques por uma rodada."
+      },
+      "asleep": {
+        "name": "Adormecido",
+        "text": "Não faz nenhuma ação. Todas as defesas ficam em 10 e ataques corpo a corpo acertam sozinhos. Alguém pode acordá-lo com uma ação padrão (sacudir, gritar). Se foi posto para dormir à força e está em perigo, tenta acordar no próprio turno, uma vez por rodada: teste Desafiador do atributo que usou para resistir (Resilience contra droga, Vigilance contra magia), com Vantagem se alguém tentou acordá-lo."
+      },
+      "corroding": {
+        "name": "Corroendo",
+        "text": "Queimado por substâncias químicas, como ácido: perde 5 de Saúde no fim de cada turno seu, somando com Em Chamas e Sangrando (a Redução de Dano protege 5 por nível, no total). Dura até a morte ou até acabar; lavar com muita água remove o produto corrosivo."
+      },
+      "exhausted": {
+        "name": "Exausto",
+        "text": "Desvantagem em todas as ações. Soma +5 por nível ao custo de Foco de todo poder que custa Foco, e esse excesso ignora o limite de gasto por vez. Cada nível são 24 horas a mais acordado (ou outra influência exaustiva). Acaba com uma boa noite de sono."
+      },
+      "frightened": {
+        "name": "Assustado",
+        "text": "Na hora, faz um teste de Ego contra NA 13. Falha: o medo o paralisa por 1 rodada. Sucesso: usa a ação padrão e a de movimento para fugir de quem o assustou, à velocidade máxima, por 1 rodada. Sucesso Fantástico: deixa de estar assustado e age normalmente, até reagindo ao que o assustou."
+      },
+      "infected": {
+        "name": "Infectado",
+        "text": "Está com uma doença; efeitos, incubação, cura e duração variam. Ao ser exposto, faz na hora um teste de Resilience (sem ação) contra a NA da infecção, padrão 12; Sucesso Fantástico dá imunidade àquela doença por 1 dia. No ar: a até 3 espaços da fonte; por contato: ataque corpo a corpo que cause ao menos 1 de dano. Quem não respira não pega infecção do ar; segurar a respiração custa ação padrão ou reação e exige Resilience NA 10 no início de cada turno. Resfriado: Desvantagem em todas as ações, e depois de uma boa noite faz Resilience NA 12 (cura; falha: NA −1 por dia)."
+      },
+      "poisoned": {
+        "name": "Envenenado",
+        "text": "No início de cada turno seu, faz um teste de Resilience contra NA 18 (sem ação). Falha: perde 1 de Saúde. Sucesso: passa bem o turno. Sucesso Fantástico: o veneno sai do organismo. Antídoto, carvão ativado (se ingerido) e certos poderes curam; Healing Factor repõe o ponto perdido; se não matou em 24 horas, o corpo elimina o veneno."
       },
       "unconscious": {
         "name": "Inconsciente",
@@ -616,20 +785,22 @@
       "recoveryOk": "{name} recuperou {amount} de {pool}.",
       "restReason": "descanso: {rest} h leve, {sleep} h de sono",
       "rested": "{name} descansou e recuperou {amount} de Saúde e de Foco. Karma devolvido: {karma}.",
-      "noActions": "Sem ações nesta condição."
+      "noActions": "Sem ações nesta condição.",
+      "exhaustedExtra": "Exausto +{extra}",
+      "exhaustedEnded": "A exaustão acabou."
     },
     "Settings": {
       "battleMultiplier": {
         "name": "Multiplicador de Saúde e Foco",
-        "hint": "Saúde = Resiliência × este valor e Foco = Vigilância × este valor (padrão 30; nunca menos de 10). Só vale para fichas com cálculo automático."
+        "hint": "Saúde = Resilience × este valor e Foco = Vigilance × este valor (padrão 30; nunca menos de 10). Só vale para fichas com cálculo automático."
       },
       "recoveryAddsAbility": {
         "name": "Recuperação com Karma soma o atributo",
         "hint": "O texto do livro diz dado Marvel × Rank, mas o exemplo do próprio livro soma o atributo do teste (6 × 4 + 3 = 27). Ligado: soma, como no exemplo. PENDENTE DE VALIDAÇÃO."
       },
       "turnEndDamage": {
-        "name": "Dano de Em Chamas e Sangrando no fim do turno",
-        "hint": "Ao passar o turno no combate, aplica 5 de dano de Saúde por condição, menos 5 por nível de Redução de Dano. PENDENTE DE VALIDAÇÃO: o livro não diz se a proteção vale por condição ou no total (aqui vale no total)."
+        "name": "Dano de condições no fim do turno",
+        "hint": "Ao passar o turno no combate, aplica 5 de dano de Saúde por condição (Em Chamas, Sangrando, Corroendo), menos 5 por nível de Redução de Dano de Saúde no total das condições (regra das expansões X-Men, Secret Wars e Avengers: Sturdy 2 protege de até 10 pontos por turno)."
       },
       "sharedKarma": {
         "name": "A Primeira Família (Karma da equipe)",
@@ -647,16 +818,7 @@
       "Import": "Importar personagem (JSON)"
     },
     "Build": {
-      "Title": "Construção",
       "Points": "Pontos de atributo",
-      "PointsLine": "{spent} de {allowed} gastos",
-      "Powers": "Escolhas de poder",
-      "Traits": "Traços escolhidos",
-      "Of": "{used} de {allowed}",
-      "AbilityCap": "Teto de atributo neste Rank: {cap}",
-      "Thematic": "Bônus temático: +{bonus} (usa {sets} conjunto(s))",
-      "OK": "Tudo certo: nenhum problema encontrado.",
-      "Check": "Conferência",
       "Level": {
         "error": "Erro",
         "warn": "Confira",
@@ -671,7 +833,13 @@
         "traitsOver": "Traços escolhidos: {used}; o limite é {allowed}.",
         "prereq": "{power}: falta {kind} {value}.",
         "prereqManual": "{power}: confira à mão: {value}",
-        "specialTraining": "{power} ({set}): Special Training só permite Artes Marciais, Armas Corpo a Corpo, Armas à Distância, Portador de Escudo, Tática e poderes básicos marcados."
+        "specialTraining": "{power} ({set}): Special Training só permite Artes Marciais, Armas Corpo a Corpo, Armas à Distância, Portador de Escudo, Tática e poderes básicos marcados.",
+        "originsOver": "Origens: {used}; o limite é {allowed} (mais de uma só com o traço Extraordinary Origin).",
+        "occupationsOver": "Ocupações: {used}; o limite é {allowed} (mais de uma só com o traço Extra Occupation).",
+        "iconicNoPowers": "{item}: o item icônico não dá nenhum poder.",
+        "iconicTooManyRestrictions": "{item}: tem {count} restrições; o máximo são 3.",
+        "iconicRepeatedKind": "{item}: mais de uma restrição do tipo {restriction} (só Obvious pode se repetir).",
+        "iconicDuplicatePower": "{item}: o poder {name} aparece mais de uma vez."
       },
       "Kind": {
         "rank": "Rank",
@@ -681,26 +849,16 @@
         "trait": "o traço",
         "origin": "a origem"
       },
-      "Extra": "Ajustes",
-      "PowerTraitSwaps": "Escolhas de poder trocadas por traço",
-      "ExtraPoints": "Pontos de atributo extras",
-      "OriginsOccupations": "Escolhas",
       "Origins": "Origens",
       "Occupations": "Ocupações",
       "TraitsTags": "Traços e tags",
-      "Add": "Adicionar",
-      "Choose": "Escolher...",
       "NoWorld": "Nenhum item deste tipo no mundo. O Narrador importa o conteúdo na aba Itens (botão Importar conteúdo).",
-      "Library": "Biblioteca",
       "Search": "Buscar poder",
       "AllSets": "Todos os conjuntos",
       "OnlyAvailable": "Só os disponíveis",
       "Available": "Pode escolher",
       "Missing": "Falta: {list}",
       "Have": "Já tem",
-      "Narrative": "Narrativo (só o Narrador concede)",
-      "NoMatches": "Nenhum poder encontrado.",
-      "Cost": "Custo",
       "Granted": "concedido"
     },
     "Combat": {
@@ -719,7 +877,7 @@
       "RestoreAll": "Restaurar tudo",
       "Hint": "O dano aqui entra como está (já com a Redução de Dano). O cartão de dano do chat tem o botão Aplicar, que já desconta a Redução de Dano do alvo.",
       "FocusLimit": "Foco: no máximo {limit} por vez (5 × Rank).",
-      "RecoveryHint": "Recuperação com Karma: gasta 1 de Karma e testa Resiliência (Saúde) ou Vigilância (Foco) contra NA 10.",
+      "RecoveryHint": "Recuperação com Karma: gasta 1 de Karma e testa Resilience (Saúde) ou Vigilance (Foco) contra NA 10.",
       "Attacks": "Ataques",
       "NoAttacks": "Nenhuma arma nem poder de ataque na ficha.",
       "Defenses": "Defesas",
@@ -736,7 +894,9 @@
         }
       },
       "Pools": "Recuperação",
-      "AmountShort": "Qtd."
+      "AmountShort": "Qtd.",
+      "PoolOptions": "Cálculo das reservas",
+      "ExhaustedNote": "Exausto (nível {level}): poderes com custo de Foco custam +{extra} de Foco, e esse acréscimo ignora o limite acima."
     },
     "Conditions": {
       "Title": "Condições",
@@ -745,7 +905,12 @@
       "Active": "Ativas agora",
       "EndTurn": "Dano no fim do turno: {amount}",
       "Toggle": "Ligar ou desligar",
-      "Hint": "As condições ligam e desligam também pelos ícones de status do token. Inconsciente, Morto, Desmoralizado e Abalado ligam sozinhas quando Saúde ou Foco chegam ao limite."
+      "Hint": "As condições ligam e desligam também pelos ícones de status do token. Inconsciente, Morto, Desmoralizado e Abalado ligam sozinhas quando Saúde ou Foco chegam ao limite.",
+      "Check": "Rolar teste: {ability} (NA {tn})",
+      "Level": "Nível {level} (+{extra} de Foco)",
+      "LevelUp": "Subir um nível (mais 24 horas de exaustão)",
+      "LevelDown": "Baixar um nível (no 0 a condição acaba)",
+      "TurnStart": "{name} está {condition}: no início do turno, teste de {ability} contra NA {tn} (sem ação). A aba Condições tem o botão do teste."
     },
     "RollOptions": {
       "title": "Rolar com opções",
@@ -770,48 +935,55 @@
       "buttonCreate": "Criar personagem",
       "buttonUp": "Subir de Rank",
       "buttonComplete": "Completar construção",
-      "buttonHint": "Abre o assistente de construção: Rank, atributos, poderes, traços e tags.",
-      "title": "Construção: {name}",
+      "buttonHint": "Abre o Construtor de Personagem: conceito e Rank, origem, ocupação, traços e tags, atributos, poderes e dados pessoais.",
+      "title": "Construtor de Personagem: {name}",
       "step": {
-        "rank": "Rank e origem",
-        "points": "Atributos",
+        "concept": "Conceito e Rank",
+        "origin": "Origem",
+        "occupation": "Ocupação",
+        "traits": "Traços e Tags",
+        "abilities": "Atributos",
         "powers": "Poderes",
-        "traits": "Traços e tags",
+        "personal": "Dados Pessoais",
         "review": "Revisão"
       },
       "stepTitle": {
-        "rank": "Rank e começo",
-        "points": "Pontos de atributo",
-        "powers": "Escolha de poderes",
-        "traits": "Traços e tags",
-        "review": "Revisar e confirmar"
+        "concept": "Conceito e Rank",
+        "origin": "Origem",
+        "occupation": "Ocupação",
+        "traits": "Traços e Tags",
+        "abilities": "Atributos",
+        "powers": "Poderes",
+        "personal": "Dados Pessoais",
+        "review": "Revisão"
       },
       "stepHint": {
-        "rank": "Escolha o Rank de destino. Cada Rank dá 5 pontos de atributo, 4 escolhas de poder e 1 traço.",
-        "points": "Distribua os pontos: {points} no total para o Rank {rank}. Cada atributo vai de -3 até {cap}.",
-        "powers": "Marque os poderes. A lista segue os conjuntos do livro; os bloqueados mostram o que falta.",
-        "traits": "Marque o traço (1 por Rank). Tags não gastam escolha.",
-        "review": "Confira o que vai mudar. Nada é gravado antes de confirmar."
+        "concept": "O Rank define todas as cotas: 5 pontos de atributo, 4 escolhas de poder e 1 traço por Rank; os atributos têm teto de 3 + Rank (Livro Básico, pp. 44-49).",
+        "origin": "A origem diz de onde vêm os poderes e concede traços e tags. Um personagem tem uma origem; mais de uma só com o traço Extraordinary Origin.",
+        "occupation": "A ocupação é o que o personagem faz da vida e concede traços e tags. Um personagem tem uma ocupação; mais de uma só com o traço Extra Occupation.",
+        "traits": "Traços têm efeito de regra e gastam as escolhas extras ({traits} no Rank {rank}); tags são só narrativas e não gastam nada. O que a origem e a ocupação dão já vem de graça.",
+        "abilities": "Os atributos começam em 0. Baixar um abaixo de 0 (até -3) devolve pontos. São {points} pontos no Rank {rank}, e cada atributo vai até {cap}.",
+        "powers": "Escolha poderes de qualquer conjunto; os bloqueados mostram o que falta. Quem usa menos conjuntos do que o Rank ganha escolhas extras (bônus temático).",
+        "personal": "Detalhes que quase não mexem nas regras, mas dão vida ao personagem (Livro Básico, p. 47). Nada é definitivo: dá para mudar depois na aba Biografia.",
+        "review": "Confira o que vai mudar. Nada é gravado antes de concluir."
       },
-      "rankTarget": "Rank de destino",
       "rankSame": "O Rank continua o mesmo: só vai completar a construção.",
       "grantsHint": "A origem e a ocupação concedem estes itens (não gastam escolhas):",
-      "was": "era",
       "willChange": "O que vai mudar",
       "nothing": "Nada para mudar ainda.",
       "leftPoints": "Sobram {n} pontos de atributo.",
       "leftPowers": "Ainda dá para escolher {n} poder(es).",
       "leftTraits": "Ainda dá para escolher {n} traço(s).",
-      "leftoversHint": "Pode confirmar assim: o que sobrou fica para depois (abra o assistente de novo).",
-      "blocked": "Há erros acima: corrija antes de confirmar.",
+      "leftoversHint": "Pode concluir assim: o que sobrou fica para depois (abra o Construtor de novo).",
+      "blocked": "Há erros acima: corrija antes de concluir.",
       "cancel": "Cancelar",
       "back": "Voltar",
-      "next": "Avançar",
-      "finish": "Confirmar",
+      "next": "Próximo",
+      "finish": "Concluir",
       "picked": "Escolhido",
       "narrativeFree": "Narrativo (não gasta escolha)",
-      "notOwner": "Só quem controla o personagem usa o assistente.",
-      "noApi": "Esta versão do Foundry não tem a janela necessária para o assistente. Use Editar livremente.",
+      "notOwner": "Só quem controla o personagem usa o Construtor.",
+      "noApi": "Esta versão do Foundry não tem a janela necessária para o Construtor. Use Editar livremente.",
       "done": "Construção atualizada.",
       "someFailed": "{n} item(ns) não puderam ser criados; veja o console (F12).",
       "logRank": "Rank {from} → {to}",
@@ -821,12 +993,112 @@
       "logPowers": "poderes: {list}",
       "logTraits": "traços: {list}",
       "logTags": "tags: {list}",
-      "lockedNote": "Construção travada: Rank, atributos, poderes, traços e tags mudam pelo assistente.",
-      "freeEditOnNote": "Edição livre ligada: a ficha edita tudo direto, sem o assistente.",
+      "lockedNote": "Construção travada: Rank, atributos, poderes, traços e tags mudam pelo Construtor.",
+      "freeEditOnNote": "Edição livre ligada: a ficha edita tudo direto, sem o Construtor.",
       "freeEdit": "Editar livremente",
       "freeEditOff": "Travar de novo",
       "freeEditHint": "Liga a edição direta (como era antes). Serve para corrigir erros ou aplicar regras da mesa.",
-      "freeEditOffHint": "Desliga a edição direta: Rank, atributos, poderes, traços e tags voltam a mudar só pelo assistente."
+      "freeEditOffHint": "Desliga a edição direta: Rank, atributos, poderes, traços e tags voltam a mudar só pelo Construtor.",
+      "navLabel": "Passos do Construtor",
+      "builtNote": "Este personagem já tem uma construção. Concluir de novo só acrescenta o que você escolher; para tirar ou trocar algo, use Editar livremente na ficha.",
+      "changeImage": "Trocar imagem",
+      "highConceptHint": "Uma frase sobre quem é o herói",
+      "noPicker": "O seletor de arquivos do Foundry não está disponível. Troque a imagem clicando nela na ficha.",
+      "discardTitle": "Descartar as escolhas?",
+      "discardBody": "Há escolhas no Construtor que ainda não foram aplicadas a {name}. Fechar agora descarta tudo isso.",
+      "discardYes": "Descartar e fechar",
+      "discardNo": "Continuar editando",
+      "tilePoints": "Pontos",
+      "tilePowers": "Poderes",
+      "tileTraits": "Traços",
+      "tileCap": "Teto",
+      "rankCap": "Teto de Rank",
+      "rankCapHint": "O livro chama de \"rank cap\": até onde este herói chega (Spider-Man, 4; Capitã Marvel, 6). O padrão é 6, o máximo do jogo. O Rank de destino não passa dele.",
+      "originNote": "Origens: {have} de {allowed}.",
+      "occupationNote": "Ocupações: {have} de {allowed}.",
+      "noRoomOrigin": "Não cabe mais uma (precisa do traço Extraordinary Origin)",
+      "noRoomOccupation": "Não cabe mais uma (precisa do traço Extra Occupation)",
+      "search": "Buscar…",
+      "chipPointsLeft": "Pontos restantes",
+      "chipCap": "Teto",
+      "chipPicksLeft": "Escolhas restantes",
+      "chipTraitsLeft": "Traços restantes",
+      "colScore": "Valor",
+      "colDef": "Defesa",
+      "colDamage": "Dano base",
+      "damageHint": "Dano = dado Marvel × multiplicador + atributo. Aqui o multiplicador é o Rank, sem os bônus de poderes como Mighty ou Accuracy.",
+      "extraPoints": "Pontos extras",
+      "extraPointsHint": "Pontos de atributo que uma origem dá além do Rank (poucas dão).",
+      "yourChoices": "Suas escolhas",
+      "noPicks": "Nenhum poder escolhido ainda.",
+      "remove": "Tirar",
+      "powersLine": "Escolhas: {base} (Rank) + {bonus} de bônus temático ({sets} conjunto(s) usado(s)). Poderes escolhidos: {used}.",
+      "swapTraits": "Escolhas trocadas por traços",
+      "swapPoints": "Escolhas trocadas por pontos de atributo",
+      "swapHint": "Quem não quer usar todas as escolhas de poder troca as que sobram por traços ou por pontos de atributo, uma por uma (Livro Básico, p. 67).",
+      "personalNote": "A história, a personalidade e os traços físicos marcantes ficam na aba Biografia.",
+      "budgetTraits": "Escolhas de traço",
+      "budgetPowers": "Escolhas de poder",
+      "summaryBudget": "Cotas",
+      "summaryScores": "Números",
+      "runSpeed": "Corrida",
+      "navTraits": "{traits} traço(s) · {tags} tag(s)",
+      "checkOk": "Conferência: tudo certo",
+      "checkWarn": "Conferência: {n} aviso(s)",
+      "checkHint": "Abre o Construtor na Revisão.",
+      "logRankCap": "teto de Rank {cap}",
+      "logConcept": "nome, imagem ou conceito",
+      "logPersonal": "{n} dado(s) pessoal(is)",
+      "logSwaps": "trocas de escolhas e pontos extras"
+    },
+    "Iconic": {
+      "Origin": "Origem do item",
+      "OriginHint": "A mesma lista das origens de personagem (Magic, High-Tech, Mythic: Asgardian, Special Training...).",
+      "Ownership": "Posse",
+      "OwnershipOption": {
+        "owner": "Dono (gasta escolhas de poder)",
+        "borrowed": "Emprestado (só usa, não gasta nada)"
+      },
+      "Reliance": "Dependência",
+      "RelianceOption": {
+        "none": "Nenhuma",
+        "tech": "Tecnologia (Tech Reliance de graça)",
+        "magic": "Magia (Magic Item Reliance de graça)"
+      },
+      "Powers": "Poderes que o item dá",
+      "PowersHint": "Separe com ponto e vírgula. Um poder numerado conta um por nível (Mighty 3 vale 3). Ex.: Mighty 2; Healing Factor; Weapon (Range: Reach).",
+      "Restrictions": "Restrições",
+      "RestrictionsHint": "Separe com ponto e vírgula. No máximo três, uma de cada tipo (Access, Challenging, Unattached, Use), exceto Obvious. Ex.: Carried; Flashy.",
+      "Restriction": {
+        "access": "Access",
+        "challenging": "Challenging",
+        "obvious": "Obvious",
+        "unattached": "Unattached",
+        "use": "Use",
+        "unknown": "sem tipo"
+      },
+      "Value": "Poderes {powers} − restrições {restrictions} = Valor de Poder {value}",
+      "CostLoose": "Ser dono custa {value} escolha(s) de poder, menos os poderes que o personagem já tiver (no mínimo 1).",
+      "CostOwner": "Custa {cost} escolha(s) de poder a {actor}{overlapNote}.",
+      "CostOverlap": " (já tem {overlap} dos poderes do item)",
+      "CostBorrowed": "Emprestado: não gasta escolhas de poder, origem nem traço.",
+      "OriginNew": "A origem {origin} é nova para o personagem: ele precisa do traço Extraordinary Origin.",
+      "FreeTrait": "Dá de graça o traço {trait}, que não conta nas escolhas de traço.",
+      "Summary": "Valor {value}",
+      "SummaryCost": "Valor {value} · custa {cost}",
+      "Owner": "Dono",
+      "Borrowed": "Emprestado",
+      "None": "Nenhum item icônico.",
+      "Convert": "Converter em item icônico",
+      "ConvertHint": "Este equipamento está escrito como item icônico (origem, poderes, restrições). Converter cria o item icônico e tira o equipamento da ficha.",
+      "Converted": "{name} virou item icônico.",
+      "ConvertMissing": "{name} só remete a {target}, que não está nesta ficha nem no mundo.",
+      "ConvertFail": "{name} não tem origem e poderes no formato de item icônico.",
+      "CardTitle": "Item icônico",
+      "CardOrigin": "Origem",
+      "CardPowers": "Poderes",
+      "CardRestrictions": "Restrições",
+      "CardValue": "Valor de Poder"
     }
   },
   "TYPES": {
@@ -842,7 +1114,8 @@
       "origin": "Origem",
       "occupation": "Ocupação",
       "power": "Poder",
-      "form": "Forma"
+      "form": "Forma",
+      "iconic": "Item icônico"
     }
   }
 }

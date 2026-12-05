@@ -1,0 +1,33 @@
+<ol class="mm-item-list mm-iconic-list">
+  <li class="flexrow item mm-item-header">
+    <span>{{localize "MARVEL_MULTIVERSE.Sheet.Iconic"}}</span>
+    <hr />
+    <div class="item-controls">
+      <a class="item-control item-create" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Create'}}" data-type="iconic">
+        <i class="fas fa-plus"></i>
+      </a>
+    </div>
+  </li>
+  {{#each iconic as |item|}}
+    <li class="flexrow item mm-item{{#unless item.owner}} -borrowed{{/unless}}" data-item-id="{{item._id}}">
+      <img class="mm-item-icon" src="{{item.img}}" alt="" loading="lazy" />
+      <div class="item-name mm-item-name">
+        <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.UseItem'}}">
+          <span>{{item.name}}</span>
+          <span>{{item.summary}}</span>
+        </a>
+      </div>
+      <span class="mm-badge">{{#if item.owner}}{{localize "MARVEL_MULTIVERSE.Iconic.Owner"}}{{else}}{{localize "MARVEL_MULTIVERSE.Iconic.Borrowed"}}{{/if}}</span>
+      <div class="item-controls">
+        <a class="item-control item-edit" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Edit'}}">
+          <i class="fas fa-edit"></i>
+        </a>
+        <a class="item-control item-delete" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Delete'}}">
+          <i class="fas fa-trash"></i>
+        </a>
+      </div>
+    </li>
+  {{else}}
+    <li class="mm-empty">{{localize "MARVEL_MULTIVERSE.Iconic.None"}}</li>
+  {{/each}}
+</ol>

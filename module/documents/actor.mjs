@@ -1,4 +1,4 @@
-import { bonusFormula, formatSigned, parseDifficulty, parseModifier, snapshotTargets } from "../helpers/check.mjs";
+import { bonusFormula, defenseKeyFor, formatSigned, parseDifficulty, parseModifier, snapshotTargets } from "../helpers/check.mjs";
 import { changeData } from "../helpers/compat.mjs";
 import { carryPoolValue, formChanges, toInt } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantItemData } from "../helpers/grants.mjs";
@@ -7,6 +7,7 @@ import * as vitals from "../helpers/vitals.mjs";
 import { exportCharacter, importCharacter } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
 import { askRollOptions } from "../helpers/roll-dialog.mjs";
+import { specialById } from "../helpers/team-maneuvers-catalog.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -79,12 +80,13 @@ export class MarvelMultiverseActor extends Actor {
    * @param {boolean} [options.noKarma]         Teste que não aceita Karma para re-rolar (recuperação com Karma)
    * @param {number} [options.bonus]            Bônus (ou penalidade) situacional somado ao total
    * @param {number|null} [options.difficulty]  NA: o cartão diz se o total passou
+   * @param {string} [options.defense]          Atributo da Defesa que o ataque confere (vazio: o do próprio ataque)
    * @param {boolean} [options.ask]             Abre antes a janela "Rolar com opções" (bônus e NA)
    * @returns {Promise<MarvelMultiverseRoll|null>}
    */
   async rollAbility(
     abilityKey,
-    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, ask = false } = {}
+    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, defense = "", ask = false } = {}
   ) {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
@@ -120,7 +122,8 @@ export class MarvelMultiverseActor extends Actor {
     // Condições que mexem no teste: lembra no cartão (Edge e Trouble continuam nos botões do cartão).
     const effects = conditionEffects(this.statuses ?? []);
     if (effects.disadvantage) {
-      parts.push(`<b>${esc(game.i18n.localize("MARVEL_MULTIVERSE.trouble"))}</b>: ${esc(game.i18n.localize("MARVEL_MULTIVERSE.Condition.demoralized.name"))}`);
+      const names = effects.disadvantageFrom.map((id) => game.i18n.localize(`MARVEL_MULTIVERSE.Condition.${id}.name`)).join(", ");
+      parts.push(`<b>${esc(game.i18n.localize("MARVEL_MULTIVERSE.trouble"))}</b>: ${esc(names)}`);
     }
     if (effects.noActions) parts.push(esc(game.i18n.localize("MARVEL_MULTIVERSE.Vitals.noActions")));
 
@@ -145,6 +148,7 @@ export class MarvelMultiverseActor extends Actor {
           noKarma: !!noKarma,
           bonus,
           difficulty,
+          defense: defenseKeyFor(defense, abilityKey, Object.keys(config.abilities)),
           targets,
         },
       }
@@ -219,6 +223,16 @@ export class MarvelMultiverseActor extends Actor {
     return vitals.setCondition(this, id, active);
   }
 
+  /** Põe o nível de Exausto (0 desliga a condição). */
+  setExhaustion(level) {
+    return vitals.setExhaustion(this, level);
+  }
+
+  /** Rola o teste que a condição pede (Assustado, Infectado, Envenenado). */
+  rollConditionCheck(id) {
+    return vitals.rollConditionCheck(this, id);
+  }
+
   /** Acrescenta uma linha ao histórico. */
   logHistory(entry) {
     return vitals.logHistory(this, entry);
@@ -267,6 +281,18 @@ export class MarvelMultiverseActor extends Actor {
   async _preUpdate(changed, options, user) {
     const allowed = await super._preUpdate(changed, options, user);
     if (allowed === false) return false;
+
+    // Escolher uma manobra de equipe por equipe fixa o tipo e o nível nos dela.
+    const special = foundry.utils.getProperty(changed, "system.teamManeuver.special");
+    if (special !== undefined) {
+      const entry = specialById(special);
+      foundry.utils.setProperty(changed, "system.teamManeuver.special", entry?.id ?? "");
+      if (entry) {
+        foundry.utils.setProperty(changed, "system.teamManeuver.maneuverType", entry.type);
+        foundry.utils.setProperty(changed, "system.teamManeuver.level", entry.level);
+      }
+    }
+
     if (!this.system.autoResources || options.mmrpgHistory) return;
 
     const get = (path) => foundry.utils.getProperty(changed, path);

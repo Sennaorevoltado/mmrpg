@@ -1,8 +1,24 @@
 /**
- * Janela do assistente de construção (ApplicationV2, que a v13 e a v14 trazem).
+ * Janela do Construtor de Personagem (ApplicationV2, que a v13 e a v14 trazem).
  * A classe é criada na primeira vez que se abre, para o sistema carregar mesmo sem essa API.
  */
-import { adjustAbility, newDraft, setAbility, setBackground, setTargetRank, togglePick, WIZARD_STEPS } from "./levelup.mjs";
+import {
+  adjustAbility,
+  draftChanges,
+  hasChanges,
+  newDraft,
+  setAbility,
+  setConcept,
+  setExtraPoints,
+  setImage,
+  setPersonal,
+  setRankCap,
+  setSwaps,
+  setTargetRank,
+  toggleBackground,
+  togglePick,
+  WIZARD_STEPS,
+} from "./levelup.mjs";
 import { applyDraft, notifyApplied } from "./levelup-apply.mjs";
 import { buildWizardView, captureState, loadWorld } from "./levelup-view.mjs";
 
@@ -13,6 +29,38 @@ let WizardClass = null;
 /** Janelas abertas, uma por personagem. */
 const OPEN = new Map();
 
+/** Dados que identificam um controle da janela (botão, campo ou lista), na ordem em que entram no seletor. */
+const FOCUS_KEYS = ["action", "kind", "id", "ability", "delta", "step", "rank", "concept", "personal"];
+
+/**
+ * Seletor do controle que tem o foco, para devolver o foco a ele depois de redesenhar a janela (sem isso, quem usa o
+ * teclado volta ao início da janela a cada escolha). Devolve null quando o controle não se identifica.
+ * @param {Element|null} element
+ * @returns {string|null}
+ */
+export function focusSelectorOf(element) {
+  const data = element?.dataset;
+  if (!data) return null;
+  const parts = FOCUS_KEYS.filter((key) => data[key] !== undefined).map((key) => `[data-${key}="${String(data[key]).replace(/["\\]/g, "\\$&")}"]`);
+  if (parts.length) return `${String(element.tagName ?? "").toLowerCase()}${parts.join("")}`;
+  return element.classList?.contains?.("mm-lu-cap") ? "select.mm-lu-cap" : null;
+}
+
+/** Pergunta se pode descartar as escolhas que ainda não foram para a ficha. Sem o DialogV2, deixa fechar. */
+async function confirmDiscard(actor) {
+  const DialogV2 = foundry.applications?.api?.DialogV2;
+  if (typeof DialogV2?.confirm !== "function") return true;
+  const answer = await DialogV2.confirm({
+    window: { title: game.i18n.localize("MARVEL_MULTIVERSE.LevelUp.discardTitle") },
+    content: `<p>${game.i18n.format("MARVEL_MULTIVERSE.LevelUp.discardBody", { name: Handlebars.escapeExpression(actor.name) })}</p>`,
+    yes: { label: game.i18n.localize("MARVEL_MULTIVERSE.LevelUp.discardYes"), default: false },
+    no: { label: game.i18n.localize("MARVEL_MULTIVERSE.LevelUp.discardNo"), default: true },
+    rejectClose: false,
+    modal: true,
+  });
+  return answer === true;
+}
+
 function defineWizard() {
   const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -20,8 +68,8 @@ function defineWizard() {
     static DEFAULT_OPTIONS = {
       classes: ["marvel-multiverse", "mm-levelup"],
       tag: "div",
-      window: { icon: "fa-solid fa-arrow-up", resizable: true },
-      position: { width: 640, height: 760 },
+      window: { icon: "fa-solid fa-user-plus", resizable: true },
+      position: { width: 1040, height: 780 },
       actions: {
         goto: LevelUpWizard.onGoto,
         next: LevelUpWizard.onNext,
@@ -29,23 +77,27 @@ function defineWizard() {
         rank: LevelUpWizard.onRank,
         adjust: LevelUpWizard.onAdjust,
         toggle: LevelUpWizard.onToggle,
+        background: LevelUpWizard.onBackground,
+        swap: LevelUpWizard.onSwap,
+        extra: LevelUpWizard.onExtra,
+        image: LevelUpWizard.onImage,
         finish: LevelUpWizard.onFinish,
         cancel: LevelUpWizard.onCancel,
       },
     };
 
-    static PARTS = { body: { template: TEMPLATE, scrollable: [".mm-lu-scroll"] } };
+    static PARTS = { body: { template: TEMPLATE, scrollable: [".mm-lu-scroll", ".mm-lu-sum-scroll"] } };
 
-    constructor(actor, options = {}) {
+    constructor(actor, { step = "concept", ...options } = {}) {
       super({ id: `mmrpg-levelup-${actor.id}`, ...options });
       this.actor = actor;
       this.state = captureState(actor);
       this.world = loadWorld();
       this.draft = newDraft(this.state);
-      this.step = "rank";
+      this.step = WIZARD_STEPS.includes(step) ? step : "concept";
       this.busy = false;
-      /** Filtros da lista de poderes: sobrevivem a cada redesenho da janela. */
-      this.filter = { text: "", set: "", only: false };
+      /** Filtros das listas (busca, conjunto, "só disponíveis"), por lista: sobrevivem a cada redesenho da janela. */
+      this.filters = {};
     }
 
     get title() {
@@ -54,6 +106,27 @@ function defineWizard() {
 
     async _prepareContext() {
       return buildWizardView({ state: this.state, world: this.world, draft: this.draft, step: this.step });
+    }
+
+    /** O rascunho tem escolhas que ainda não foram para a ficha? */
+    get hasUnsavedChanges() {
+      return hasChanges(draftChanges(this.state, this.world, this.draft));
+    }
+
+    /**
+     * Fechar (pelo X, pela tecla Esc ou pelo Cancelar) com escolhas ainda não aplicadas pede confirmação: um clique sem
+     * querer não joga fora minutos de trabalho. Concluir fecha sem perguntar (`force`).
+     * @override
+     */
+    async close(options = {}) {
+      if (!options.force && !this.busy && this.hasUnsavedChanges && !(await confirmDiscard(this.actor))) return this;
+      return super.close(options);
+    }
+
+    /** Antes de redesenhar, anota qual controle tem o foco. */
+    async _preRender(context, options) {
+      await super._preRender?.(context, options);
+      this._focusSelector = focusSelectorOf(this.element?.querySelector?.(":focus"));
     }
 
     /** Campos de digitar e filtros: não podem recriar a janela a cada tecla. */
@@ -65,42 +138,88 @@ function defineWizard() {
           this.render();
         });
       }
-      for (const select of root.querySelectorAll("select.mm-lu-bg")) {
+      // Texto livre (nome, conceito, dados pessoais): vai para o rascunho a cada tecla e ao sair do campo, sem redesenhar a
+      // janela (redesenhar tiraria o foco do campo). Assim um clique em outro botão nunca perde o que foi digitado.
+      for (const input of root.querySelectorAll("[data-concept]")) {
+        const save = () => {
+          this.draft = setConcept(this.draft, input.dataset.concept, input.value);
+          const label = root.querySelector(".mm-lu-sum-name");
+          if (label && input.dataset.concept === "name") label.textContent = this.draft.name;
+        };
+        input.addEventListener("input", save);
+        input.addEventListener("change", save);
+      }
+      for (const input of root.querySelectorAll("[data-personal]")) {
+        const isList = input.tagName === "SELECT";
+        const save = () => {
+          this.draft = setPersonal(this.draft, input.dataset.personal, input.value);
+          const label = root.querySelector(".mm-lu-sum-real");
+          if (label && input.dataset.personal === "realname") label.textContent = this.draft.personal.realname;
+        };
+        if (!isList) input.addEventListener("input", save);
+        input.addEventListener("change", () => {
+          save();
+          if (isList) this.render();
+        });
+      }
+      for (const select of root.querySelectorAll("select.mm-lu-cap")) {
         select.addEventListener("change", () => {
-          this.draft = setBackground(this.draft, select.dataset.kind, select.value);
+          this.draft = setRankCap(this.state, this.draft, select.value);
           this.render();
         });
       }
       this._bindFilters(root);
+      this._restoreFocus(root);
     }
 
-    /** Busca, conjunto e "só disponíveis" filtram a lista sem redesenhar a janela (e voltam como estavam depois de cada clique). */
-    _bindFilters(root) {
-      const search = root.querySelector(".mm-lu-search");
-      if (!search) return;
-      const set = root.querySelector(".mm-lu-set-filter");
-      const only = root.querySelector(".mm-lu-only-ok");
-      search.value = this.filter.text;
-      if (set) set.value = this.filter.set;
-      if (only) only.checked = this.filter.only;
+    /** Devolve o foco ao controle que o tinha antes do redesenho (sem rolar a lista). */
+    _restoreFocus(root) {
+      const selector = this._focusSelector;
+      this._focusSelector = null;
+      if (!selector) return;
+      const target = root.querySelector?.(selector);
+      if (target && !target.disabled) target.focus?.({ preventScroll: true });
+    }
 
-      const apply = () => {
-        this.filter = { text: search.value.trim().toLowerCase(), set: set?.value ?? "", only: !!only?.checked };
-        const { text, set: label, only: available } = this.filter;
-        for (const group of root.querySelectorAll(".mm-lu-group")) {
-          let shown = 0;
-          for (const row of group.querySelectorAll(".mm-lu-row")) {
-            const hide = (label && group.dataset.set !== label) || (text && !row.dataset.search.includes(text)) || (available && row.dataset.status !== "ok" && row.dataset.status !== "picked");
-            row.hidden = !!hide;
-            if (!hide) shown += 1;
+    /**
+     * Busca, conjunto e "só disponíveis" filtram cada lista sem redesenhar a janela (e voltam como estavam depois
+     * de cada clique). Cada lista é um `.mm-lu-list-block` com o próprio `data-scope`.
+     */
+    _bindFilters(root) {
+      for (const block of root.querySelectorAll(".mm-lu-list-block")) {
+        const search = block.querySelector(".mm-lu-search");
+        if (!search) continue;
+        const scope = block.dataset.scope ?? "list";
+        const saved = (this.filters[scope] ??= { text: "", set: "", only: false });
+        const set = block.querySelector(".mm-lu-set-filter");
+        const only = block.querySelector(".mm-lu-only-ok");
+        search.value = saved.text;
+        if (set) set.value = saved.set;
+        if (only) only.checked = saved.only;
+
+        const apply = () => {
+          const filter = { text: search.value.trim().toLowerCase(), set: set?.value ?? "", only: !!only?.checked };
+          this.filters[scope] = filter;
+          const groups = block.querySelectorAll(".mm-lu-group");
+          const scopes = groups.length ? [...groups] : [block];
+          for (const group of scopes) {
+            let shown = 0;
+            for (const row of group.querySelectorAll(".mm-lu-row")) {
+              const hide =
+                (filter.set && group.dataset.set && group.dataset.set !== filter.set) ||
+                (filter.text && !row.dataset.search.includes(filter.text)) ||
+                (filter.only && row.dataset.status !== "ok" && row.dataset.status !== "picked");
+              row.hidden = !!hide;
+              if (!hide) shown += 1;
+            }
+            if (group !== block) group.hidden = shown === 0;
           }
-          group.hidden = shown === 0;
-        }
-      };
-      search.addEventListener("input", apply);
-      set?.addEventListener("change", apply);
-      only?.addEventListener("change", apply);
-      apply();
+        };
+        search.addEventListener("input", apply);
+        set?.addEventListener("change", apply);
+        only?.addEventListener("change", apply);
+        apply();
+      }
     }
 
     /* ---------------- ações ---------------- */
@@ -139,6 +258,40 @@ function defineWizard() {
       this.render();
     }
 
+    static onBackground(event, target) {
+      this.draft = toggleBackground(this.state, this.world, this.draft, target.dataset.kind, target.dataset.id);
+      this.render();
+    }
+
+    /** Escolhas de poder trocadas por traço (`data-kind="traits"`) ou por ponto de atributo (`data-kind="points"`). */
+    static onSwap(event, target) {
+      const key = target.dataset.kind === "traits" ? "powerTraitSwaps" : "powerPointSwaps";
+      this.draft = setSwaps(this.draft, target.dataset.kind, Number(this.draft[key] ?? 0) + Number(target.dataset.delta));
+      this.render();
+    }
+
+    static onExtra(event, target) {
+      this.draft = setExtraPoints(this.draft, Number(this.draft.extraPoints ?? 0) + Number(target.dataset.delta));
+      this.render();
+    }
+
+    /** Escolher outra imagem do personagem (o seletor de arquivos do próprio Foundry). */
+    static onImage() {
+      const Picker = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+      if (!Picker) {
+        ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.LevelUp.noPicker"));
+        return;
+      }
+      new Picker({
+        type: "image",
+        current: this.draft.img || this.state.img,
+        callback: (path) => {
+          this.draft = setImage(this.draft, path);
+          this.render();
+        },
+      }).render(true);
+    }
+
     static onCancel() {
       this.close();
     }
@@ -149,9 +302,9 @@ function defineWizard() {
       try {
         const result = await applyDraft(this.actor, this.state, this.world, this.draft);
         notifyApplied(result);
-        await this.close();
+        await this.close({ force: true });
       } catch (error) {
-        console.error("mmrpg | falha ao confirmar o assistente", error);
+        console.error("mmrpg | falha ao concluir o construtor", error);
         ui.notifications.error(game.i18n.format("MARVEL_MULTIVERSE.Warn.chatActionFailed", { error: error?.message ?? String(error) }));
         this.busy = false;
       }
@@ -167,11 +320,13 @@ function defineWizard() {
 }
 
 /**
- * Abre o assistente para um personagem (ou traz a janela que já está aberta para a frente).
+ * Abre o Construtor para um personagem (ou traz a janela que já está aberta para a frente).
  * @param {Actor} actor
+ * @param {object} [options]
+ * @param {string} [options.step]   Passo em que abrir (padrão: o primeiro); numa janela já aberta, vai para esse passo
  * @returns {Promise<object|null>}
  */
-export async function openLevelUp(actor) {
+export async function openLevelUp(actor, { step } = {}) {
   if (!actor?.isOwner) {
     ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.LevelUp.notOwner"));
     return null;
@@ -182,11 +337,15 @@ export async function openLevelUp(actor) {
   }
   const existing = OPEN.get(actor.id);
   if (existing) {
+    if (step && WIZARD_STEPS.includes(step)) {
+      existing.step = step;
+      existing.render();
+    }
     existing.bringToFront?.();
     return existing;
   }
   WizardClass ??= defineWizard();
-  const app = new WizardClass(actor);
+  const app = new WizardClass(actor, { step });
   OPEN.set(actor.id, app);
   await app.render({ force: true });
   return app;

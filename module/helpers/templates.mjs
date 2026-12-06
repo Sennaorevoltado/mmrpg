@@ -21,6 +21,8 @@ export const TEMPLATE_PATHS = [
   "actor/parts/actor-traits.hbs",
   "actor/parts/actor-weapons.hbs",
   "actor/parts/levelup-rows.hbs",
+  "actor/parts/levelup-choices.hbs",
+  "actor/parts/levelup-background.hbs",
   "actor/levelup.hbs",
   "actor/actor-headquarters-sheet.hbs",
   "apps/narrator-tools.hbs",

@@ -16,7 +16,10 @@ import {
   previewInput,
   previewReport,
   remaining,
+  RICH_PERSONAL_FIELDS,
+  settleSwaps,
   simpleRows,
+  slotTrait,
   stepGuide,
   suggestedRank,
   WIZARD_STEPS,
@@ -42,7 +45,7 @@ import {
 import { defaultIconFor, itemImage } from "./item-icons.mjs";
 import { battleMultiplier } from "./settings.mjs";
 import { iconicOf, isGranted, plain, problemText } from "./sheet-data.mjs";
-import { plainText } from "./text.mjs";
+import { isSimpleRichText, plainText, richToText } from "./text.mjs";
 
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
@@ -77,7 +80,9 @@ export function captureState(actor) {
     powerTraitSwaps: toInt(system.powerTraitSwaps),
     powerPointSwaps: toInt(system.powerPointSwaps),
     extraPoints: toInt(system.extraPoints),
-    personal: Object.fromEntries(PERSONAL_FIELDS.map((key) => [key, String(system[key] ?? "")])),
+    // Marcas, Personalidade e História são texto rico na ficha: o Construtor mostra o texto simples (e só deixa editar se não tiver formatação).
+    personal: Object.fromEntries(PERSONAL_FIELDS.map((key) => [key, RICH_PERSONAL_FIELDS.includes(key) ? richToText(system[key]) : String(system[key] ?? "")])),
+    personalLocked: Object.fromEntries(RICH_PERSONAL_FIELDS.map((key) => [key, !isSimpleRichText(system[key])])),
     /** Ícone de cada item que a ficha já tem (para a revisão), pelo tipo e nome. */
     icons: Object.fromEntries(items.map((i) => [`${i.type}:${norm(i.name)}`, itemImage(i)])),
   };
@@ -190,8 +195,10 @@ function iconOf(state, world, type, name) {
  * @param {string} input.step      Uma das `WIZARD_STEPS`
  * @param {{restored?: boolean, dropped?: number}} [input.session]   O que a janela sabe do rascunho guardado (retomado? quantas escolhas guardadas saíram?)
  */
-export function buildWizardView({ state, world, draft, step, session = {} }) {
+export function buildWizardView({ state, world, draft, step, session = {}, ui = {} }) {
   const config = CONFIG.MARVEL_MULTIVERSE;
+  // O que passou do orçamento sai das escolhas de poder que sobram (o Construtor faz a conta sozinho).
+  draft = settleSwaps(state, world, draft);
   const baseline = buildReport({
     rank: state.rank,
     abilities: state.abilities,
@@ -216,12 +223,22 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
   const rankFrom = clampRank(state.rank);
   const rankCap = clampRankCap(draft.rankCap, state.rank);
 
-  // Medidores do resumo (sempre à vista, à direita).
+  // Orçamento (sempre à vista, à direita): pontos de atributo e traços do Rank, e as escolhas de poder, que pagam o que passar.
+  const pointSwaps = toInt(draft.powerPointSwaps);
+  const traitSwaps = toInt(draft.powerTraitSwaps);
+  const pointsBudget = report.points.allowed - pointSwaps;
+  const traitsBudget = report.traits.allowed - traitSwaps;
+  const picksTotal = report.powers.base + report.powers.bonus;
+  const picksUsed = report.powers.used + pointSwaps + traitSwaps;
+  const picksLeft = picksTotal - picksUsed;
   const meters = [
-    { key: "points", label: localize("MARVEL_MULTIVERSE.Build.Points"), text: `${report.points.spent} / ${report.points.allowed}`, used: report.points.spent, allowed: report.points.allowed, over: left.points < 0 },
-    { key: "traits", label: localize("MARVEL_MULTIVERSE.LevelUp.budgetTraits"), text: `${report.traits.used} / ${report.traits.allowed}`, used: report.traits.used, allowed: report.traits.allowed, over: left.traits < 0 },
-    { key: "powers", label: localize("MARVEL_MULTIVERSE.LevelUp.budgetPowers"), text: `${report.powers.used} / ${report.powers.allowed}`, used: report.powers.used, allowed: report.powers.allowed, over: left.powers < 0 },
-  ].map((m) => ({ ...m, pct: percent(m.used, m.allowed) }));
+    { key: "points", label: localize("MARVEL_MULTIVERSE.LevelUp.budgetPoints"), used: report.points.spent, allowed: pointsBudget, over: left.points < 0, paid: pointSwaps > 0 },
+    { key: "traits", label: localize("MARVEL_MULTIVERSE.LevelUp.budgetTraits"), used: report.traits.used, allowed: traitsBudget, over: left.traits < 0, paid: traitSwaps > 0 },
+    { key: "powers", label: localize("MARVEL_MULTIVERSE.LevelUp.budgetPowers"), used: picksUsed, allowed: picksTotal, over: picksLeft < 0, paid: false },
+  ].map((m) => ({ ...m, text: `${m.used} / ${m.allowed}`, pct: percent(m.used, m.allowed) }));
+  const spareText = picksLeft > 0 ? format("MARVEL_MULTIVERSE.LevelUp.sparePicks", { n: picksLeft }) : "";
+  const paidPointsText = pointSwaps > 0 ? format("MARVEL_MULTIVERSE.LevelUp.paidPoints", { n: pointSwaps }) : "";
+  const paidTraitsText = traitSwaps > 0 ? format("MARVEL_MULTIVERSE.LevelUp.paidTraits", { n: traitSwaps }) : "";
 
   // Os números da ficha com o rascunho (as contas básicas do livro, Cap. 5 "Other Scores").
   const score = (key) => toInt(draft.abilities[key]);
@@ -271,8 +288,12 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
       picked: row.status === "picked",
       locked: row.status === "blocked",
       search: row.name.toLowerCase(),
+      setName: setName(row.set),
+      requires: plainText(system.prerequisites, 160),
       action: String(system.action ?? "").trim(),
       costText: String(system.cost ?? "").trim(),
+      // O que falta para poder escolher ("precisa de Accuracy 1 · precisa de Rank 2").
+      needs: row.status === "blocked" ? row.missing.map((m) => format("MARVEL_MULTIVERSE.LevelUp.needs", { what: m.kind === "rank" ? `Rank ${m.value}` : m.value })).join(" · ") : "",
       summary: excerpt(system.effect || system.description),
       full: excerpt(system.effect || system.description, 700),
     };
@@ -286,7 +307,7 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
   const pickedPowers = draft.powers
     .map((id) => worldPowers.get(id))
     .filter(Boolean)
-    .map((p) => ({ id: p.id, name: p.name, img: p.img }));
+    .map((p) => ({ id: p.id, name: p.name, img: p.img, removable: true }));
 
   const simple = (kind) =>
     simpleRows(state, world, draft, kind).map((row) => ({
@@ -299,25 +320,50 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
       search: row.name.toLowerCase(),
     }));
 
-  // Origens e ocupações: a lista do mundo, com o que cada uma concede.
+  // Origens e ocupações: a lista do mundo, com o que cada uma concede (traços, tags e poderes).
+  const chip = (type) => (name) => ({ name, img: iconOf(state, world, type, name) });
   const background = (kind) =>
     backgroundRows(state, world, draft, kind).map((row) => {
-      const grants = [
-        ...row.grants.powers.map((n) => `${localize("TYPES.Item.power")}: ${n}`),
-        ...row.grants.traits.map((n) => `${localize("TYPES.Item.trait")}: ${n}`),
-        ...row.grants.tags.map((n) => `${localize("TYPES.Item.tag")}: ${n}`),
-      ];
+      const source = world[`${kind}s`].find((w) => w.id === row.id);
+      const described = describeItem(source, kind);
+      const minRank = kind === "origin" ? toInt(source?.system?.minimumRank) : 0;
       return {
         ...row,
-        ...describeItem(world[`${kind}s`].find((w) => w.id === row.id), kind),
-        img: world[`${kind}s`].find((w) => w.id === row.id)?.img,
-        grantsText: grants.join(" · "),
+        ...described,
+        img: source?.img,
+        traitChips: row.grants.traits.map(chip("trait")),
+        tagChips: row.grants.tags.map(chip("tag")),
+        powerChips: row.grants.powers.map(chip("power")),
+        minRank: minRank > 1 ? minRank : 0,
+        tooltip: [described.meta, described.full].filter(Boolean).join(" — "),
         statusText: statusText(row, kind),
         disabled: row.status === "have" || row.status === "full",
         picked: row.status === "picked",
         search: row.name.toLowerCase(),
       };
     });
+  /** "Suas escolhas": o que a ficha já tem (fixo) e o que foi escolhido agora (com um X para tirar). */
+  const choicesOf = (kind) => {
+    const key = `${kind}s`;
+    const fixed = state[key].map((name) => ({ id: "", name, img: iconOf(state, world, kind, name), removable: false }));
+    const picked = draft[key].map((id) => world[key].find((w) => w.id === id)).filter(Boolean).map((item) => ({ id: item.id, name: item.name, img: item.img, removable: true }));
+    return [...fixed, ...picked];
+  };
+  /** O botão "Outra origem"/"Outra ocupação": escolhe o traço que abre mais um lugar. */
+  const anotherOf = (kind) => {
+    const trait = slotTrait(world, kind);
+    const taken = !!trait && draft.traits.includes(trait.id);
+    return {
+      kind,
+      label: localize(`MARVEL_MULTIVERSE.LevelUp.another.${kind}`),
+      disabled: !trait || taken,
+      hint: !trait
+        ? format("MARVEL_MULTIVERSE.LevelUp.anotherMissing", { trait: kind === "origin" ? "Extraordinary Origin" : "Extra Occupation" })
+        : taken
+          ? format("MARVEL_MULTIVERSE.LevelUp.anotherTaken", { trait: trait.name })
+          : format("MARVEL_MULTIVERSE.LevelUp.anotherHint", { trait: trait.name }),
+    };
+  };
   const slots = backgroundSlots(input.traits);
 
   // Revisão.
@@ -341,6 +387,7 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     occupations: havingOf("occupation", input.occupations),
     traits: havingOf("trait", input.traits),
     tags: havingOf("tag", input.tags),
+    powers: havingOf("power", input.powers),
   };
 
   // Os dados pessoais do passo 7.
@@ -350,7 +397,11 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     label: localize(`MARVEL_MULTIVERSE.Sheet.${PERSONAL_LABEL[key]}`),
     value: draft.personal?.[key] ?? "",
     select: key === "size",
-    wide: key === "teams" || key === "base",
+    // Personalidade e História: caixas grandes, na largura toda.
+    area: key === "personality" || key === "history",
+    wide: key === "personality" || key === "history",
+    // Texto com formatação (negrito, lista...) só muda na aba Biografia: aqui fica só para ler.
+    locked: !!state.personalLocked?.[key],
     options: key === "size" ? sizeOptions : null,
   }));
 
@@ -383,11 +434,13 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     origin: origins.join(", "),
     occupation: occupations.join(", "),
     traits: format("MARVEL_MULTIVERSE.LevelUp.navTraits", { traits: traitCount, tags: tagCount }),
-    abilities: `${report.points.spent} / ${report.points.allowed}`,
-    powers: `${report.powers.used} / ${report.powers.allowed}`,
+    abilities: `${report.points.spent} / ${pointsBudget}`,
+    powers: `${picksUsed} / ${picksTotal}`,
     personal: `${personalFilled} / ${typedFields.length}`,
     review: "",
   };
+  // Passos obrigatórios que faltam (origem, ocupação): a lista mostra um "1" vermelho ao lado, como no livro de regras online.
+  const REQUIRED = new Set(["origin", "occupation"]);
   const steps = WIZARD_STEPS.map((key, index) => ({
     key,
     number: index + 1,
@@ -397,8 +450,11 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     done: done[key] && index !== current,
     // Passou de um limite (pontos, poderes ou traços a mais): a lista avisa com uma exclamação, mesmo em outro passo.
     alert: guides[key].tone === "error" && key !== "review" && index !== current,
+    pending: guides[key].tone === "todo" && REQUIRED.has(key),
   }));
   const guide = guides[step] ?? guides.concept;
+  // O aviso em cima do passo só aparece quando falta o obrigatório ou passou do limite (as cotas já estão nos selos do topo).
+  const showGuide = step === "review" || guide.tone === "error" || (guide.tone === "todo" && (REQUIRED.has(step) || step === "concept"));
   const nextKey = WIZARD_STEPS[current + 1];
   const restoredText = !session.restored
     ? ""
@@ -421,9 +477,30 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     stepTitle: `${stepNumber}. ${localize(`MARVEL_MULTIVERSE.LevelUp.stepTitle.${step}`)}`,
     guide: {
       tone: guide.tone,
-      icon: guide.tone === "ok" ? "fa-circle-check" : guide.tone === "error" ? "fa-circle-xmark" : "fa-circle-exclamation",
+      show: showGuide,
+      icon: guide.tone === "ok" ? "fa-check" : guide.tone === "error" ? "fa-xmark" : "fa-triangle-exclamation",
       text: format(`MARVEL_MULTIVERSE.LevelUp.Guide.${guide.code}`, { n: guide.n }),
     },
+    spareText,
+    paidPointsText,
+    paidTraitsText,
+    pointsBudget,
+    picksLeft,
+    picksChip: `${picksLeft} / ${picksTotal}`,
+    originChoices: choicesOf("origin"),
+    occupationChoices: choicesOf("occupation"),
+    traitChoices: input.traits.map((t) => {
+      const item = world.traits.find((w) => draft.traits.includes(w.id) && norm(w.name) === norm(t.name));
+      return { id: item?.id ?? "", name: t.name, img: iconOf(state, world, "trait", t.name), removable: !!item };
+    }),
+    tagChoices: input.tags.map((name) => {
+      const item = world.tags.find((w) => draft.tags.includes(w.id) && norm(w.name) === norm(name));
+      return { id: item?.id ?? "", name, img: iconOf(state, world, "tag", name), removable: !!item };
+    }),
+    anotherOrigin: anotherOf("origin"),
+    anotherOccupation: anotherOf("occupation"),
+    traitsView: ui.traitsView === "tags" ? "tags" : "traits",
+    traitsViewTags: ui.traitsView === "tags",
     nextLabel: nextKey ? format("MARVEL_MULTIVERSE.LevelUp.nextTo", { step: localize(`MARVEL_MULTIVERSE.LevelUp.step.${nextKey}`) }) : "",
     restoredText,
     stepHint: format(`MARVEL_MULTIVERSE.LevelUp.stepHint.${step}`, { cap, rank, points: report.points.allowed, picks: report.powers.base, traits: report.traits.allowed }),
@@ -443,14 +520,15 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     cap,
     abilityRows,
     pointsLeft: left.points,
-    pointsChip: `${Math.max(0, left.points)} / ${report.points.allowed}`,
+    pointsChip: `${pointsBudget - report.points.spent} / ${pointsBudget}`,
+    pointsOverBudget: pointsBudget - report.points.spent < 0,
     extraPoints: toInt(draft.extraPoints),
     powerGroups,
     powerSets,
     pickedPowers,
     hasPickedPowers: pickedPowers.length > 0,
     hasPowers: powerGroups.length > 0,
-    powersChip: `${Math.max(0, left.powers)} / ${report.powers.allowed}`,
+    powersChip: `${picksLeft} / ${picksTotal}`,
     powersLine: format("MARVEL_MULTIVERSE.LevelUp.powersLine", { base: report.powers.base, bonus: report.powers.bonus, sets: report.powers.sets, used: report.powers.used }),
     swaps: {
       traits: { value: toInt(draft.powerTraitSwaps), canUp: toInt(draft.powerTraitSwaps) + toInt(draft.powerPointSwaps) < powerSlotsForRank(rank), canDown: toInt(draft.powerTraitSwaps) > 0 },
@@ -458,7 +536,8 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     },
     traitRows: simple("traits"),
     tagRows: simple("tags"),
-    traitsChip: `${Math.max(0, left.traits)} / ${report.traits.allowed}`,
+    traitsChip: `${traitsBudget - report.traits.used} / ${traitsBudget}`,
+    traitsOverBudget: traitsBudget - report.traits.used < 0,
     originRows: background("origin"),
     occupationRows: background("occupation"),
     originRoom: backgroundRoom(state, world, draft, "origin"),
@@ -476,15 +555,21 @@ export function buildWizardView({ state, world, draft, step, session = {} }) {
     hasGrants: changes.grants.powers.length + changes.grants.traits.length + changes.grants.tags.length > 0,
     review,
     summaryLists: [
-      { key: "origins", label: localize("TYPES.Item.origin"), names: origins },
-      { key: "occupations", label: localize("TYPES.Item.occupation"), names: occupations },
-    ].filter((list) => list.names.length),
+      { key: "origins", label: localize("TYPES.Item.origin"), items: review.origins },
+      { key: "occupations", label: localize("TYPES.Item.occupation"), items: review.occupations },
+      { key: "traits", label: localize("MARVEL_MULTIVERSE.Sheet.Traits"), items: review.traits },
+      { key: "tags", label: localize("MARVEL_MULTIVERSE.Sheet.Tags"), items: review.tags },
+      { key: "powers", label: localize("MARVEL_MULTIVERSE.Sheet.Powers"), items: review.powers },
+    ]
+      .filter((list) => list.items.length)
+      .map((list) => ({ ...list, count: list.items.length })),
     messages,
     hasMessages: messages.length > 0,
     leftovers,
     hasLeftovers: leftovers.length > 0,
     blockedCount: blocking.length,
     canFinish: finish && changed,
+    canDiscard: changed,
     nothingToDo: !changed,
     canBack: current > 0,
     canNext: current < WIZARD_STEPS.length - 1,
@@ -501,6 +586,9 @@ const PERSONAL_LABEL = Object.freeze({
   weight: "Weight",
   eyes: "Eyes",
   hair: "Hair",
+  distinguishingFeatures: "FeaturesLong",
   teams: "Teams",
   base: "Base",
+  personality: "Personality",
+  history: "History",
 });

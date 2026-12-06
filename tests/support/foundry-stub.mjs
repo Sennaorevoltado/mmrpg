@@ -250,6 +250,8 @@ class DataModel {
   }
 
   updateSource(changes) {
+    // Como no Foundry: as mudanças também passam por `migrateData` (e nelas quase todo campo falta).
+    changes = this.constructor.migrateData(deepClone(expandObject(changes)));
     const merged = mergeObject(this._source, changes, { inplace: false });
     // Arrays inteiros substituem os antigos.
     for (const [key, value] of Object.entries(expandObject(changes))) this.#replaceArrays(merged, key, value);
@@ -390,7 +392,13 @@ class ActiveEffect {
 }
 
 class BaseDocument {
+  /** Como no Foundry: os dados da ficha inteira (ao carregar) e as mudanças de cada `update` passam por aqui. */
+  static migrateData(source) {
+    return source;
+  }
+
   constructor(data = {}, { parent = null } = {}) {
+    data = this.constructor.migrateData(deepClone(data));
     this.parent = parent;
     this.id = data._id ?? randomID();
     this._id = this.id;
@@ -442,7 +450,7 @@ class BaseDocument {
     return true;
   }
   updateSource(changes) {
-    const { system, ...rest } = expandObject(changes);
+    const { system, ...rest } = this.constructor.migrateData(deepClone(expandObject(changes)));
     mergeObject(this, rest);
     if (system) this.system.updateSource(system);
     return changes;
@@ -540,7 +548,7 @@ class BaseDocument {
   }
 
   async update(changes, options = {}) {
-    const expanded = expandObject(changes);
+    const expanded = this.constructor.migrateData(deepClone(expandObject(changes)));
     await this._preUpdate(expanded, options, game.user.id);
     const { system, ...rest } = expanded;
     mergeObject(this, rest);

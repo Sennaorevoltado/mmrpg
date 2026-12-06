@@ -8,6 +8,7 @@ import { loadSystem, sampleCharacter } from "./support/load-system.mjs";
 import { renderTemplate } from "./support/foundry-stub.mjs";
 import { balanceProblems, leakedText } from "./support/html.mjs";
 import { FakeElement, makeRoot, eventOn } from "./support/fake-dom.mjs";
+import { setElement, withApplications } from "./support/fake-app-v2.mjs";
 
 const sys = await loadSystem();
 const { MarvelMultiverseCharacterSheet, MarvelMultiverseNPCSheet } = sys.sheets;
@@ -42,6 +43,8 @@ function seedWorld() {
     forca2: make("Super-Força 2", "power", { powerSet: "Super-Strength", prereqPowers: ["Super-Força 1"] }),
     voo1: make("Voo 1", "power", { powerSet: "Flight" }),
     duro: make("Durão", "trait"),
+    rapido: make("Reflexos Rápidos", "trait"),
+    extra: make("Extraordinary Origin", "trait"),
     mental: make("Mental", "tag"),
     mutacao: make("Mutação", "origin", { traits: ["Durão"], tags: ["Mental"], powers: ["Voo 1"] }),
     detetive: make("Detetive", "occupation"),
@@ -66,6 +69,26 @@ test("personagem novo começa travado; ficha antiga e importada continua livre",
 
   const escolhido = new CONFIG.Actor.documentClass({ name: "Manual", type: "character", system: { abilities: { mle: { value: 2 } }, freeEdit: false } });
   assert.equal(escolhido.system.freeEdit, false, "quem escolheu travar mantém a trava");
+});
+
+test("editar a ficha não liga a edição livre nem desliga o cálculo automático (o Foundry migra também cada mudança)", async () => {
+  reset();
+  const novo = brandNew();
+  game.actors.set(novo.id, novo);
+  // O formulário da ficha manda todos os campos de uma vez: atributos, Saúde e Foco máximos...
+  await novo.update({ name: "Nova", "system.abilities.mle.value": 0, "system.health.max": 30, "system.focus.max": 30, "system.codename": "Faísca" });
+  assert.equal(novo.system.freeEdit, false, "continua travado no Construtor");
+  assert.equal(L.isBuildLocked(novo), true);
+  assert.equal(novo.system.autoResources, true, "Saúde e Foco continuam automáticos");
+
+  const capanga = new CONFIG.Actor.documentClass({ name: "Capanga", type: "npc", items: [], system: { autoResources: true } });
+  await capanga.update({ "system.health.max": 20, "system.abilities.mle.value": 1 });
+  assert.equal(capanga.system.autoResources, true, "o NPC com cálculo automático continua assim");
+
+  // A ficha inteira de antes (do mundo ou de um arquivo) continua como era.
+  const velho = new CONFIG.Actor.documentClass({ name: "Velho", type: "character", items: [], system: { abilities: { mle: { value: 2 } }, health: { value: 5, max: 40 } } });
+  assert.equal(velho.system.freeEdit, true);
+  assert.equal(velho.system.autoResources, false);
 });
 
 /* -------------------------------------------- */
@@ -376,8 +399,13 @@ test("cada passo da janela renderiza sem texto solto, com as marcas em ordem", a
     const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
     assert.deepEqual(leakedText(html), [], `passo ${step}`);
     assert.deepEqual(balanceProblems(html), [], `passo ${step}`);
-    assert.ok(html.includes('data-action="cancel"'), `passo ${step}: botão cancelar`);
+    assert.ok(html.includes('data-action="next"') || html.includes('data-action="finish"'), `passo ${step}: Próximo ou Concluir`);
+    assert.ok(!html.includes('data-action="cancel"'), `passo ${step}: sem escolhas, nada a descartar`);
   }
+  // Com alguma escolha, o rodapé oferece descartar o rascunho.
+  const { data } = wizardView("abilities", (d) => L.adjustAbility(d, "mle", 1));
+  assert.equal(data.canDiscard, true);
+  assert.ok((await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data)).includes('data-action="cancel"'));
   assert.deepEqual([...sys.missingKeys], []);
 });
 
@@ -435,20 +463,38 @@ test("passo da origem: lista do mundo com o que cada uma concede; a escolhida en
   const row = data.originRows.find((r) => r.id === world.mutacao.id);
   assert.equal(row.picked, true);
   assert.equal(row.status, "picked");
-  assert.match(row.grantsText, /Voo 1/);
-  assert.match(row.grantsText, /Durão/);
-  assert.match(row.grantsText, /Mental/);
+  // O cartão mostra o que a origem concede: traços, tags e poderes (com o ícone de cada poder).
+  assert.deepEqual(row.traitChips.map((c) => c.name), ["Durão"]);
+  assert.deepEqual(row.tagChips.map((c) => c.name), ["Mental"]);
+  assert.deepEqual(row.powerChips.map((c) => c.name), ["Voo 1"]);
+  assert.ok(row.powerChips[0].img, "o poder concedido tem ícone");
   assert.equal(data.originSlots, 1);
   assert.equal(data.originRoom, 1);
-  assert.match(data.originNote, /Origens: 1 de 1/);
   assert.deepEqual(data.grants, { powers: ["Voo 1"], traits: ["Durão"], tags: ["Mental"] });
-  assert.deepEqual(data.summaryLists.map((l) => l.names), [["Mutação"]], "o resumo da direita lista a origem");
+  // "Suas escolhas": a origem escolhida, com X para tirar.
+  assert.deepEqual(data.originChoices.map((c) => [c.name, c.removable]), [["Mutação", true]]);
+  assert.deepEqual(
+    data.summaryLists.map((l) => [l.key, l.items.map((i) => i.name)]),
+    [
+      ["origins", ["Mutação"]],
+      ["traits", ["Durão"]],
+      ["tags", ["Mental"]],
+      ["powers", ["Voo 1"]],
+    ],
+    "o resumo da direita lista a origem e o que ela dá, com ícones",
+  );
   assert.equal(data.steps.find((s) => s.key === "origin").sub, "Mutação");
+  assert.equal(data.steps.find((s) => s.key === "origin").pending, false);
+  assert.equal(data.steps.find((s) => s.key === "occupation").pending, true, "a ocupação ainda falta: selo vermelho na lista");
 
   const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
   assert.match(html, /data-action="background" data-kind="origin" data-id="[^"]+"/);
   assert.ok(html.includes("mm-lu-search") && html.includes("Mutação") && html.includes("Voo 1"));
   assert.match(html, /aria-pressed="true"/);
+  assert.match(html, /class="mm-lu-chip" data-action="background" data-kind="origin" data-id="[^"]+"/, "o X da escolha tira a origem");
+  assert.match(html, /<em>Traços<\/em><span class="mm-lu-tag">Durão<\/span>/);
+  assert.match(html, /data-action="another" data-kind="origin"/, "o botão Outra origem");
+  assert.match(html, /class="mm-lu-badge"[^>]*>1</, "o passo que falta tem o selo");
 });
 
 test("passo da ocupação: a ficha que já tem uma não ganha outra sem o traço Extra Occupation", async () => {
@@ -543,45 +589,73 @@ test("passo dos poderes: grupos por conjunto, escolhido marcado, bloqueado com o
   assert.equal(dois.status, "ok", "marcar o 1 libera o 2");
   assert.deepEqual(data.pickedPowers.map((p) => p.name), ["Super-Força 1"]);
   assert.equal(data.powersChip, "3 / 4");
+  assert.equal(um.setName, forca.name, "o cartão diz o conjunto");
 
   const { data: semUm } = wizardView("powers");
   const bloqueado = semUm.powerGroups.flatMap((g) => g.rows).find((r) => r.id === world.forca2.id);
   assert.equal(bloqueado.status, "blocked");
   assert.equal(bloqueado.disabled, true);
+  assert.equal(bloqueado.needs, "precisa de Super-Força 1", "o cartão bloqueado diz o que falta");
 
   const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
   assert.ok(html.includes('data-action="toggle"') && html.includes('data-kind="powers"'));
   assert.match(html, /aria-pressed="true"/);
   assert.ok(html.includes("Suas escolhas") && html.includes("mm-lu-chip"), "as escolhas feitas ficam no alto");
-  assert.equal([...html.matchAll(/data-action="swap"/g)].length, 4, "trocar por traço e por ponto, com − e +");
+  assert.equal([...html.matchAll(/data-action="swap"/g)].length, 0, "as trocas saem da conta sozinhas: sem botões");
   assert.ok(html.includes("mm-lu-set-filter") && html.includes("mm-lu-only-ok"), "filtros de conjunto e de disponíveis");
 });
 
-test("passo dos poderes: as trocas por traço e por ponto aparecem na cota e no resumo", async () => {
+test("passo dos poderes: o que passa do orçamento sai das escolhas de poder sozinho, como no construtor do vídeo", async () => {
   const world = seedWorld();
-  const { data } = wizardView("powers", (d) => L.setSwaps(L.setSwaps(d, "traits", 1), "points", 2));
-  assert.equal(data.swaps.traits.value, 1);
-  assert.equal(data.swaps.points.value, 2);
-  assert.equal(data.swaps.traits.canDown, true);
-  assert.equal(data.powersChip, "1 / 1", "4 escolhas do Rank menos 3 trocadas");
-  assert.equal(data.meters.find((m) => m.key === "powers").allowed, 1);
-  assert.equal(data.meters.find((m) => m.key === "traits").allowed, 2, "1 do Rank + 1 trocado");
-  assert.equal(data.meters.find((m) => m.key === "points").allowed, 7, "5 do Rank + 2 trocados");
-  assert.equal(world.voo1.name, "Voo 1");
+  // Rank 1: 5 pontos e 1 traço. Gastar 7 pontos e 2 traços usa 3 das 4 escolhas de poder.
+  const { data } = wizardView("abilities", (d) =>
+    L.togglePick(L.togglePick({ ...d, abilities: { ...d.abilities, mle: 3, agl: 2, res: 2 } }, "traits", world.duro.id), "traits", world.rapido.id),
+  );
+  assert.equal(data.pointsChip, "-2 / 5", "pontos restantes ficam negativos, como no vídeo");
+  assert.equal(data.pointsOverBudget, true);
+  assert.equal(data.picksChip, "1 / 4", "2 escolhas pagam os pontos e 1 paga o traço");
+  assert.equal(data.blockedCount, 0, "nada trava: as escolhas de poder pagam");
+  assert.match(data.paidPointsText, /2 ponto\(s\) de atributo além do orçamento/);
+  assert.match(data.paidTraitsText, /1 traço\(s\) além da cota/);
+  assert.match(data.spareText, /^1 escolha\(s\) de poder sobrando/);
+  const meter = (key) => data.meters.find((m) => m.key === key);
+  assert.deepEqual([meter("points").text, meter("points").paid, meter("points").over], ["7 / 5", true, false]);
+  assert.deepEqual([meter("traits").text, meter("traits").paid], ["2 / 1", true]);
+  assert.deepEqual([meter("powers").text, meter("powers").over], ["3 / 4", false]);
+  assert.equal(data.steps.find((s) => s.key === "abilities").sub, "7 / 5");
+  const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
+  assert.match(html, /class="mm-lu-chip-info -over">Pontos restantes <b>-2 \/ 5<\/b>/);
+  assert.ok(html.includes("são pagos com escolhas de poder"));
+
+  // Sem escolhas de poder para pagar, aí sim passa do limite.
+  const { data: demais } = wizardView("abilities", (d) => ({ ...d, abilities: { ...d.abilities, mle: 4, agl: 4, res: 4 } }));
+  assert.equal(demais.picksLeft, 0, "12 pontos: 7 além dos 5, e só 4 escolhas para pagar");
+  assert.equal(demais.pointsChip, "-7 / 5");
+  assert.equal(demais.pointsLeft, -3, "3 pontos ficam sem quem pague");
+  assert.ok(demais.blockedCount > 0);
 });
 
 test("passo dos traços e tags: uma escolha de traço por Rank; as tags não gastam escolha", async () => {
   const world = seedWorld();
-  const { data } = wizardView("traits", (d) => L.togglePick(L.togglePick(d, "traits", world.duro.id), "tags", world.mental.id));
+  const { data, state, loaded, draft } = wizardView("traits", (d) => L.togglePick(L.togglePick(d, "traits", world.duro.id), "tags", world.mental.id));
   assert.equal(data.stepTraits, true);
   assert.equal(data.stepTitle, "4. Traços e Tags");
   assert.equal(data.traitRows.find((r) => r.id === world.duro.id).picked, true);
   assert.equal(data.tagRows.find((r) => r.id === world.mental.id).picked, true);
   assert.equal(data.traitsChip, "0 / 1");
   assert.equal(data.steps.find((s) => s.key === "traits").sub, "1 traço(s) · 1 tag(s)");
-  const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
-  assert.ok(html.includes('data-kind="traits"') && html.includes('data-kind="tags"'));
-  assert.equal([...html.matchAll(/data-scope="(traits|tags)"/g)].length, 2, "uma lista com busca para traços e outra para tags");
+  assert.deepEqual(data.traitChoices.map((c) => [c.name, c.removable]), [["Durão", true]]);
+  assert.deepEqual(data.tagChoices.map((c) => [c.name, c.removable]), [["Mental", true]]);
+  // Uma lista por vez: traços (padrão) ou tags, trocadas pelas abas.
+  let html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
+  assert.equal([...html.matchAll(/data-action="traitsView"/g)].length, 2, "abas Traços e Tags");
+  assert.match(html, /data-view="traits" aria-selected="true"/);
+  assert.ok(html.includes('data-scope="traits"') && !html.includes('data-scope="tags"'));
+  const tags = view.buildWizardView({ state, world: loaded, draft, step: "traits", ui: { traitsView: "tags" } });
+  html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", tags);
+  assert.match(html, /data-view="tags" aria-selected="true"/);
+  assert.ok(html.includes('data-scope="tags"') && !html.includes('data-scope="traits"'));
+  assert.ok(html.includes('data-kind="tags"'));
 });
 
 test("passo dos dados pessoais: os campos do livro, com o tamanho em lista", async () => {
@@ -589,18 +663,25 @@ test("passo dos dados pessoais: os campos do livro, com o tamanho em lista", asy
   const { data } = wizardView("personal", (d) => L.setPersonal(L.setPersonal(d, "realname", "Miguel"), "eyes", "Castanhos"));
   assert.equal(data.stepPersonal, true);
   assert.equal(data.stepTitle, "7. Dados Pessoais");
-  assert.deepEqual(data.personal.map((f) => f.key), ["gender", "size", "height", "weight", "eyes", "hair", "teams", "base"], "o nome real é do passo 1");
+  assert.deepEqual(
+    data.personal.map((f) => f.key),
+    ["gender", "size", "height", "weight", "eyes", "hair", "distinguishingFeatures", "teams", "base", "personality", "history"],
+    "o nome real fica junto do codinome, no alto",
+  );
+  assert.deepEqual(data.personal.filter((f) => f.area).map((f) => f.key), ["personality", "history"], "caixas grandes");
   assert.deepEqual([...L.PERSONAL_STEP_FIELDS], data.personal.map((f) => f.key));
   const size = data.personal.find((f) => f.key === "size");
   assert.equal(size.select, true);
   assert.ok(size.options.some((o) => o.selected), "um tamanho marcado");
   assert.deepEqual(data.personalChanges.length, 2, "o que mudou na Revisão inclui o nome real");
-  assert.equal(data.steps.find((s) => s.key === "personal").sub, "1 / 7", "campos de texto preenchidos (o tamanho sempre tem valor)");
+  assert.equal(data.steps.find((s) => s.key === "personal").sub, "1 / 10", "campos de texto preenchidos (o tamanho sempre tem valor)");
 
   const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
-  assert.equal([...html.matchAll(/data-personal="/g)].length, 8);
-  assert.doesNotMatch(html, /data-personal="realname"/, "o nome real não se repete neste passo");
+  assert.equal([...html.matchAll(/data-personal="/g)].length, 12, "o nome real e os 11 do passo");
+  assert.match(html, /data-concept="name" value="[^"]*"/, "o codinome, como no vídeo");
+  assert.match(html, /data-personal="realname" value="Miguel"/);
   assert.match(html, /data-personal="eyes" value="Castanhos"/);
+  assert.match(html, /<textarea data-personal="history" rows="4" ><\/textarea>/);
   assert.match(html, /<select data-personal="size">/);
   assert.ok(html.includes("aba Biografia"));
 });
@@ -641,7 +722,7 @@ test("revisão: cartões do que a ficha terá, lista do que muda e as concessõe
   assert.equal(data.hasGrants, true);
 
   const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
-  assert.equal([...html.matchAll(/class="mm-lu-card"/g)].length, 4);
+  assert.equal([...html.matchAll(/class="mm-lu-box(?: -wide)?"/g)].length, 5, "origem, ocupação, traços, poderes e tags");
   assert.ok(html.includes("O que vai mudar") && html.includes("Aranha") && html.includes("Rank 1 → <b>2</b>"));
   assert.match(html, /mm-lu-rank-tag">Rank 2</);
 });
@@ -671,7 +752,7 @@ test("a lista de passos marca como feito o que já está completo e mostra um re
   const by = Object.fromEntries(data.steps.map((s) => [s.key, s]));
   assert.equal(by.concept.done, true, "tem codinome e nome real");
   assert.equal(by.personal.done, false, "nenhum dado pessoal de texto (o nome real é do passo 1)");
-  assert.equal(by.personal.sub, "0 / 7");
+  assert.equal(by.personal.sub, "0 / 10");
   assert.equal(by.origin.done, true);
   assert.equal(by.occupation.done, true);
   assert.equal(by.abilities.done, true, "os 5 pontos do Rank 1 foram usados");
@@ -693,11 +774,17 @@ test("o passo 1 só fica completo com os dois nomes: o codinome sozinho ou o nom
   assert.equal(done((d) => L.setPersonal(d, "realname", "   ")), false, "espaços não contam como nome");
 });
 
-const GUIDE_ICON = { ok: "fa-circle-check", todo: "fa-circle-exclamation", error: "fa-circle-xmark" };
+const GUIDE_ICON = { ok: "fa-check", todo: "fa-triangle-exclamation", error: "fa-xmark" };
+
+/** Atributos que passam do orçamento mesmo usando todas as escolhas de poder (Rank 1: 5 pontos e 4 escolhas). */
+const wayOver = (d) => L.setAbility(L.setAbility(L.setAbility(d, "mle", 4), "agl", 4), "res", 4);
 
 test("a linha de orientação diz o que falta no passo aberto, com tom e ícone", () => {
   const world = seedWorld();
-  const guide = (step, edit) => wizardView(step, edit).data.guide;
+  const guide = (step, edit) => {
+    const { show, ...rest } = wizardView(step, edit).data.guide;
+    return rest;
+  };
   const say = (tone, text) => ({ tone, icon: GUIDE_ICON[tone], text });
   const withOrigin = (d, state, loaded) => L.toggleBackground(state, loaded, d, "origin", world.mutacao.id);
   const withOccupation = (d, state, loaded) => L.toggleBackground(state, loaded, d, "occupation", world.detetive.id);
@@ -720,25 +807,37 @@ test("a linha de orientação diz o que falta no passo aberto, com tom e ícone"
   assert.deepEqual(guide("abilities"), say("todo", "Faltam 5 pontos de atributo para gastar."));
   assert.deepEqual(guide("abilities", (d) => L.setAbility(d, "mle", 4)), say("todo", "Falta 1 ponto de atributo para gastar."));
   assert.deepEqual(guide("abilities", (d) => L.setAbility(L.setAbility(d, "mle", 4), "agl", 1)), say("ok", "Passo completo."));
-  assert.deepEqual(guide("abilities", (d) => L.setAbility(L.setAbility(d, "mle", 4), "agl", 3)), say("error", "Pontos de atributo acima do limite: 2. Tire pontos de algum atributo."));
+  assert.deepEqual(guide("abilities", (d) => L.setAbility(L.setAbility(d, "mle", 4), "agl", 3)), say("ok", "Passo completo."), "2 pontos além: as escolhas de poder pagam");
+  assert.deepEqual(guide("abilities", wayOver), say("error", "Pontos de atributo acima do limite: 3. Tire pontos de algum atributo."));
 
   // revisão: sem nada a gravar, tudo certo, erro que trava
   assert.deepEqual(guide("review"), say("todo", "Ainda não há nada para gravar: faça alguma escolha antes de concluir."));
   assert.deepEqual(guide("review", (d) => L.setConcept(d, "name", "Aranha")), say("ok", "Tudo certo. Confira o resumo e conclua."));
-  const blocked = wizardView("review", (d) => L.setAbility(L.setAbility(d, "mle", 4), "agl", 3)).data;
+  const blocked = wizardView("review", wayOver).data;
   assert.equal(blocked.guide.tone, "error");
   assert.equal(blocked.guide.text, "Há erros que travam o Concluir. Corrija o que está em vermelho.");
   assert.equal(blocked.canFinish, false);
+
+  // O aviso só aparece quando falta o obrigatório, passou do limite, ou na Revisão (as cotas já estão nos selos do topo).
+  const shown = (step, edit) => wizardView(step, edit).data.guide.show;
+  assert.equal(shown("origin"), true);
+  assert.equal(shown("origin", withOrigin), false);
+  assert.equal(shown("abilities"), false, "pontos sobrando: o selo do topo já diz");
+  assert.equal(shown("abilities", wayOver), true);
+  assert.equal(shown("review"), true);
+  assert.equal(shown("review", (d) => L.setConcept(d, "name", "Aranha")), true, "a Revisão diz que está tudo certo");
 });
 
 test("a linha de orientação aparece na janela com o aviso lido em voz alta e o tom do passo", async () => {
   seedWorld();
   const todo = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("origin").data);
-  assert.match(todo, /<p class="mm-lu-guide -todo" role="status"><i class="fas fa-circle-exclamation"><\/i> <span>Escolha uma origem na lista\.<\/span><\/p>/);
-  const ok = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("concept", (d) => L.setPersonal(d, "realname", "Peter Parker")).data);
-  assert.match(ok, /class="mm-lu-guide -ok" role="status"/);
-  const error = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("abilities", (d) => L.setAbility(L.setAbility(d, "mle", 4), "agl", 3)).data);
-  assert.match(error, /class="mm-lu-guide -error" role="status"/);
+  assert.match(todo, /<p class="mm-lu-alert -todo" role="status"><i class="fas fa-triangle-exclamation" aria-hidden="true"><\/i> <span>Escolha uma origem na lista\.<\/span><\/p>/);
+  const ok = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("review", (d) => L.setConcept(d, "name", "Aranha")).data);
+  assert.match(ok, /class="mm-lu-alert -ok" role="status"/);
+  const quiet = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("concept", (d) => L.setPersonal(d, "realname", "Peter Parker")).data);
+  assert.ok(!quiet.includes("mm-lu-alert"), "passo completo: sem aviso");
+  const error = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("abilities", wayOver).data);
+  assert.match(error, /class="mm-lu-alert -error" role="status"/);
   for (const html of [todo, ok, error]) {
     assert.deepEqual(leakedText(html), []);
     assert.deepEqual(balanceProblems(html), []);
@@ -760,9 +859,9 @@ test("o botão de avançar diz para onde vai; na Revisão não há avançar, só
     personal: "Próximo: Revisão",
     review: "",
   });
-  const middle = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("traits").data);
-  assert.match(middle, /data-action="next">Próximo: Atributos <i class="fas fa-arrow-right"><\/i><\/button>/);
-  assert.match(middle, /data-action="cancel" data-tooltip="Descarta o rascunho e fecha\. Para guardar e continuar depois, feche a janela pelo X\.">Cancelar<\/button>/);
+  const middle = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("traits", (d) => L.adjustAbility(d, "mle", 1)).data);
+  assert.match(middle, /data-action="next" data-tooltip="Próximo: Atributos">Próximo <i class="fas fa-arrow-right" aria-hidden="true"><\/i><\/button>/, "o botão diz Próximo; a dica diz para onde");
+  assert.match(middle, /data-action="cancel" data-tooltip="Descarta o rascunho e fecha\. Para guardar e continuar depois, feche a janela pelo X\.">Descartar rascunho<\/button>/);
   const last = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("review").data);
   assert.ok(!last.includes('data-action="next"'));
   assert.ok(last.includes('data-action="finish"'));
@@ -770,11 +869,11 @@ test("o botão de avançar diz para onde vai; na Revisão não há avançar, só
 
 test("passo estourado: a lista de passos marca com alerta fora do passo aberto; a Revisão nunca fica feita nem em alerta", async () => {
   const world = seedWorld();
-  const over = (d) => L.setAbility(L.setAbility(d, "mle", 4), "agl", 3);
+  const over = wayOver;
   const steps = (step, edit) => Object.fromEntries(wizardView(step, edit).data.steps.map((s) => [s.key, s]));
 
   const away = steps("review", over);
-  assert.equal(away.abilities.alert, true, "passou de 5 pontos: a lista avisa de outro passo");
+  assert.equal(away.abilities.alert, true, "passou dos pontos e das escolhas de poder: a lista avisa de outro passo");
   assert.equal(away.abilities.done, false);
   assert.equal(away.concept.alert, false);
   assert.equal(away.review.alert, false);
@@ -785,7 +884,7 @@ test("passo estourado: a lista de passos marca com alerta fora do passo aberto; 
   assert.equal(steps("review").abilities.alert, false, "sem passar do limite, sem alerta");
 
   const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", wizardView("review", over).data);
-  assert.match(html, /<li class="[^"]*is-alert[^"]*">\s*<button type="button" data-action="goto" data-step="abilities"[^>]*>\s*<span class="mm-lu-n"><i class="fas fa-exclamation"><\/i><\/span>/);
+  assert.match(html, /<li class="[^"]*is-alert[^"]*">\s*<button type="button" data-action="goto" data-step="abilities"[^>]*>\s*<span class="mm-lu-n" aria-hidden="true">5<\/span>[\s\S]*?<span class="mm-lu-badge"[^>]*>!<\/span>/);
   assert.equal([...html.matchAll(/aria-current="step"/g)].length, 1, "só o passo aberto é o passo atual");
   assert.match(html, /data-step="review" aria-current="step"/);
 
@@ -816,7 +915,7 @@ test("o aviso de rascunho retomado aparece no alto da janela, em qualquer passo,
   const render = (step, session) => renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", view.buildWizardView({ state, world: loaded, draft: L.newDraft(state), step, session }));
   for (const step of ["concept", "powers", "review"]) {
     const html = await render(step, { restored: true, dropped: 0 });
-    assert.match(html, /<p class="mm-lu-notice"><i class="fas fa-clock-rotate-left"><\/i> <span>Rascunho retomado: as escolhas que você deixou/, step);
+    assert.match(html, /<p class="mm-lu-notice"><i class="fas fa-clock-rotate-left" aria-hidden="true"><\/i> <span>Rascunho retomado: as escolhas que você deixou/, step);
     assert.deepEqual(balanceProblems(html), []);
   }
   assert.doesNotMatch(await render("concept", { restored: false, dropped: 0 }), /fa-clock-rotate-left/);
@@ -864,11 +963,14 @@ test("as listas mostram o que ajuda a escolher: começo da descrição, exemplos
   const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
   assert.deepEqual(leakedText(html), []);
   assert.deepEqual(balanceProblems(html), []);
-  assert.match(html, /<span class="mm-lu-meta">Exemplos: Kree, Skrull &amp; Shi&#x27;ar · Rank mínimo 3 · Limitação: Não pode ser Humano\.<\/span>/);
-  assert.match(html, /<i class="fas fa-circle-info mm-lu-more" data-tooltip="Um texto bem comprido/);
+  // O cartão mostra o começo da descrição; exemplos, Rank mínimo e limitação ficam na dica do "i", junto da descrição maior.
+  assert.equal(row.tooltip, `${rich.meta} — ${rich.full}`);
+  assert.match(html, /<i class="fas fa-circle-info mm-lu-more" data-tooltip="Exemplos: Kree, Skrull &amp; Shi&#x27;ar · Rank mínimo 3 · Limitação: Não pode ser Humano\. — Um texto bem comprido/);
+  assert.match(html, /<span class="mm-lu-card-desc">Um texto bem comprido/);
+  assert.match(html, /Alienígena <small class="mm-lu-min-rank">Rank 3\+<\/small>/, "o Rank mínimo também aparece ao lado do nome");
   const plainRow = html.slice(html.indexOf(plain.id) - 200, html.indexOf(plain.id) + 900);
   assert.ok(plainRow.includes("Mutação"));
-  assert.doesNotMatch(plainRow.split("</li>")[0], /mm-lu-meta|mm-lu-desc|mm-lu-more/, "origem sem texto: linha enxuta, sem caixas vazias");
+  assert.doesNotMatch(plainRow.split("</li>")[0], /mm-lu-card-meta|mm-lu-card-desc|mm-lu-more/, "origem sem texto: cartão enxuto, sem caixas vazias");
 });
 
 test("a Revisão mostra o codinome e o nome real, e o que vai mudar nomeia os dois", async () => {
@@ -977,39 +1079,6 @@ test("confirmar de verdade na ficha travada cria os itens passando pela trava", 
 /*  Janela (ApplicationV2 simulada)             */
 /* -------------------------------------------- */
 
-/** Só o bastante de ApplicationV2 para a classe do assistente rodar. */
-function fakeApplications() {
-  class FakeApplicationV2 {
-    constructor(options = {}) {
-      this.options = options;
-      this.rendered = 0;
-      this.closed = 0;
-      this.element = null;
-    }
-    async render() {
-      this.rendered += 1;
-      return this;
-    }
-    bringToFront() {
-      this.front = (this.front ?? 0) + 1;
-    }
-    async close() {
-      this.closed += 1;
-      await this._onClose?.({});
-    }
-  }
-  return { api: { ApplicationV2: FakeApplicationV2, HandlebarsApplicationMixin: (Base) => class extends Base {}, DialogV2: foundry.applications?.api?.DialogV2 } };
-}
-
-async function withApplications(fn) {
-  const saved = foundry.applications;
-  foundry.applications = fakeApplications();
-  try {
-    await fn();
-  } finally {
-    foundry.applications = saved;
-  }
-}
 
 test("abrir o assistente: uma janela por personagem; sem a API avisa em vez de quebrar", async () => {
   seedWorld();
@@ -1026,11 +1095,11 @@ test("abrir o assistente: uma janela por personagem; sem a API avisa em vez de q
 
   await withApplications(async () => {
     const first = await app.openLevelUp(actor);
-    assert.equal(first.rendered, 1);
+    assert.equal(first.calls.render, 1);
     assert.equal(first.options.id, `mmrpg-levelup-${actor.id}`);
     const again = await app.openLevelUp(actor);
     assert.equal(again, first, "a mesma janela");
-    assert.equal(first.front, 1, "trazida para a frente");
+    assert.equal(first.calls.front, 1, "trazida para a frente");
     await first.close();
     const reopened = await app.openLevelUp(actor);
     assert.notEqual(reopened, first, "depois de fechar abre outra");
@@ -1050,7 +1119,7 @@ test("fechar pelo X guarda o rascunho sem perguntar; sem escolhas, ou ao conclui
     const clean = await app.openLevelUp(actor);
     assert.equal(clean.hasUnsavedChanges, false);
     await clean.close();
-    assert.equal(clean.closed, 1);
+    assert.equal(clean.calls.close, 1);
     assert.equal(sys.dialogs.length, 0);
     assert.equal(savedOf(actor), null);
     assert.equal(sys.notices.info.length, 0);
@@ -1061,7 +1130,7 @@ test("fechar pelo X guarda o rascunho sem perguntar; sem escolhas, ou ao conclui
     win.step = "traits";
     assert.equal(win.hasUnsavedChanges, true);
     await win.close();
-    assert.equal(win.closed, 1);
+    assert.equal(win.calls.close, 1);
     assert.equal(sys.dialogs.length, 0, "fechar pelo X não pergunta nada");
     assert.equal(savedOf(actor).draft.name, "Aranha");
     assert.equal(savedOf(actor).step, "traits", "e o passo em que a pessoa parou");
@@ -1072,7 +1141,7 @@ test("fechar pelo X guarda o rascunho sem perguntar; sem escolhas, ou ao conclui
     const done = await app.openLevelUp(actor);
     done.draft = L.setConcept(done.draft, "name", "Outro Nome");
     await done.close({ force: true });
-    assert.equal(done.closed, 1);
+    assert.equal(done.calls.close, 1);
     assert.equal(savedOf(actor).draft.name, "Aranha", "o guardado continua o de antes: o fechamento forçado não regrava");
     assert.equal(sys.notices.info.length, 0, "e não avisa");
 
@@ -1166,7 +1235,7 @@ test("Cancelar pergunta antes de descartar; \"continuar editando\" mantém tudo,
     assert.match(sys.dialogs[0].content, /pelo X/, "e lembra que o X guarda o rascunho");
     assert.equal(sys.dialogs[0].no.default, true, "o botão de continuar é o padrão");
     assert.equal(sys.dialogs[0].yes.default, false);
-    assert.equal(win.closed, 0, "continua aberta");
+    assert.equal(win.calls.close, 0, "continua aberta");
     assert.equal(win.draft.name, "Aranha");
     assert.equal(savedOf(actor).draft.name, "Aranha");
     assert.equal(await app.openLevelUp(actor), win, "e ela continua a janela do personagem");
@@ -1174,7 +1243,7 @@ test("Cancelar pergunta antes de descartar; \"continuar editando\" mantém tudo,
     // "descartar": fecha e apaga o guardado; a próxima abertura começa do zero
     sys.dialogAnswer.value = true;
     await cancel();
-    assert.equal(win.closed, 1);
+    assert.equal(win.calls.close, 1);
     assert.equal(sys.dialogs.length, 2);
     assert.equal(savedOf(actor), null);
     await win._persist();
@@ -1186,7 +1255,7 @@ test("Cancelar pergunta antes de descartar; \"continuar editando\" mantém tudo,
     // sem mudanças, cancelar não pergunta
     fresh.constructor.DEFAULT_OPTIONS.actions.cancel.call(fresh, {}, {});
     await settle();
-    assert.equal(fresh.closed, 1);
+    assert.equal(fresh.calls.close, 1);
     assert.equal(sys.dialogs.length, 2, "sem mudanças, sem pergunta");
     assert.equal(savedOf(actor), null);
   });
@@ -1207,7 +1276,7 @@ test("concluir apaga o rascunho guardado", async () => {
     const win = await app.openLevelUp(actor);
     win.actor.sheet = { _addWorldItem: async () => [] };
     await win.constructor.DEFAULT_OPTIONS.actions.finish.call(win);
-    assert.equal(win.closed, 1);
+    assert.equal(win.calls.close, 1);
     assert.equal(savedOf(actor), null, "o que valia foi para a ficha; não sobra rascunho");
   });
 });
@@ -1225,7 +1294,7 @@ test("cancelar sem o DialogV2 do Foundry não trava: descarta e fecha", async ()
     } finally {
       foundry.applications.api.DialogV2 = saved;
     }
-    assert.equal(win.closed, 1);
+    assert.equal(win.calls.close, 1);
     assert.equal(savedOf(actor), null);
   });
 });
@@ -1249,7 +1318,7 @@ test("se o navegador não consegue guardar o rascunho, fechar continua funcionan
       game.settings.set = original;
       console.warn = warn;
     }
-    assert.equal(win.closed, 1, "a janela fecha mesmo assim");
+    assert.equal(win.calls.close, 1, "a janela fecha mesmo assim");
     assert.equal(warned.length, 1);
     assert.match(warned[0], /não foi possível guardar o rascunho/);
   });
@@ -1264,7 +1333,7 @@ test("redesenhar a janela e sair de um campo de texto guardam o rascunho no nave
     const realname = fakeField({ dataset: { personal: "realname" }, value: "Miguel" });
     const size = fakeField({ dataset: { personal: "size" }, value: "tall", tagName: "SELECT" });
     const bySelector = { "[data-concept]": [name], "[data-personal]": [realname, size] };
-    win.element = { querySelectorAll: (selector) => bySelector[selector] ?? [], querySelector: () => null };
+    setElement(win, { querySelectorAll: (selector) => bySelector[selector] ?? [], querySelector: () => null });
 
     win._onRender();
     await settle();
@@ -1292,7 +1361,7 @@ test("redesenhar a janela e sair de um campo de texto guardam o rascunho no nave
     assert.equal(savedOf(actor).draft.personal.realname, "Miguel");
 
     // voltar a ficar igual à ficha apaga o guardado
-    win.draft = L.newDraft(win.state);
+    win.draft = L.newDraft(win.snapshot);
     win._onRender();
     await settle();
     assert.equal(savedOf(actor), null);
@@ -1321,14 +1390,14 @@ test("o foco volta ao mesmo controle depois de redesenhar a janela", async () =>
     const before = control("BUTTON", { action: "toggle", kind: "powers", id: "abc" });
     const after = control("BUTTON", { action: "toggle", kind: "powers", id: "abc" });
     const wanted = [];
-    win.element = {
+    setElement(win, {
       querySelector: (selector) => {
         if (selector === ":focus") return before;
         wanted.push(selector);
         return selector === 'button[data-action="toggle"][data-kind="powers"][data-id="abc"]' ? after : null;
       },
       querySelectorAll: () => [],
-    };
+    });
     await win._preRender({}, {});
     win._onRender();
     assert.equal(after.focused, 1, "o foco volta ao botão novo");
@@ -1350,7 +1419,7 @@ test("o foco volta ao mesmo controle depois de redesenhar a janela", async () =>
     assert.doesNotThrow(() => win._onRender());
 
     // na primeira vez a janela ainda não tem elemento
-    win.element = null;
+    setElement(win, null);
     await assert.doesNotReject(() => win._preRender({}, {}));
   });
 });
@@ -1368,7 +1437,7 @@ test("janela: avançar, voltar, ir a um passo, escolher Rank, ajustar, marcar e 
 
     assert.equal(win.step, "concept", "abre no primeiro passo");
     assert.equal(win.title, "Construtor de Personagem: Novato");
-    assert.deepEqual(Object.keys(cls.DEFAULT_OPTIONS.actions).sort(), ["adjust", "back", "background", "cancel", "extra", "finish", "goto", "image", "next", "rank", "swap", "toggle"]);
+    assert.deepEqual(Object.keys(cls.DEFAULT_OPTIONS.actions).sort(), ["adjust", "another", "back", "background", "cancel", "extra", "finish", "goto", "image", "next", "rank", "toggle", "traitsView"]);
     act("next");
     assert.equal(win.step, "origin");
     act("next");
@@ -1398,11 +1467,25 @@ test("janela: avançar, voltar, ir a um passo, escolher Rank, ajustar, marcar e 
     act("background", { kind: "occupation", id: world.detetive.id });
     assert.deepEqual(win.draft.occupations, [world.detetive.id]);
 
-    act("swap", { kind: "traits", delta: "1" });
-    act("swap", { kind: "points", delta: "2" });
-    assert.deepEqual([win.draft.powerTraitSwaps, win.draft.powerPointSwaps], [1, 2]);
-    act("swap", { kind: "points", delta: "-9" });
-    assert.equal(win.draft.powerPointSwaps, 0, "não fica abaixo de zero");
+    // "Outra ocupação": sem o traço Extra Occupation no mundo, nada muda; "Outra origem" escolhe Extraordinary Origin.
+    act("another", { kind: "occupation" });
+    assert.deepEqual(win.draft.traits, []);
+    act("another", { kind: "origin" });
+    assert.deepEqual(win.draft.traits, [world.extra.id]);
+    act("another", { kind: "origin" });
+    assert.deepEqual(win.draft.traits, [world.extra.id], "uma vez só");
+    act("toggle", { kind: "traits", id: world.extra.id });
+    // Abas do passo "Traços e tags".
+    act("traitsView", { view: "tags" });
+    assert.equal(win.traitsView, "tags");
+    assert.equal((await win._prepareContext()).traitsViewTags, true);
+    act("traitsView", { view: "qualquer" });
+    assert.equal(win.traitsView, "traits");
+
+    // Pontos além do orçamento (Rank 2: 10) saem das escolhas de poder sozinhos.
+    win.draft = L.setAbility(L.setAbility(L.setAbility(win.draft, "agl", 4), "res", 4), "vig", 2);
+    await win._prepareContext();
+    assert.deepEqual([win.draft.powerPointSwaps, win.draft.powerTraitSwaps], [2, 0]);
     act("extra", { delta: "3" });
     assert.equal(win.draft.extraPoints, 3);
     act("extra", { delta: "-9" });
@@ -1417,12 +1500,12 @@ test("janela: avançar, voltar, ir a um passo, escolher Rank, ajustar, marcar e 
     await cls.DEFAULT_OPTIONS.actions.finish.call(win);
     assert.equal(actor.__updates["system.attributes.rank.value"], 2);
     assert.equal(actor.__updates["system.abilities.mle.value"], 2);
-    assert.equal(actor.__updates["system.powerTraitSwaps"], 1);
+    assert.equal(actor.__updates["system.powerPointSwaps"], 2, "as escolhas que pagaram os pontos vão para a ficha");
     assert.deepEqual(win.__added, [
       [world.detetive.id, { force: true }],
       [world.voo1.id, { force: true }],
     ]);
-    assert.equal(win.closed, 1);
+    assert.equal(win.calls.close, 1);
     assert.equal(sys.notices.info.at(-1), "Construção atualizada.");
   });
 });
@@ -1436,7 +1519,7 @@ test("janela: abrir já num passo, e trazer para ele a janela que já estava abe
     const again = await app.openLevelUp(actor, { step: "abilities" });
     assert.equal(again, first, "uma janela por personagem");
     assert.equal(first.step, "abilities");
-    assert.ok(first.rendered >= 2 && first.front >= 1);
+    assert.ok(first.calls.render >= 2 && first.calls.front >= 1);
     await app.openLevelUp(actor, { step: "inexistente" });
     assert.equal(first.step, "abilities", "passo desconhecido não muda nada");
     await first.close();
@@ -1477,10 +1560,10 @@ test("janela: o botão da imagem abre o seletor de arquivos e usa o caminho esco
       assert.equal(opened.length, 1);
       assert.equal(opened[0][0].type, "image");
       assert.equal(opened[0][1], true);
-      const before = win.rendered;
+      const before = win.calls.render;
       opened[0][0].callback("heroes/aranha.webp");
       assert.equal(win.draft.img, "heroes/aranha.webp");
-      assert.equal(win.rendered, before + 1);
+      assert.equal(win.calls.render, before + 1);
       image.call(win);
       assert.equal(opened[1][0].current, "heroes/aranha.webp", "o seletor abre na imagem já escolhida");
     } finally {
@@ -1519,9 +1602,9 @@ test("janela: os campos de digitar gravam no rascunho; texto livre não redesenh
       "select.mm-lu-cap": [cap],
       ".mm-lu-list-block": [],
     };
-    win.element = { querySelectorAll: (selector) => bySelector[selector] ?? [], querySelector: (selector) => ({ ".mm-lu-sum-name": summaryName, ".mm-lu-sum-real": summaryReal })[selector] ?? null };
+    setElement(win, { querySelectorAll: (selector) => bySelector[selector] ?? [], querySelector: (selector) => ({ ".mm-lu-sum-name": summaryName, ".mm-lu-sum-real": summaryReal })[selector] ?? null });
     win._onRender();
-    const rendered = () => win.rendered;
+    const rendered = () => win.calls.render;
 
     let before = rendered();
     ability.fire("change");
@@ -1573,7 +1656,7 @@ test("janela: busca, conjunto e só disponíveis filtram a lista e voltam como e
     const block = { dataset: { scope: "powers" }, groups: [forca, voo] };
     block.querySelector = (selector) => ({ ".mm-lu-search": search, ".mm-lu-set-filter": set, ".mm-lu-only-ok": only })[selector] ?? null;
     block.querySelectorAll = (selector) => (selector === ".mm-lu-group" ? block.groups : []);
-    win.element = { querySelectorAll: (selector) => (selector === ".mm-lu-list-block" ? [block] : []), querySelector: () => null };
+    setElement(win, { querySelectorAll: (selector) => (selector === ".mm-lu-list-block" ? [block] : []), querySelector: () => null });
     const hidden = () => [forca.hidden, ...forca.rows.map((r) => r.hidden), voo.hidden, ...voo.rows.map((r) => r.hidden)];
 
     win._bindFilters(win.element);
@@ -1620,7 +1703,7 @@ test("janela: cancelar fecha sem gravar; um erro ao confirmar avisa e deixa tent
     const actions = win.constructor.DEFAULT_OPTIONS.actions;
     actions.cancel.call(win);
     await settle();
-    assert.equal(win.closed, 1);
+    assert.equal(win.calls.close, 1);
     assert.equal(updates, 0);
 
     const retry = await app.openLevelUp(actor);
@@ -1637,8 +1720,49 @@ test("janela: cancelar fecha sem gravar; um erro ao confirmar avisa e deixa tent
       console.error = error;
     }
     assert.equal(retry.busy, false, "libera para tentar de novo");
-    assert.equal(retry.closed, 0, "a janela continua aberta");
+    assert.equal(retry.calls.close, 0, "a janela continua aberta");
     assert.ok(sys.notices.error.length >= 1);
     await retry.close();
   });
+});
+
+test("dados pessoais: a história da ficha aparece como texto; com formatação, só para ler (muda na aba Biografia)", async () => {
+  seedWorld();
+  const simples = brandNew();
+  await simples.update({ "system.history": "<p>Nasceu no Queens.</p><p>Foi mordido.</p>", "system.personality": "<p>Fala <strong>muito</strong>.</p>" });
+  const state = view.captureState(simples);
+  assert.equal(state.personal.history, "Nasceu no Queens.\n\nFoi mordido.");
+  assert.equal(state.personal.personality, "Fala muito.");
+  assert.deepEqual(state.personalLocked, { distinguishingFeatures: false, personality: true, history: false });
+  const data = view.buildWizardView({ state, world: view.loadWorld(), draft: L.newDraft(state), step: "personal" });
+  const field = (key) => data.personal.find((f) => f.key === key);
+  assert.equal(field("personality").locked, true);
+  assert.equal(field("history").locked, false);
+  const html = await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data);
+  assert.match(html, /<textarea data-personal="personality" rows="4" readonly title="Este texto tem formatação: edite-o na aba Biografia da ficha\.">Fala muito\.<\/textarea>/);
+  assert.match(html, /<textarea data-personal="history" rows="4" >Nasceu no Queens\.\n\nFoi mordido\.<\/textarea>/);
+  // Sem mexer, nada muda (o texto simples bate com o da ficha).
+  assert.equal(data.personalChanges.length, 0);
+  assert.deepEqual([...sys.missingKeys], []);
+});
+
+test("a barra da ficha tem o botão do Construtor (como o menu do construtor do vídeo), que abre a janela", async () => {
+  seedWorld();
+  const actor = brandNew();
+  game.actors.set(actor.id, actor);
+  const sheet = new MarvelMultiverseCharacterSheet(actor);
+  const buttons = sheet._getHeaderButtons();
+  const builder = buttons.find((b) => b.class === "mm-open-builder");
+  assert.ok(builder, "o botão está na barra");
+  assert.equal(builder.label, "Construtor");
+  assert.equal(builder.icon, "fas fa-user-plus");
+  assert.equal(buttons.indexOf(builder), 0, "o primeiro da barra");
+  await withApplications(async () => {
+    const win = await builder.onclick();
+    assert.ok(win, "abre a janela");
+    assert.equal(win.actor, actor);
+    await win.close({ force: true });
+  });
+  const npc = new CONFIG.Actor.documentClass({ name: "Capanga", type: "npc" });
+  assert.ok(!new sys.sheets.MarvelMultiverseNPCSheet(npc)._getHeaderButtons().some((b) => b.class === "mm-open-builder"), "NPC não tem Construtor");
 });

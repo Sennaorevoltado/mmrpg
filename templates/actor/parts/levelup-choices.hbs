@@ -1,0 +1,13 @@
+{{!-- Construtor: "Suas escolhas" — o que a ficha já tem (fixo) e o que foi escolhido agora (com um X para tirar). --}}
+<div class="mm-lu-choices">
+  <span class="mm-lu-choices-label">{{localize "MARVEL_MULTIVERSE.LevelUp.yourChoices"}}</span>
+  {{#each choices as |c|}}
+    {{#if c.removable}}
+      <button type="button" class="mm-lu-chip" data-action="{{../action}}" data-kind="{{../kind}}" data-id="{{c.id}}" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.remove'}}: {{c.name}}"><img src="{{c.img}}" alt=""/><span>{{c.name}}</span> <i class="fas fa-xmark" aria-hidden="true"></i></button>
+    {{else}}
+      <span class="mm-lu-chip -fixed"><img src="{{c.img}}" alt=""/><span>{{c.name}}</span></span>
+    {{/if}}
+  {{else}}
+    <span class="mm-lu-choices-empty">{{localize "MARVEL_MULTIVERSE.LevelUp.nothingChosen"}}</span>
+  {{/each}}
+</div>

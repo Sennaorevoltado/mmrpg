@@ -361,3 +361,47 @@ Pedido: os itens 3, 4 e 5 do levantamento da versão 1.12.0 (ferramentas do Narr
   - A Grande Luta não usa o rastreador de combate do Foundry.
   - Os efeitos de uma rodada criados fora de combate não saem sozinhos.
 - Versão 1.14.0.
+
+## 25. Atualização 1.15.0: janelas que não abriam e o Construtor dos vídeos
+
+Pedido: "não ta indo, a construção não esta como esta no video que mandei, não so isso a ferramenta de narrador n vai", com um vídeo do Foundry, e "e veja esses videos de como é para ser", com os três vídeos de referência.
+
+**O que o vídeo mostrou e a causa:**
+
+- No vídeo, o clique em **Criar personagem** e no botão das **Ferramentas do Narrador** não abria nada, sem mensagem. As duas janelas guardavam dados num campo `state`, que a `ApplicationV2` do Foundry já tem (o estado de desenho da janela, só de leitura). A atribuição dava erro no construtor da janela, antes de ela aparecer, e o erro ficava só no console.
+- Os testes não pegaram o erro porque a janela simulada não tinha esse campo. As Ferramentas do Narrador também usavam o nome de ação `tab`, que a `ApplicationV2` trata sozinha (sem `data-group` o Foundry dá erro).
+- O vídeo também mostrou fichas novas com a **Edição livre** ligada. O Foundry passa por `migrateData` tanto a ficha inteira quanto as mudanças de cada `update`. A regra "ficha antiga com atributos continua livre" via os atributos no formulário da ficha e ligava a edição livre a cada campo editado.
+
+**O que mudou:**
+
+- **Janelas**:
+  - `this.state` virou `this.snapshot` no Construtor e `this.choices` nas Ferramentas do Narrador.
+  - A ação `tab` virou `switchTab` (com `data-nt-tab`), e o `close` da janela da manobra virou `dismiss`.
+  - Abrir uma janela agora tem `try/catch`: o erro aparece na tela (`Warn.windowFailed`) e no console, e o próximo clique tenta de novo.
+  - A barra da ficha de personagem ganhou o botão **Construtor**, como o menu do construtor dos vídeos.
+- **ApplicationV2 simulada fiel** (`tests/support/fake-app-v2.mjs`), usada pelos testes do Construtor e das Ferramentas:
+  - propriedades só de leitura (`state`, `rendered`, `element`, `window`, `id`, `title`, `options`, `position`, `parts`...);
+  - as ações reservadas `close`, `tab` e `toggleControls`;
+  - `renderParts`, que desenha cada parte e exige um elemento só.
+
+  O teste `app-windows` abre as três janelas nela e confere que todo `data-action` do modelo, inclusive os dos pedaços incluídos, tem tratador e não é reservado. Desfazer a correção do `state` faz os três testes de abertura falharem.
+- **Edição livre**: a regra de fichas antigas (Edição livre e Saúde/Foco manuais) saiu do modelo de dados e foi para `MarvelMultiverseActor.migrateData`. Ela só vale para a ficha inteira, que sempre traz `items`. O Foundry simulado agora também passa as mudanças de cada `update` por `migrateData`, como o real.
+- **Construtor no desenho dos vídeos**:
+  - Lista de passos: caixa quadrada com o número ou ✓, passo aberto em vermelho e selo **1** na origem e ocupação que faltam (**!** no que passou do limite).
+  - Título inclinado e selos no topo (**Pontos restantes**, negativo em vermelho, **Teto** e **Escolhas restantes**).
+  - Aviso só quando falta o obrigatório ou passou do limite, e a Revisão diz se está tudo certo.
+  - **Suas escolhas** com X para tirar.
+  - Busca e **Outra origem / Outra ocupação**: o botão escolhe o traço Extraordinary Origin ou Extra Occupation (`addBackgroundSlot`, `slotTrait`).
+  - Cartões com ícone, nome em Roboto Slab, os **traços, tags e poderes** concedidos (com ícone dos poderes) e o Rank mínimo.
+  - Abas **Traços** e **Tags** no passo 4.
+  - Cartões de poder com conjunto, ação, custo, requisitos e "precisa de ...".
+  - Atributos em faixas com letra grande, −/+, Defesa e dano.
+  - Dados pessoais com codinome, nome real, marcas distintivas, personalidade e história.
+  - Revisão em caixas com ícones, e só **Voltar** e **Próximo** no pé (**Descartar rascunho** aparece quando há escolhas).
+  - Resumo da direita com **Orçamento** (pontos de atributo, traços extras e escolhas de poder com barras finas, mais "N escolha(s) de poder sobrando"), os números e as listas de origem, ocupação, traços, tags e poderes com ícones.
+  - O CSS do Construtor foi reescrito, e as variáveis só dele são `--lu-*`. Os botões têm uma regra fraca que tira a altura, a sombra e a margem do Foundry.
+- **Escolhas de poder que pagam o que passou** (`settleSwaps`): como no vídeo ("Points beyond the budget use power picks"), os pontos de atributo além do Rank e os traços além da cota usam escolhas de poder sozinhos, até o total do Rank. A janela acerta o rascunho a cada desenho, e os botões de troca saíram. Sozinhas, as trocas não contam como mudança a gravar.
+- **Texto com formatação** (`text.mjs`: `richToText`, `textToRich`, `isSimpleRichText`): marcas distintivas, personalidade e história (`RICH_PERSONAL_FIELDS`) aparecem no Construtor como texto simples e voltam para a ficha como parágrafos. Um texto que já tem formatação fica só para ler.
+- **Testes** (de 979 para 992, 991 passando e 1 pulado): `app-windows` (5, novo), `text-rich` (2, novo), `levelup` (39) e `levelup-sheet` (62). Este último ganhou a troca automática, Outra origem, as abas de Traços e Tags, o texto com formatação, o botão da barra e a Edição livre que não liga sozinha. O teste da Edição livre falha com a regra antiga.
+- **Prévia**: as do Construtor ficaram em 1320 x 860 px.
+- Versão 1.15.0.

@@ -28,7 +28,7 @@ const emptyState = (over = {}) => ({
   powerTraitSwaps: 0,
   powerPointSwaps: 0,
   extraPoints: 0,
-  personal: { realname: "", gender: "", size: "average", height: "", weight: "", eyes: "", hair: "", teams: "", base: "" },
+  personal: { realname: "", gender: "", size: "average", height: "", weight: "", eyes: "", hair: "", distinguishingFeatures: "", teams: "", base: "", personality: "", history: "" },
   ...over,
 });
 
@@ -73,7 +73,8 @@ const pickBackground = (state, w, draft, kind, id) => L.toggleBackground(state, 
 
 test("são oito passos, na ordem do construtor do livro", () => {
   assert.deepEqual([...L.WIZARD_STEPS], ["concept", "origin", "occupation", "traits", "abilities", "powers", "personal", "review"]);
-  assert.deepEqual([...L.PERSONAL_FIELDS], ["realname", "gender", "size", "height", "weight", "eyes", "hair", "teams", "base"]);
+  assert.deepEqual([...L.PERSONAL_FIELDS], ["realname", "gender", "size", "height", "weight", "eyes", "hair", "distinguishingFeatures", "teams", "base", "personality", "history"]);
+  assert.deepEqual([...L.RICH_PERSONAL_FIELDS], ["distinguishingFeatures", "personality", "history"]);
 });
 
 /* -------------------------------------------- */
@@ -146,7 +147,8 @@ test("conceito, imagem e dados pessoais: só os campos conhecidos mudam, com o t
   assert.equal(L.setConcept(draft, "outro", "x"), draft);
   assert.equal(L.setImage(draft, " img/aranha.webp ").img, "img/aranha.webp");
   assert.equal(L.setPersonal(draft, "eyes", " Castanhos ").personal.eyes, "Castanhos");
-  assert.equal(L.setPersonal(draft, "history", "x"), draft, "história e personalidade ficam na aba Biografia");
+  assert.equal(L.setPersonal(draft, "history", "  Mordido por uma aranha.\r\nVirou herói.  ").personal.history, "Mordido por uma aranha.\nVirou herói.", "a história guarda as quebras de linha");
+  assert.equal(L.setPersonal(draft, "outro", "x"), draft);
 });
 
 test("atributo: teto de 3 + Rank, piso de -3, e valor já acima do teto não é cortado", () => {
@@ -427,8 +429,9 @@ test("o nome, o conceito, a imagem, o teto de Rank, os dados pessoais e as troca
   assert.equal(changed((d) => L.setImage(d, "img/novo.webp")), true);
   assert.equal(changed((d) => L.setRankCap(state, d, 4)), true);
   assert.equal(changed((d) => L.setPersonal(d, "eyes", "Verdes")), true);
-  assert.equal(changed((d) => L.setSwaps(d, "traits", 1)), true);
-  assert.equal(changed((d) => L.setSwaps(d, "points", 1)), true);
+  // As trocas de escolhas agora saem da conta sozinhas (settleSwaps): sozinhas não são mudança a gravar.
+  assert.equal(changed((d) => L.setSwaps(d, "traits", 1)), false);
+  assert.equal(changed((d) => L.setSwaps(d, "points", 1)), false);
   assert.equal(changed((d) => L.setExtraPoints(d, 2)), true);
   assert.equal(changed((d) => L.setConcept(d, "name", "Novato")), false, "o mesmo nome não é mudança");
 
@@ -655,4 +658,59 @@ test("todo código de orientação existe na lista e a lista não tem código qu
   assert.deepEqual([...seen].sort(), [...L.GUIDE_CODES].sort());
   assert.equal(new Set(L.GUIDE_CODES).size, L.GUIDE_CODES.length, "sem repetição");
   assert.ok(Object.isFrozen(L.GUIDE_CODES));
+});
+
+/* -------------------------------------------- */
+/*  Escolhas de poder que pagam o que passou    */
+/* -------------------------------------------- */
+
+test("settleSwaps: pontos e traços além do orçamento usam as escolhas de poder, uma por uma, até o total do Rank", () => {
+  const state = emptyState();
+  const w = world();
+  const base = L.newDraft(state);
+  // Rank 1: 5 pontos, 1 traço, 4 escolhas de poder.
+  assert.equal(L.settleSwaps(state, w, base), base, "nada passou: o mesmo rascunho");
+  const points = L.settleSwaps(state, w, L.setAbility(L.setAbility(base, "mle", 4), "agl", 3));
+  assert.deepEqual([points.powerPointSwaps, points.powerTraitSwaps], [2, 0], "7 pontos: 2 além dos 5");
+  const traits = L.settleSwaps(state, w, L.togglePick(L.togglePick(base, "traits", "t1"), "traits", "t2"));
+  assert.deepEqual([traits.powerPointSwaps, traits.powerTraitSwaps], [0, 1], "2 traços: 1 além do 1");
+  const both = L.settleSwaps(state, w, L.togglePick(L.togglePick({ ...base, abilities: { ...base.abilities, mle: 4, agl: 4, res: 4 } }, "traits", "t1"), "traits", "t2"));
+  assert.deepEqual([both.powerPointSwaps, both.powerTraitSwaps], [4, 0], "7 pontos além: as 4 escolhas vão para os pontos, nenhuma sobra para o traço");
+  assert.equal(L.previewReport(state, w, both).ok, false, "o resto passa do limite");
+  // Tirar o que passou devolve as escolhas.
+  const back = L.settleSwaps(state, w, { ...points, abilities: { ...points.abilities, agl: 1 } });
+  assert.deepEqual([back.powerPointSwaps, back.powerTraitSwaps], [0, 0]);
+  // E a conta fecha: com as trocas, não sobra erro de cota.
+  assert.equal(L.previewReport(state, w, points).problems.some((p) => p.code === "pointsOver"), false);
+  assert.equal(L.previewReport(state, w, traits).problems.some((p) => p.code === "traitsOver"), false);
+});
+
+test("Outra origem / Outra ocupação: escolhe o traço que abre o lugar, uma vez só; sem o traço no mundo, nada muda", () => {
+  const state = emptyState();
+  const w = world();
+  const draft = L.newDraft(state);
+  assert.equal(L.slotTrait(w, "origin").id, "t3");
+  assert.equal(L.slotTrait(w, "occupation").id, "t4");
+  assert.equal(L.slotTrait(w, "outra"), null);
+  const one = L.addBackgroundSlot(w, draft, "origin");
+  assert.deepEqual(one.traits, ["t3"]);
+  assert.equal(L.addBackgroundSlot(w, one, "origin"), one, "uma vez só");
+  assert.equal(L.backgroundRoom(state, w, one, "origin"), 2, "agora cabem duas origens");
+  const semTraco = { ...w, traits: w.traits.filter((t) => t.id !== "t4") };
+  assert.equal(L.addBackgroundSlot(semTraco, draft, "occupation"), draft);
+  // O traço com nota entre parênteses também serve.
+  assert.equal(L.slotTrait({ ...w, traits: [{ id: "x", name: "Extraordinary Origin (Mutante)", system: {} }] }, "origin").id, "x");
+});
+
+test("Marcas, Personalidade e História: o Construtor edita como texto e a ficha recebe parágrafos", () => {
+  const state = emptyState({ personal: { ...emptyState().personal, history: "Antes" } });
+  let draft = L.newDraft(state);
+  draft = L.setPersonal(draft, "history", "Mordido por uma aranha.\n\nVirou <herói> & tanto.");
+  draft = L.setPersonal(draft, "distinguishingFeatures", "Cicatriz no queixo");
+  draft = L.setPersonal(draft, "eyes", "Verdes");
+  const updates = L.actorUpdates(state, draft);
+  assert.equal(updates["system.history"], "<p>Mordido por uma aranha.</p><p>Virou &lt;herói&gt; &amp; tanto.</p>");
+  assert.equal(updates["system.distinguishingFeatures"], "<p>Cicatriz no queixo</p>");
+  assert.equal(updates["system.eyes"], "Verdes", "os outros continuam texto simples");
+  assert.equal("system.personality" in updates, false, "o que não mudou não é gravado");
 });

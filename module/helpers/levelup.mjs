@@ -10,7 +10,8 @@
  *  - `state`: foto da ficha: `{ name, img, highConcept, rank, rankCap, abilities, powers, traits, tags, origins, occupations, iconic,
  *    powerTraitSwaps, powerPointSwaps, extraPoints, personal }` (`powers` e `traits` são `{ name, system?, granted }`; `iconic` são
  *    os itens icônicos `{ name, system }`, que entram na conta da construção;
- *    `personal` é `{ realname, gender, size, height, weight, eyes, hair, teams, base }`; o resto são nomes);
+ *    `personal` é `{ realname, gender, size, height, weight, eyes, hair, distinguishingFeatures, teams, base, personality, history }`, com
+ *    Marcas distintivas, Personalidade e História em texto simples; o resto são nomes);
  *  - `world`: os itens do mundo que dá para escolher:
  *    `{ powers, traits, tags, origins, occupations }`, cada um `{ id, name, system }`;
  *  - `draft`: `{ targetRank, rankCap, name, img, highConcept, abilities, powers: id[], traits: id[], tags: id[],
@@ -19,6 +20,7 @@
 
 import { parseGrantLabel } from "./grants.mjs";
 import { iconicBuild } from "./iconic.mjs";
+import { textToRich } from "./text.mjs";
 import {
   abilityCap,
   backgroundSlots,
@@ -35,8 +37,14 @@ import {
 /** Os passos, na ordem (os mesmos do livro, Cap. 5: conceito e Rank, antecedentes, atributos, poderes e dados pessoais). */
 export const WIZARD_STEPS = Object.freeze(["concept", "origin", "occupation", "traits", "abilities", "powers", "personal", "review"]);
 
-/** Dados pessoais que o passo "Dados pessoais" edita (o livro: Real Name, Gender, Size, Height, Weight, Eyes, Hair, Teams, Base). */
-export const PERSONAL_FIELDS = Object.freeze(["realname", "gender", "size", "height", "weight", "eyes", "hair", "teams", "base"]);
+/**
+ * Dados pessoais que o passo "Dados pessoais" edita (o livro: Real Name, Gender, Size, Height, Weight, Eyes, Hair, Distinguishing
+ * Features, Teams, Base, Personality e History).
+ */
+export const PERSONAL_FIELDS = Object.freeze(["realname", "gender", "size", "height", "weight", "eyes", "hair", "distinguishingFeatures", "teams", "base", "personality", "history"]);
+
+/** Dados pessoais que a ficha guarda como texto rico (os editores da aba Biografia): o Construtor os edita como texto simples. */
+export const RICH_PERSONAL_FIELDS = Object.freeze(["distinguishingFeatures", "personality", "history"]);
 
 /** Os campos do passo "Dados Pessoais": os mesmos, menos o nome real, que fica no passo 1 ao lado do codinome. */
 export const PERSONAL_STEP_FIELDS = Object.freeze(PERSONAL_FIELDS.filter((key) => key !== "realname"));
@@ -217,7 +225,7 @@ export function setImage(draft, path) {
 /** Muda um dado pessoal (só os de `PERSONAL_FIELDS`). */
 export function setPersonal(draft, key, value) {
   if (!PERSONAL_FIELDS.includes(key)) return draft;
-  return { ...draft, personal: { ...draft.personal, [key]: String(value ?? "").trim() } };
+  return { ...draft, personal: { ...draft.personal, [key]: String(value ?? "").replace(/\r\n?/g, "\n").trim() } };
 }
 
 /**
@@ -231,6 +239,45 @@ export function setSwaps(draft, kind, value) {
   const other = Math.max(0, toInt(draft[kind === "traits" ? "powerPointSwaps" : "powerTraitSwaps"]));
   const room = Math.max(0, powerSlotsForRank(draft.targetRank) - other);
   return { ...draft, [key]: Math.min(room, Math.max(0, toInt(value))) };
+}
+
+/**
+ * As escolhas de poder que pagam o que passou do orçamento (o livro, Cap. 7: uma escolha de poder vira um ponto de atributo ou um
+ * traço). O Construtor faz a conta sozinho: os pontos de atributo além do orçamento e os traços além da cota usam as escolhas de
+ * poder que sobram, uma por uma, até o total de escolhas do Rank.
+ * @returns {object}   O rascunho com `powerPointSwaps` e `powerTraitSwaps` acertados (o mesmo objeto, se nada mudou)
+ */
+export function settleSwaps(state, world, draft) {
+  const report = previewReport(state, world, { ...draft, powerTraitSwaps: 0, powerPointSwaps: 0 });
+  const slots = powerSlotsForRank(draft.targetRank);
+  const points = Math.min(slots, Math.max(0, -report.points.left));
+  const traits = Math.min(slots - points, Math.max(0, report.traits.used - report.traits.allowed));
+  if (points === toInt(draft.powerPointSwaps) && traits === toInt(draft.powerTraitSwaps)) return draft;
+  return { ...draft, powerPointSwaps: points, powerTraitSwaps: traits };
+}
+
+/** O traço que abre lugar para mais uma origem ou ocupação. */
+const SLOT_TRAIT = Object.freeze({ origin: "extraordinary origin", occupation: "extra occupation" });
+
+/**
+ * O traço do mundo que dá mais uma origem (Extraordinary Origin) ou ocupação (Extra Occupation), ou `null` se o mundo não tem.
+ * @param {"origin"|"occupation"} kind
+ */
+export function slotTrait(world, kind) {
+  const want = SLOT_TRAIT[kind];
+  if (!want) return null;
+  return world.traits.find((trait) => norm(trait.name.replace(/\s*\(.*\)\s*$/, "")) === want) ?? null;
+}
+
+/**
+ * O botão "Outra origem" (ou "Outra ocupação"): escolhe o traço que abre o lugar (ele gasta uma escolha de traço, ou de poder,
+ * se as de traço acabaram). Sem o traço no mundo, ou com ele já escolhido no rascunho, nada muda.
+ * @param {"origin"|"occupation"} kind
+ */
+export function addBackgroundSlot(world, draft, kind) {
+  const trait = slotTrait(world, kind);
+  if (!trait || draft.traits.includes(trait.id)) return draft;
+  return { ...draft, traits: [...draft.traits, trait.id] };
 }
 
 /** Pontos de atributo extras (origem que sobe de Rank, por exemplo): de 0 a 60. */
@@ -596,8 +643,6 @@ export function hasChanges(changes) {
     changes.origins.length > 0 ||
     changes.occupations.length > 0 ||
     changes.personal.length > 0 ||
-    changes.swaps.traits.to !== changes.swaps.traits.from ||
-    changes.swaps.points.to !== changes.swaps.points.from ||
     changes.extraPoints.to !== changes.extraPoints.from
   );
 }
@@ -622,7 +667,10 @@ export function actorUpdates(state, draft) {
     if (toInt(draft.abilities[key]) !== toInt(state.abilities[key])) updates[`system.abilities.${key}.value`] = toInt(draft.abilities[key]);
   }
   for (const key of PERSONAL_FIELDS) {
-    if (String(draft.personal?.[key] ?? "") !== String(state.personal?.[key] ?? "")) updates[`system.${key}`] = String(draft.personal?.[key] ?? "");
+    const value = String(draft.personal?.[key] ?? "");
+    if (value === String(state.personal?.[key] ?? "")) continue;
+    // Personalidade e História: o texto simples do Construtor volta para a ficha como parágrafos.
+    updates[`system.${key}`] = RICH_PERSONAL_FIELDS.includes(key) ? textToRich(value) : value;
   }
   if (Math.max(0, toInt(draft.powerTraitSwaps)) !== Math.max(0, toInt(state.powerTraitSwaps))) updates["system.powerTraitSwaps"] = Math.max(0, toInt(draft.powerTraitSwaps));
   if (Math.max(0, toInt(draft.powerPointSwaps)) !== Math.max(0, toInt(state.powerPointSwaps))) updates["system.powerPointSwaps"] = Math.max(0, toInt(draft.powerPointSwaps));

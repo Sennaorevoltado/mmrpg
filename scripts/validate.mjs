@@ -183,6 +183,7 @@ for (const choice of allStatusChoices()) dynamic.add(statusTextKey(choice));
 for (const type of FORM_CHANGE_TYPES) dynamic.add(`MARVEL_MULTIVERSE.Form.ChangeType.${type}`);
 for (const step of WIZARD_STEPS) for (const group of ["step", "stepTitle", "stepHint"]) dynamic.add(`MARVEL_MULTIVERSE.LevelUp.${group}.${step}`);
 for (const code of GUIDE_CODES) dynamic.add(`MARVEL_MULTIVERSE.LevelUp.Guide.${code}`);
+for (const kind of ["origin", "occupation"]) dynamic.add(`MARVEL_MULTIVERSE.LevelUp.another.${kind}`);
 for (const code of BUILD_PROBLEM_CODES) dynamic.add(`MARVEL_MULTIVERSE.Build.Problem.${code}`);
 for (const kind of PREREQ_KINDS) dynamic.add(`MARVEL_MULTIVERSE.Build.Kind.${kind}`);
 for (const id of Object.keys(CONDITIONS)) for (const field of ["name", "text"]) dynamic.add(`MARVEL_MULTIVERSE.Condition.${id}.${field}`);

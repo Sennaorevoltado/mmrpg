@@ -5,11 +5,12 @@
       {{#each steps as |s|}}
         <li class="{{#if s.current}}is-current{{/if}} {{#if s.done}}is-done{{/if}} {{#if s.alert}}is-alert{{/if}}">
           <button type="button" data-action="goto" data-step="{{s.key}}" {{#if s.current}}aria-current="step"{{/if}}>
-            <span class="mm-lu-n">{{#if s.done}}<i class="fas fa-check"></i>{{else if s.alert}}<i class="fas fa-exclamation"></i>{{else}}{{s.number}}{{/if}}</span>
+            <span class="mm-lu-n" aria-hidden="true">{{#if s.done}}<i class="fas fa-check"></i>{{else}}{{s.number}}{{/if}}</span>
             <span class="mm-lu-step-text">
               <strong class="mm-lu-step-label">{{s.label}}</strong>
               {{#if s.sub}}<small class="mm-lu-step-sub">{{s.sub}}</small>{{/if}}
             </span>
+            {{#if s.alert}}<span class="mm-lu-badge" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.badgeOver'}}">!</span>{{else if s.pending}}<span class="mm-lu-badge" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.badgePending'}}">1</span>{{/if}}
           </button>
         </li>
       {{/each}}
@@ -21,38 +22,40 @@
       <h3 class="mm-lu-title">{{stepTitle}}</h3>
       <div class="mm-lu-chips">
         {{#if stepAbilities}}
-          <span class="mm-lu-chip-info {{#if (lt pointsLeft 0)}}-over{{/if}}">{{localize "MARVEL_MULTIVERSE.LevelUp.chipPointsLeft"}} <b>{{pointsChip}}</b></span>
+          <span class="mm-lu-chip-info {{#if pointsOverBudget}}-over{{/if}}">{{localize "MARVEL_MULTIVERSE.LevelUp.chipPointsLeft"}} <b>{{pointsChip}}</b></span>
           <span class="mm-lu-chip-info">{{localize "MARVEL_MULTIVERSE.LevelUp.chipCap"}} <b>{{cap}}</b></span>
+          <span class="mm-lu-chip-info {{#if (lt picksLeft 0)}}-over{{/if}}">{{localize "MARVEL_MULTIVERSE.LevelUp.chipPicksLeft"}} <b>{{picksChip}}</b></span>
         {{/if}}
-        {{#if stepPowers}}<span class="mm-lu-chip-info">{{localize "MARVEL_MULTIVERSE.LevelUp.chipPicksLeft"}} <b>{{powersChip}}</b></span>{{/if}}
-        {{#if stepTraits}}<span class="mm-lu-chip-info">{{localize "MARVEL_MULTIVERSE.LevelUp.chipTraitsLeft"}} <b>{{traitsChip}}</b></span>{{/if}}
+        {{#if stepPowers}}<span class="mm-lu-chip-info {{#if (lt picksLeft 0)}}-over{{/if}}">{{localize "MARVEL_MULTIVERSE.LevelUp.chipPicksLeft"}} <b>{{picksChip}}</b></span>{{/if}}
+        {{#if stepTraits}}
+          <span class="mm-lu-chip-info {{#if traitsOverBudget}}-over{{/if}}">{{localize "MARVEL_MULTIVERSE.LevelUp.chipTraitsLeft"}} <b>{{traitsChip}}</b></span>
+          <span class="mm-lu-chip-info {{#if (lt picksLeft 0)}}-over{{/if}}">{{localize "MARVEL_MULTIVERSE.LevelUp.chipPicksLeft"}} <b>{{picksChip}}</b></span>
+        {{/if}}
       </div>
     </header>
-    <p class="mm-lu-rule">{{stepHint}}</p>
-    <p class="mm-lu-guide -{{guide.tone}}" role="status"><i class="fas {{guide.icon}}"></i> <span>{{guide.text}}</span></p>
 
     <section class="mm-lu-scroll">
-      {{#if restoredText}}<p class="mm-lu-notice"><i class="fas fa-clock-rotate-left"></i> <span>{{restoredText}}</span></p>{{/if}}
+      <p class="mm-lu-rule">{{stepHint}}</p>
+      {{#if guide.show}}<p class="mm-lu-alert -{{guide.tone}}" role="status"><i class="fas {{guide.icon}}" aria-hidden="true"></i> <span>{{guide.text}}</span></p>{{/if}}
+      {{#if restoredText}}<p class="mm-lu-notice"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> <span>{{restoredText}}</span></p>{{/if}}
 
       {{!-- 1. Conceito e Rank --}}
       {{#if stepConcept}}
-        {{#if built}}<p class="mm-lu-notice"><i class="fas fa-rotate"></i> <span>{{localize "MARVEL_MULTIVERSE.LevelUp.builtNote"}}</span></p>{{/if}}
+        {{#if built}}<p class="mm-lu-notice"><i class="fas fa-rotate" aria-hidden="true"></i> <span>{{localize "MARVEL_MULTIVERSE.LevelUp.builtNote"}}</span></p>{{/if}}
         <div class="mm-lu-concept">
-          <div class="mm-lu-portrait">
+          <button type="button" class="mm-lu-portrait" data-action="image" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.changeImage'}}">
             <img src="{{portrait}}" alt=""/>
-            <button type="button" data-action="image"><i class="fas fa-image"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.changeImage"}}</button>
-          </div>
+            <span class="mm-lu-portrait-label"><i class="fas fa-image" aria-hidden="true"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.changeImage"}}</span>
+          </button>
           <div class="mm-lu-fields">
-            <div class="mm-lu-names">
-              <label class="mm-lu-field">
-                <span>{{localize "MARVEL_MULTIVERSE.Sheet.Codename"}}</span>
-                <input type="text" data-concept="name" value="{{concept.name}}" autocomplete="off"/>
-              </label>
-              <label class="mm-lu-field">
-                <span>{{localize "MARVEL_MULTIVERSE.Sheet.RealName"}}</span>
-                <input type="text" data-personal="realname" value="{{concept.realname}}" autocomplete="off"/>
-              </label>
-            </div>
+            <label class="mm-lu-field">
+              <span>{{localize "MARVEL_MULTIVERSE.Sheet.Codename"}}</span>
+              <input type="text" data-concept="name" value="{{concept.name}}" autocomplete="off"/>
+            </label>
+            <label class="mm-lu-field">
+              <span>{{localize "MARVEL_MULTIVERSE.Sheet.RealName"}}</span>
+              <input type="text" data-personal="realname" value="{{concept.realname}}" autocomplete="off"/>
+            </label>
             <label class="mm-lu-field">
               <span>{{localize "MARVEL_MULTIVERSE.Sheet.HighConcept"}}</span>
               <input type="text" data-concept="highConcept" value="{{concept.highConcept}}" placeholder="{{localize 'MARVEL_MULTIVERSE.LevelUp.highConceptHint'}}"/>
@@ -64,59 +67,56 @@
           {{#each rankTiles as |tile|}}
             <button type="button" class="mm-lu-rank {{#if tile.selected}}is-on{{/if}}" data-action="rank" data-rank="{{tile.value}}" {{#if tile.disabled}}disabled{{/if}} aria-pressed="{{#if tile.selected}}true{{else}}false{{/if}}">
               <b class="mm-lu-rank-n">{{tile.value}}</b>
-              <span class="mm-lu-rank-stats">
-                <span>{{localize "MARVEL_MULTIVERSE.LevelUp.tilePoints"}} <b>{{tile.points}}</b></span>
+              <span class="mm-lu-rank-col">
+                <span><b>{{tile.points}}</b> {{localize "MARVEL_MULTIVERSE.LevelUp.tilePoints"}}</span>
+                <span><b>{{tile.powers}}</b> {{localize "MARVEL_MULTIVERSE.LevelUp.tilePowers"}}</span>
+              </span>
+              <span class="mm-lu-rank-col">
                 <span>{{localize "MARVEL_MULTIVERSE.LevelUp.tileCap"}} <b>{{tile.cap}}</b></span>
-                <span>{{localize "MARVEL_MULTIVERSE.LevelUp.tilePowers"}} <b>{{tile.powers}}</b></span>
-                <span>{{localize "MARVEL_MULTIVERSE.LevelUp.tileTraits"}} <b>{{tile.traits}}</b></span>
+                <span><b>{{tile.traits}}</b> {{localize "MARVEL_MULTIVERSE.LevelUp.tileTraits"}}</span>
               </span>
             </button>
           {{/each}}
         </div>
-        <p class="mm-lu-note">
-          {{#if rank.changed}}{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}} {{rank.from}} → <b>{{rank.to}}</b>{{else}}{{localize "MARVEL_MULTIVERSE.LevelUp.rankSame"}}{{/if}}
-        </p>
-        <label class="mm-lu-field -inline">
-          <span>{{localize "MARVEL_MULTIVERSE.LevelUp.rankCap"}}</span>
-          <select class="mm-lu-cap">
-            {{#each rankCapOptions as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}} {{#if option.disabled}}disabled{{/if}}>{{option.value}}</option>{{/each}}
-          </select>
-        </label>
-        <p class="mm-lu-note">{{localize "MARVEL_MULTIVERSE.LevelUp.rankCapHint"}}</p>
+        <div class="mm-lu-rank-foot">
+          <p class="mm-lu-note">
+            {{#if rank.changed}}{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}} {{rank.from}} → <b>{{rank.to}}</b>{{else}}{{localize "MARVEL_MULTIVERSE.LevelUp.rankSame"}}{{/if}}
+          </p>
+          <label class="mm-lu-field -inline" data-tooltip="{{localize 'MARVEL_MULTIVERSE.LevelUp.rankCapHint'}}">
+            <span>{{localize "MARVEL_MULTIVERSE.LevelUp.rankCap"}}</span>
+            <select class="mm-lu-cap">
+              {{#each rankCapOptions as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}} {{#if option.disabled}}disabled{{/if}}>{{option.value}}</option>{{/each}}
+            </select>
+          </label>
+        </div>
       {{/if}}
 
       {{!-- 2. Origem --}}
       {{#if stepOrigin}}
-        <p class="mm-lu-note">{{originNote}}</p>
-        {{> "systems/mmrpg/templates/actor/parts/levelup-rows.hbs" rows=originRows action="background" kind="origin" scope="origin"}}
-        {{#if hasGrants}}
-          <p class="mm-lu-note">{{localize "MARVEL_MULTIVERSE.LevelUp.grantsHint"}}</p>
-          <ul class="mm-lu-list">
-            {{#each grants.powers as |n|}}<li>{{localize "TYPES.Item.power"}}: {{n}}</li>{{/each}}
-            {{#each grants.traits as |n|}}<li>{{localize "TYPES.Item.trait"}}: {{n}}</li>{{/each}}
-            {{#each grants.tags as |n|}}<li>{{localize "TYPES.Item.tag"}}: {{n}}</li>{{/each}}
-          </ul>
-        {{/if}}
+        {{> "systems/mmrpg/templates/actor/parts/levelup-choices.hbs" choices=originChoices action="background" kind="origin"}}
+        {{> "systems/mmrpg/templates/actor/parts/levelup-background.hbs" rows=originRows kind="origin" another=anotherOrigin}}
       {{/if}}
 
       {{!-- 3. Ocupação --}}
       {{#if stepOccupation}}
-        <p class="mm-lu-note">{{occupationNote}}</p>
-        {{> "systems/mmrpg/templates/actor/parts/levelup-rows.hbs" rows=occupationRows action="background" kind="occupation" scope="occupation"}}
+        {{> "systems/mmrpg/templates/actor/parts/levelup-choices.hbs" choices=occupationChoices action="background" kind="occupation"}}
+        {{> "systems/mmrpg/templates/actor/parts/levelup-background.hbs" rows=occupationRows kind="occupation" another=anotherOccupation}}
       {{/if}}
 
       {{!-- 4. Traços e tags --}}
       {{#if stepTraits}}
-        <div class="mm-lu-two">
-          <div>
-            <h4 class="mm-lu-sub">{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}}</h4>
-            {{> "systems/mmrpg/templates/actor/parts/levelup-rows.hbs" rows=traitRows action="toggle" kind="traits" scope="traits"}}
-          </div>
-          <div>
-            <h4 class="mm-lu-sub">{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}}</h4>
-            {{> "systems/mmrpg/templates/actor/parts/levelup-rows.hbs" rows=tagRows action="toggle" kind="tags" scope="tags"}}
-          </div>
+        <div class="mm-lu-tabs" role="tablist">
+          <button type="button" role="tab" data-action="traitsView" data-view="traits" aria-selected="{{#if traitsViewTags}}false{{else}}true{{/if}}">{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}} <b>{{traitChoices.length}}</b></button>
+          <button type="button" role="tab" data-action="traitsView" data-view="tags" aria-selected="{{#if traitsViewTags}}true{{else}}false{{/if}}">{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}} <b>{{tagChoices.length}}</b></button>
         </div>
+        {{#if traitsViewTags}}
+          {{> "systems/mmrpg/templates/actor/parts/levelup-choices.hbs" choices=tagChoices action="toggle" kind="tags"}}
+          {{> "systems/mmrpg/templates/actor/parts/levelup-rows.hbs" rows=tagRows action="toggle" kind="tags" scope="tags"}}
+        {{else}}
+          {{> "systems/mmrpg/templates/actor/parts/levelup-choices.hbs" choices=traitChoices action="toggle" kind="traits"}}
+          {{#if paidTraitsText}}<p class="mm-lu-info-line"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>{{paidTraitsText}}</span></p>{{/if}}
+          {{> "systems/mmrpg/templates/actor/parts/levelup-rows.hbs" rows=traitRows action="toggle" kind="traits" scope="traits"}}
+        {{/if}}
       {{/if}}
 
       {{!-- 5. Atributos --}}
@@ -131,23 +131,26 @@
           {{#each abilityRows as |row|}}
             <li class="mm-lu-ability-row {{#if row.changed}}is-changed{{/if}}">
               <b class="mm-lu-letter">{{row.letter}}</b>
-              <span class="mm-lu-ability-name">{{row.label}}</span>
-              <span class="mm-lu-stepper">
-                <button type="button" class="mm-lu-step" data-action="adjust" data-ability="{{row.key}}" data-delta="-1" {{#unless row.canDown}}disabled{{/unless}} aria-label="{{row.label}}: −1">−</button>
-                <input type="number" class="mm-lu-ability" data-ability="{{row.key}}" value="{{row.value}}" step="1" aria-label="{{row.label}}"/>
-                <button type="button" class="mm-lu-step" data-action="adjust" data-ability="{{row.key}}" data-delta="1" {{#unless row.canUp}}disabled{{/unless}} aria-label="{{row.label}}: +1">+</button>
+              <span class="mm-lu-ability-bar">
+                <span class="mm-lu-ability-name">{{row.label}}</span>
+                <span class="mm-lu-stepper">
+                  <button type="button" class="mm-lu-step" data-action="adjust" data-ability="{{row.key}}" data-delta="-1" {{#unless row.canDown}}disabled{{/unless}} aria-label="{{row.label}}: −1">−</button>
+                  <input type="number" class="mm-lu-ability" data-ability="{{row.key}}" value="{{row.value}}" step="1" aria-label="{{row.label}}"/>
+                  <button type="button" class="mm-lu-step" data-action="adjust" data-ability="{{row.key}}" data-delta="1" {{#unless row.canUp}}disabled{{/unless}} aria-label="{{row.label}}: +1">+</button>
+                </span>
+                <span class="mm-lu-def">{{row.defense}}</span>
+                <span class="mm-lu-dmg">{{row.damage}}</span>
               </span>
-              <span class="mm-lu-def">{{row.defense}}</span>
-              <span class="mm-lu-dmg">{{row.damage}}</span>
             </li>
           {{/each}}
         </ul>
+        {{#if paidPointsText}}<p class="mm-lu-info-line"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>{{paidPointsText}}</span></p>{{/if}}
         <div class="mm-lu-extra">
           <span class="mm-lu-extra-label">{{localize "MARVEL_MULTIVERSE.LevelUp.extraPoints"}}</span>
           <span class="mm-lu-stepper -small">
-            <button type="button" class="mm-lu-step" data-action="extra" data-delta="-1" {{#unless extraPoints}}disabled{{/unless}} aria-label="-1">−</button>
+            <button type="button" class="mm-lu-step" data-action="extra" data-delta="-1" {{#unless extraPoints}}disabled{{/unless}} aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.extraPoints'}}: −1">−</button>
             <b class="mm-lu-extra-value">{{extraPoints}}</b>
-            <button type="button" class="mm-lu-step" data-action="extra" data-delta="1" aria-label="+1">+</button>
+            <button type="button" class="mm-lu-step" data-action="extra" data-delta="1" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.extraPoints'}}: +1">+</button>
           </span>
           <span class="mm-lu-note">{{localize "MARVEL_MULTIVERSE.LevelUp.extraPointsHint"}}</span>
         </div>
@@ -156,42 +159,16 @@
       {{!-- 6. Poderes --}}
       {{#if stepPowers}}
         {{#if hasPowers}}
-          <div class="mm-lu-picks">
-            <span class="mm-lu-picks-label">{{localize "MARVEL_MULTIVERSE.LevelUp.yourChoices"}}</span>
-            {{#each pickedPowers as |p|}}
-              <button type="button" class="mm-lu-chip" data-action="toggle" data-kind="powers" data-id="{{p.id}}" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.remove'}}"><img src="{{p.img}}" alt=""/><span>{{p.name}}</span> <i class="fas fa-xmark"></i></button>
-            {{else}}
-              <span class="mm-empty">{{localize "MARVEL_MULTIVERSE.LevelUp.noPicks"}}</span>
-            {{/each}}
-          </div>
+          {{> "systems/mmrpg/templates/actor/parts/levelup-choices.hbs" choices=pickedPowers action="toggle" kind="powers"}}
           <p class="mm-lu-note">{{powersLine}}</p>
-          <div class="mm-lu-swaps">
-            <span class="mm-lu-swap">
-              <span>{{localize "MARVEL_MULTIVERSE.LevelUp.swapTraits"}}</span>
-              <span class="mm-lu-stepper -small">
-                <button type="button" class="mm-lu-step" data-action="swap" data-kind="traits" data-delta="-1" {{#unless swaps.traits.canDown}}disabled{{/unless}} aria-label="-1">−</button>
-                <b class="mm-lu-swap-value">{{swaps.traits.value}}</b>
-                <button type="button" class="mm-lu-step" data-action="swap" data-kind="traits" data-delta="1" {{#unless swaps.traits.canUp}}disabled{{/unless}} aria-label="+1">+</button>
-              </span>
-            </span>
-            <span class="mm-lu-swap">
-              <span>{{localize "MARVEL_MULTIVERSE.LevelUp.swapPoints"}}</span>
-              <span class="mm-lu-stepper -small">
-                <button type="button" class="mm-lu-step" data-action="swap" data-kind="points" data-delta="-1" {{#unless swaps.points.canDown}}disabled{{/unless}} aria-label="-1">−</button>
-                <b class="mm-lu-swap-value">{{swaps.points.value}}</b>
-                <button type="button" class="mm-lu-step" data-action="swap" data-kind="points" data-delta="1" {{#unless swaps.points.canUp}}disabled{{/unless}} aria-label="+1">+</button>
-              </span>
-            </span>
-          </div>
-          <p class="mm-lu-note">{{localize "MARVEL_MULTIVERSE.LevelUp.swapHint"}}</p>
           <div class="mm-lu-list-block" data-scope="powers">
-            <div class="mm-lu-filters flexrow -gap-sm">
-              <input type="search" class="mm-lu-search" placeholder="{{localize 'MARVEL_MULTIVERSE.Build.Search'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Build.Search'}}"/>
+            <div class="mm-lu-filters">
+              <input type="search" class="mm-lu-search" placeholder="{{localize 'MARVEL_MULTIVERSE.LevelUp.search'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.search'}}"/>
               <select class="mm-lu-set-filter" aria-label="{{localize 'MARVEL_MULTIVERSE.Build.AllSets'}}">
                 <option value="">{{localize "MARVEL_MULTIVERSE.Build.AllSets"}}</option>
                 {{#each powerSets as |set|}}<option value="{{set.label}}">{{set.name}}</option>{{/each}}
               </select>
-              <label class="mm-check -inline">
+              <label class="mm-lu-only">
                 <input type="checkbox" class="mm-lu-only-ok"/>
                 <span>{{localize "MARVEL_MULTIVERSE.Build.OnlyAvailable"}}</span>
               </label>
@@ -199,20 +176,26 @@
             {{#each powerGroups as |group|}}
               <section class="mm-lu-group" data-set="{{group.label}}">
                 <h4 class="mm-lu-set">{{group.name}}{{#if group.picked}} <span class="mm-lu-count">({{group.picked}})</span>{{/if}}</h4>
-                <ol class="mm-lu-rows">
+                <ol class="mm-lu-cards">
                   {{#each group.rows as |row|}}
-                    <li class="mm-lu-row -{{row.status}}" data-search="{{row.search}}" data-status="{{row.status}}">
+                    <li class="mm-lu-card -{{row.status}}" data-search="{{row.search}}" data-status="{{row.status}}">
                       <button type="button" class="mm-lu-pick" data-action="toggle" data-kind="powers" data-id="{{row.id}}" {{#if row.disabled}}disabled{{/if}} aria-pressed="{{#if row.picked}}true{{else}}false{{/if}}">
-                        <img class="mm-lu-icon" src="{{row.img}}" alt="" loading="lazy"/>
-                        <span class="mm-lu-info">
-                          <strong class="mm-lu-name">{{row.name}}</strong>
-                          {{#if row.action}}<span class="mm-lu-meta">{{row.action}}{{#if row.costText}} · {{row.costText}}{{/if}}</span>{{/if}}
-                          {{#if row.summary}}<span class="mm-lu-desc">{{row.summary}}</span>{{/if}}
+                        <span class="mm-lu-card-icon"><img src="{{row.img}}" alt="" loading="lazy"/></span>
+                        <span class="mm-lu-card-body">
+                          <strong class="mm-lu-card-name">{{row.name}}</strong>
+                          <span class="mm-lu-card-meta">
+                            <b class="mm-lu-card-set">{{row.setName}}</b>
+                            {{#if row.action}}<span><em>{{localize "MARVEL_MULTIVERSE.LevelUp.metaAction"}}</em> {{row.action}}</span>{{/if}}
+                            {{#if row.costText}}<span><em>{{localize "MARVEL_MULTIVERSE.LevelUp.metaCost"}}</em> {{row.costText}}</span>{{/if}}
+                            {{#if row.requires}}<span><em>{{localize "MARVEL_MULTIVERSE.LevelUp.metaRequires"}}</em> {{row.requires}}</span>{{/if}}
+                          </span>
+                          {{#if row.summary}}<span class="mm-lu-card-desc">{{row.summary}}</span>{{/if}}
+                          {{#if row.needs}}<span class="mm-lu-card-needs"><i class="fas fa-ban" aria-hidden="true"></i> {{row.needs}}</span>{{/if}}
+                          {{#if row.statusNote}}<span class="mm-lu-card-needs">{{row.statusNote}}</span>{{/if}}
                         </span>
-                        <span class="mm-lu-status">{{row.statusText}}</span>
-                        <i class="fas {{#if row.picked}}fa-square-check{{else}}fa-square{{/if}} mm-lu-box"></i>
+                        <span class="mm-lu-check" aria-hidden="true">{{#if row.picked}}<i class="fas fa-check"></i>{{/if}}</span>
                       </button>
-                      {{#if row.full}}<i class="fas fa-circle-info mm-lu-more" data-tooltip="{{row.full}}"></i>{{/if}}
+                      {{#if row.full}}<i class="fas fa-circle-info mm-lu-more" data-tooltip="{{row.full}}" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.details'}}"></i>{{/if}}
                     </li>
                   {{/each}}
                 </ol>
@@ -227,6 +210,14 @@
       {{!-- 7. Dados pessoais --}}
       {{#if stepPersonal}}
         <div class="mm-lu-personal">
+          <label class="mm-lu-field">
+            <span>{{localize "MARVEL_MULTIVERSE.Sheet.Codename"}}</span>
+            <input type="text" data-concept="name" value="{{concept.name}}" autocomplete="off"/>
+          </label>
+          <label class="mm-lu-field">
+            <span>{{localize "MARVEL_MULTIVERSE.Sheet.RealName"}}</span>
+            <input type="text" data-personal="realname" value="{{concept.realname}}" autocomplete="off"/>
+          </label>
           {{#each personal as |field|}}
             <label class="mm-lu-field {{#if field.wide}}-wide{{/if}}">
               <span>{{field.label}}</span>
@@ -234,8 +225,10 @@
                 <select data-personal="{{field.key}}">
                   {{#each field.options as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}
                 </select>
+              {{else if field.area}}
+                <textarea data-personal="{{field.key}}" rows="4" {{#if field.locked}}readonly title="{{localize 'MARVEL_MULTIVERSE.LevelUp.richLocked'}}"{{/if}}>{{field.value}}</textarea>
               {{else}}
-                <input type="text" data-personal="{{field.key}}" value="{{field.value}}"/>
+                <input type="text" data-personal="{{field.key}}" value="{{field.value}}" {{#if field.locked}}readonly title="{{localize 'MARVEL_MULTIVERSE.LevelUp.richLocked'}}"{{/if}}/>
               {{/if}}
             </label>
           {{/each}}
@@ -254,23 +247,35 @@
           </div>
           <span class="mm-lu-rank-tag">{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}} {{rank.to}}</span>
         </div>
-        <div class="mm-lu-cards">
-          <section class="mm-lu-card">
-            <h4>{{localize "MARVEL_MULTIVERSE.Build.Origins"}} <b>{{review.origins.length}}</b></h4>
-            {{#each review.origins as |o|}}<div class="mm-lu-card-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
+        <div class="mm-lu-review-grid">
+          <section class="mm-lu-box">
+            <h4>{{localize "TYPES.Item.origin"}} <b>{{review.origins.length}}</b></h4>
+            {{#each review.origins as |o|}}<div class="mm-lu-box-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{else}}<p class="mm-empty">—</p>{{/each}}
           </section>
-          <section class="mm-lu-card">
-            <h4>{{localize "MARVEL_MULTIVERSE.Build.Occupations"}} <b>{{review.occupations.length}}</b></h4>
-            {{#each review.occupations as |o|}}<div class="mm-lu-card-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
+          <section class="mm-lu-box">
+            <h4>{{localize "TYPES.Item.occupation"}} <b>{{review.occupations.length}}</b></h4>
+            {{#each review.occupations as |o|}}<div class="mm-lu-box-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{else}}<p class="mm-empty">—</p>{{/each}}
           </section>
-          <section class="mm-lu-card">
-            <h4>{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}} <b>{{review.traits.length}}</b></h4>
-            {{#each review.traits as |o|}}<div class="mm-lu-card-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
-          </section>
-          <section class="mm-lu-card">
-            <h4>{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}} <b>{{review.tags.length}}</b></h4>
-            {{#each review.tags as |o|}}<div class="mm-lu-card-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
-          </section>
+          {{#if review.traits.length}}
+            <section class="mm-lu-box">
+              <h4>{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}} <b>{{review.traits.length}}</b></h4>
+              {{#each review.traits as |o|}}<div class="mm-lu-box-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
+            </section>
+          {{/if}}
+          {{#if review.powers.length}}
+            <section class="mm-lu-box">
+              <h4>{{localize "MARVEL_MULTIVERSE.Sheet.Powers"}} <b>{{review.powers.length}}</b></h4>
+              {{#each review.powers as |o|}}<div class="mm-lu-box-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
+            </section>
+          {{/if}}
+          {{#if review.tags.length}}
+            <section class="mm-lu-box -wide">
+              <h4>{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}} <b>{{review.tags.length}}</b></h4>
+              <div class="mm-lu-box-cols">
+                {{#each review.tags as |o|}}<div class="mm-lu-box-row"><img src="{{o.img}}" alt=""/><span>{{o.name}}</span></div>{{/each}}
+              </div>
+            </section>
+          {{/if}}
         </div>
 
         <h4 class="mm-lu-sub">{{localize "MARVEL_MULTIVERSE.LevelUp.willChange"}}</h4>
@@ -301,28 +306,28 @@
         {{#if hasMessages}}
           <ul class="mm-messages">
             {{#each messages as |message|}}
-              <li class="mm-message -{{message.level}}"><i class="fas {{message.icon}}"></i> <span>{{message.text}}</span></li>
+              <li class="mm-message -{{message.level}}"><i class="fas {{message.icon}}" aria-hidden="true"></i> <span>{{message.text}}</span></li>
             {{/each}}
           </ul>
         {{/if}}
         {{#if hasLeftovers}}
           <ul class="mm-messages">
-            {{#each leftovers as |text|}}<li class="mm-message -info"><i class="fas fa-circle-info"></i> <span>{{text}}</span></li>{{/each}}
+            {{#each leftovers as |text|}}<li class="mm-message -info"><i class="fas fa-circle-info" aria-hidden="true"></i> <span>{{text}}</span></li>{{/each}}
           </ul>
           <p class="mm-lu-note">{{localize "MARVEL_MULTIVERSE.LevelUp.leftoversHint"}}</p>
         {{/if}}
         {{#if blockedCount}}
-          <p class="mm-message -error"><i class="fas fa-circle-xmark"></i> <span>{{localize "MARVEL_MULTIVERSE.LevelUp.blocked"}}</span></p>
+          <p class="mm-message -error"><i class="fas fa-circle-xmark" aria-hidden="true"></i> <span>{{localize "MARVEL_MULTIVERSE.LevelUp.blocked"}}</span></p>
         {{/if}}
       {{/if}}
     </section>
 
     <footer class="mm-lu-foot">
-      <button type="button" data-action="cancel" data-tooltip="{{localize 'MARVEL_MULTIVERSE.LevelUp.cancelHint'}}">{{localize "MARVEL_MULTIVERSE.LevelUp.cancel"}}</button>
+      {{#if canBack}}<button type="button" class="mm-lu-ghost" data-action="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.back"}}</button>{{/if}}
       <span class="mm-lu-spacer"></span>
-      {{#if canBack}}<button type="button" data-action="back"><i class="fas fa-arrow-left"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.back"}}</button>{{/if}}
-      {{#if canNext}}<button type="button" class="mm-lu-primary" data-action="next">{{nextLabel}} <i class="fas fa-arrow-right"></i></button>{{/if}}
-      {{#if isLast}}<button type="button" class="mm-lu-primary" data-action="finish" {{#unless canFinish}}disabled{{/unless}}><i class="fas fa-check"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.finish"}}</button>{{/if}}
+      {{#if canDiscard}}<button type="button" class="mm-lu-link" data-action="cancel" data-tooltip="{{localize 'MARVEL_MULTIVERSE.LevelUp.cancelHint'}}">{{localize "MARVEL_MULTIVERSE.LevelUp.discard"}}</button>{{/if}}
+      {{#if canNext}}<button type="button" class="mm-lu-primary" data-action="next" data-tooltip="{{nextLabel}}">{{localize "MARVEL_MULTIVERSE.LevelUp.next"}} <i class="fas fa-arrow-right" aria-hidden="true"></i></button>{{/if}}
+      {{#if isLast}}<button type="button" class="mm-lu-primary" data-action="finish" {{#unless canFinish}}disabled{{/unless}}><i class="fas fa-check" aria-hidden="true"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.finish"}}</button>{{/if}}
     </footer>
   </div>
 
@@ -332,20 +337,21 @@
         <img src="{{portrait}}" alt=""/>
         <div>
           <strong class="mm-lu-sum-name">{{concept.name}}</strong>
-          <span class="mm-lu-sum-real">{{concept.realname}}</span>
+          {{#if concept.realname}}<span class="mm-lu-sum-real">{{concept.realname}}</span>{{/if}}
           <span class="mm-lu-rank-tag">{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}} {{rank.to}}</span>
         </div>
       </div>
       <h4 class="mm-lu-sum-title">{{localize "MARVEL_MULTIVERSE.LevelUp.summaryBudget"}}</h4>
-      <ul class="mm-meters mm-lu-meters">
+      <ul class="mm-lu-budget">
         {{#each meters as |meter|}}
-          <li class="mm-meter {{#if meter.over}}-over{{/if}}" data-meter="{{meter.key}}">
-            <span class="mm-meter-label">{{meter.label}}</span>
-            <span class="mm-meter-text">{{meter.text}}</span>
-            <span class="mm-bar"><i style="width: {{meter.pct}}%"></i></span>
+          <li class="mm-lu-meter {{#if meter.over}}-over{{/if}} {{#if meter.paid}}-paid{{/if}}" data-meter="{{meter.key}}">
+            <span class="mm-lu-meter-label">{{meter.label}}</span>
+            <b class="mm-lu-meter-text">{{meter.text}}</b>
+            <span class="mm-lu-meter-bar"><i style="width: {{meter.pct}}%"></i></span>
           </li>
         {{/each}}
       </ul>
+      {{#if spareText}}<p class="mm-lu-spare">{{spareText}}</p>{{/if}}
       <h4 class="mm-lu-sum-title">{{localize "MARVEL_MULTIVERSE.LevelUp.summaryScores"}}</h4>
       <ul class="mm-lu-scores">
         {{#each scores as |s|}}
@@ -354,7 +360,7 @@
       </ul>
       <table class="mm-lu-sum-abilities">
         <thead>
-          <tr><th></th><th>{{localize "MARVEL_MULTIVERSE.LevelUp.colScore"}}</th><th>{{localize "MARVEL_MULTIVERSE.LevelUp.colDef"}}</th><th>{{localize "MARVEL_MULTIVERSE.LevelUp.colDamage"}}</th></tr>
+          <tr><th><span class="mm-visually-hidden">{{localize "MARVEL_MULTIVERSE.Sheet.Abilities"}}</span></th><th>{{localize "MARVEL_MULTIVERSE.LevelUp.colScore"}}</th><th>{{localize "MARVEL_MULTIVERSE.LevelUp.colDef"}}</th><th>{{localize "MARVEL_MULTIVERSE.LevelUp.colDamage"}}</th></tr>
         </thead>
         <tbody>
           {{#each abilityRows as |row|}}
@@ -363,8 +369,12 @@
         </tbody>
       </table>
       {{#each summaryLists as |list|}}
-        <h4 class="mm-lu-sum-title">{{list.label}}</h4>
-        <p class="mm-lu-sum-names">{{#each list.names as |n|}}<span>{{n}}</span>{{/each}}</p>
+        <section class="mm-lu-sum-list" data-list="{{list.key}}">
+          <h4 class="mm-lu-sum-title"><span>{{list.label}}</span> <b>{{list.count}}</b></h4>
+          <ul>
+            {{#each list.items as |item|}}<li><img src="{{item.img}}" alt=""/><span>{{item.name}}</span></li>{{/each}}
+          </ul>
+        </section>
       {{/each}}
     </div>
   </aside>

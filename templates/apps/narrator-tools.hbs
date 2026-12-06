@@ -2,7 +2,7 @@
 <div class="mm-nt">
   <nav class="mm-nt-tabs" role="tablist" aria-label="{{localize 'MARVEL_MULTIVERSE.NarratorTools.title'}}">
     {{#each tabs as |tab|}}
-      <button type="button" role="tab" class="mm-nt-tab{{#if tab.active}} -active{{/if}}" data-action="tab" data-tab="{{tab.id}}" aria-selected="{{#if tab.active}}true{{else}}false{{/if}}"><i class="{{tab.icon}}"></i> {{tab.label}}</button>
+      <button type="button" role="tab" class="mm-nt-tab{{#if tab.active}} -active{{/if}}" data-action="switchTab" data-nt-tab="{{tab.id}}" aria-selected="{{#if tab.active}}true{{else}}false{{/if}}"><i class="{{tab.icon}}"></i> {{tab.label}}</button>
     {{/each}}
   </nav>
 

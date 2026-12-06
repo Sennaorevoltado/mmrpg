@@ -60,3 +60,31 @@ export function flatten(obj, prefix = "", out = {}) {
   }
   return out;
 }
+
+/**
+ * Chaves montadas a partir de uma constante de prefixo, como `const NS = "MARVEL_MULTIVERSE.BigFight"` e depois
+ * `${NS}.Chat.start` (chave inteira) ou `${NS}.Warn.${key}` (prefixo: vale para tudo o que está embaixo de "Warn").
+ * @returns {{namespaces: Set<string>, used: Set<string>, prefixes: Set<string>}}
+ */
+export function collectNamespaceKeys(root) {
+  const namespaces = new Set();
+  const used = new Set();
+  const prefixes = new Set();
+  const code = [path.join(root, "mmrpg.mjs"), ...walk(path.join(root, "module"), (f) => f.endsWith(".mjs"))];
+  for (const file of code) {
+    const text = fs.readFileSync(file, "utf8");
+    const names = new Map();
+    for (const m of text.matchAll(/const\s+(\w+)\s*=\s*["'](MARVEL_MULTIVERSE(?:\.[A-Za-z0-9_]+)*)["']/g)) {
+      names.set(m[1], m[2]);
+      namespaces.add(m[2]);
+    }
+    if (!names.size) continue;
+    for (const m of text.matchAll(/\$\{(\w+)\}((?:\.[A-Za-z0-9_]+)+)(\.\$\{|`)/g)) {
+      const base = names.get(m[1]);
+      if (!base) continue;
+      if (m[3] === "`") used.add(`${base}${m[2]}`);
+      else prefixes.add(`${base}${m[2]}.`);
+    }
+  }
+  return { namespaces, used, prefixes };
+}

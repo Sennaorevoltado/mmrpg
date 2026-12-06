@@ -1,6 +1,6 @@
 import { activateByKeyboard, linkLabels } from "../helpers/a11y.mjs";
 import { itemImage } from "../helpers/item-icons.mjs";
-import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
+import { effectNotes, onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
 import { legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_CHANGE_TYPES, FORM_KINDS, FORM_OTHER_STATS, FORM_RANK_MODES, formStatDefs, suggestedChangeKeys } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantLabel, parseGrantLabel } from "../helpers/grants.mjs";
@@ -52,6 +52,7 @@ export class MarvelMultiverseItemSheet extends ItemSheet {
     context.system = itemData.system;
     context.flags = itemData.flags;
     context.effects = prepareActiveEffectCategories(this.item.effects);
+    context.effectNotes = effectNotes(context.effects);
 
     // Listas de escolha (valor gravado -> texto que o jogador vê).
     context.abilities = Object.fromEntries(cfg.damageAbilities.map((key) => [key, localize(cfg.abilities[key])]));

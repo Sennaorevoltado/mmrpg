@@ -234,6 +234,11 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     schema.exhaustion = new fields.NumberField({ ...requiredInteger, initial: 0, min: 0, max: 20 });
     /** Registro de rolagens, dano, mudanças de Saúde/Foco/Karma e condições (não confundir com `history`, o texto da biografia). */
     schema.activityLog = new fields.ArrayField(new fields.ObjectField());
+    /** Trama Sinistra (Spider-Verse e Vingadores): os pontos que um vilão tem para virar o jogo e a equipe de vilões com que os junta. */
+    schema.sinisterPlot = new fields.SchemaField({
+      points: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 }),
+      team: new fields.StringField({ required: true, blank: true }),
+    });
 
     return schema;
   }

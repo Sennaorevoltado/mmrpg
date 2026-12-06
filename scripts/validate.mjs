@@ -16,12 +16,28 @@ import { MARVEL_MULTIVERSE } from "../module/config.mjs";
 import { TEMPLATE_PATHS } from "../module/helpers/templates.mjs";
 import { ITEM_TYPES } from "../module/helpers/importer.mjs";
 import { FORM_CHANGE_TYPES, FORM_KINDS, FORM_RANK_MODES } from "../module/helpers/forms.mjs";
-import { MANEUVER_LEVELS, MANEUVER_TYPES, PROBLEM_CODES } from "../module/helpers/team-maneuver.mjs";
+import { PROBLEM_CODES } from "../module/helpers/team-maneuver.mjs";
 import { SPECIAL_MANEUVERS, specialEffectKey } from "../module/helpers/team-maneuvers-catalog.mjs";
-import { WIZARD_STEPS } from "../module/helpers/levelup.mjs";
+import {
+  STATUS_APPLIED,
+  STATUS_KINDS,
+  STATUS_LASTS,
+  STATUS_WHO,
+  allStatusChoices,
+  statusAppliedKey,
+  statusKindKey,
+  statusLastsKey,
+  statusTextKey,
+  statusWhoKey,
+} from "../module/helpers/team-maneuver-status.mjs";
+import { GUIDE_CODES, WIZARD_STEPS } from "../module/helpers/levelup.mjs";
+import { ACTIVITY_KINDS, FUNDING_KINDS, HQ_TAGS, HQ_TRAITS } from "../module/helpers/headquarters-catalog.mjs";
+import { DAMAGE_STATES, PROBLEM_CODES as HQ_PROBLEM_CODES } from "../module/helpers/headquarters.mjs";
+import { activityNameKey, activityTextKey } from "../module/helpers/headquarters-run.mjs";
 import { BUILD_PROBLEM_CODES, CONDITIONS, PREREQ_KINDS } from "../module/helpers/rules.mjs";
 import { RULE_UPDATES } from "../module/helpers/rule-updates.mjs";
-import { walk, collectLiteralKeys, collectConfigKeys, flatten } from "./lib/keys.mjs";
+import { DISARM_OUTCOME_KEYS } from "../module/helpers/disarm.mjs";
+import { walk, collectLiteralKeys, collectConfigKeys, collectNamespaceKeys, flatten } from "./lib/keys.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SYSTEM_ID = "mmrpg";
@@ -158,24 +174,51 @@ for (const kind of FORM_KINDS) {
 }
 for (const mode of FORM_RANK_MODES) dynamic.add(`MARVEL_MULTIVERSE.Form.RankMode.${mode}`);
 for (const code of PROBLEM_CODES) dynamic.add(`MARVEL_MULTIVERSE.TeamManeuver.Problem.${code}`);
-for (const type of MANEUVER_TYPES) for (const level of MANEUVER_LEVELS) dynamic.add(`MARVEL_MULTIVERSE.TeamManeuver.Effect.${type}${level}`);
 for (const entry of SPECIAL_MANEUVERS) dynamic.add(specialEffectKey(entry.id));
+for (const kind of STATUS_KINDS) dynamic.add(statusKindKey(kind));
+for (const who of STATUS_WHO) dynamic.add(statusWhoKey(who));
+for (const lasts of STATUS_LASTS) dynamic.add(statusLastsKey(lasts));
+for (const applied of STATUS_APPLIED) dynamic.add(statusAppliedKey(applied));
+for (const choice of allStatusChoices()) dynamic.add(statusTextKey(choice));
 for (const type of FORM_CHANGE_TYPES) dynamic.add(`MARVEL_MULTIVERSE.Form.ChangeType.${type}`);
 for (const step of WIZARD_STEPS) for (const group of ["step", "stepTitle", "stepHint"]) dynamic.add(`MARVEL_MULTIVERSE.LevelUp.${group}.${step}`);
+for (const code of GUIDE_CODES) dynamic.add(`MARVEL_MULTIVERSE.LevelUp.Guide.${code}`);
 for (const code of BUILD_PROBLEM_CODES) dynamic.add(`MARVEL_MULTIVERSE.Build.Problem.${code}`);
 for (const kind of PREREQ_KINDS) dynamic.add(`MARVEL_MULTIVERSE.Build.Kind.${kind}`);
 for (const id of Object.keys(CONDITIONS)) for (const field of ["name", "text"]) dynamic.add(`MARVEL_MULTIVERSE.Condition.${id}.${field}`);
 for (const update of RULE_UPDATES) for (const field of ["text", "book"]) dynamic.add(`MARVEL_MULTIVERSE.RuleUpdate.${update.id}.${field}`);
+for (const trait of HQ_TRAITS) {
+  for (const field of ["name", "text"]) dynamic.add(`MARVEL_MULTIVERSE.Headquarters.Trait.${trait.id}.${field}`);
+  for (const activity of trait.activities) {
+    dynamic.add(activityNameKey(activity.id));
+    dynamic.add(activityTextKey(activity.id));
+  }
+}
+for (const tag of HQ_TAGS) for (const field of ["name", "text"]) dynamic.add(`MARVEL_MULTIVERSE.Headquarters.Tag.${tag.id}.${field}`);
+for (const code of [...HQ_PROBLEM_CODES.errors, ...HQ_PROBLEM_CODES.warnings]) dynamic.add(`MARVEL_MULTIVERSE.Headquarters.Problem.${code}`);
+for (const kind of Object.values(ACTIVITY_KINDS)) dynamic.add(`MARVEL_MULTIVERSE.Headquarters.ActivityKind.${kind}`);
+for (const kind of FUNDING_KINDS) dynamic.add(`MARVEL_MULTIVERSE.Headquarters.Funding.${kind}`);
+dynamic.add("MARVEL_MULTIVERSE.Headquarters.Funding.none");
+for (const key of DISARM_OUTCOME_KEYS) dynamic.add(`MARVEL_MULTIVERSE.Disarm.Card.${key}`);
+for (const state of DAMAGE_STATES) for (const suffix of ["", "Text"]) dynamic.add(`MARVEL_MULTIVERSE.Headquarters.Damage.${state}${suffix}`);
 
 const literal = collectLiteralKeys(root);
+// Constantes de prefixo (const NS = "MARVEL_MULTIVERSE.BigFight") e as chaves montadas com elas.
+const spaced = collectNamespaceKeys(root);
+const isNamespace = (key) => spaced.namespaces.has(key) && Object.keys(base).some((k) => k.startsWith(`${key}.`));
 for (const [key, files] of literal) {
   // Textos do próprio Foundry (DOCUMENT.New etc.) não são nossos.
   if (!key.startsWith("MARVEL_MULTIVERSE.") && !key.startsWith("TYPES.")) continue;
-  if (!(key in base)) errors.push(`chave de idioma usada e inexistente: ${key} (${[...files].join(", ")})`);
+  if (!(key in base) && !isNamespace(key)) errors.push(`chave de idioma usada e inexistente: ${key} (${[...files].join(", ")})`);
 }
 for (const key of dynamic) if (!(key in base)) errors.push(`chave de idioma montada em código e inexistente: ${key}`);
-const known = new Set([...literal.keys(), ...dynamic]);
-for (const k of Object.keys(base)) if (!known.has(k)) warnings.push(`chave de idioma sem uso: ${k}`);
+for (const key of spaced.used) if (!(key in base)) errors.push(`chave de idioma montada com prefixo e inexistente: ${key}`);
+for (const prefix of spaced.prefixes) {
+  if (!Object.keys(base).some((k) => k.startsWith(prefix))) errors.push(`prefixo de chave de idioma sem nenhuma chave: ${prefix}`);
+}
+const known = new Set([...literal.keys(), ...dynamic, ...spaced.used]);
+const underPrefix = (k) => [...spaced.prefixes].some((prefix) => k.startsWith(prefix));
+for (const k of Object.keys(base)) if (!known.has(k) && !underPrefix(k)) warnings.push(`chave de idioma sem uso: ${k}`);
 console.log(`  ${Object.keys(base).length} chaves em pt-BR, ${literal.size} usadas literalmente, ${dynamic.size} montadas em código`);
 
 /* -------------------------------------------- */

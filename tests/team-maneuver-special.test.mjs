@@ -271,7 +271,7 @@ test("reunião de antes (sem o campo special) continua valendo", () => {
   const old = { type: "offensive", level: 1, initiator: "a1", status: "gathering", members: [] };
   const changed = TM.setChoice(old, { type: "rally", level: 2 });
   assert.deepEqual([changed.type, changed.level, changed.special], ["rally", 2, ""]);
-  assert.equal(run.effectText("rally", 2, undefined), lang("pt-BR").Effect.rally2);
+  assert.equal(run.effectText("rally", 2, undefined), lang("pt-BR").Status.rally2);
 });
 
 test("reunião encerrada não muda de manobra", () => {
@@ -313,7 +313,9 @@ test("ativar cobra o Foco do nível da manobra e posta o efeito dela, não o pad
   assert.match(card, /Manobra de equipe ativada: Gloves Off \(X-Force\), Ofensiva nível 2/);
   assert.match(card, /Sangrando/);
   assert.doesNotMatch(card, /rolar de novo/, "o efeito padrão da ofensiva 2 não aparece");
-  assert.match(card, /a duração é a que o texto da manobra diz/i);
+  assert.match(card, /a até 5 casas de outro membro/);
+  assert.match(card, /Efeito em status/);
+  assert.match(card, /<span class="mm-team-kind -condition">Condição<\/span>/);
   assert.doesNotMatch(card, /O efeito vale até o fim desta rodada/);
   assert.equal(game.combat.getFlag("mmrpg", "teamManeuver")[tony.id].level, 2);
   assert.deepEqual(accessibilityProblems(card), []);
@@ -339,7 +341,11 @@ test("a defensiva por equipe NÃO dá a Redução de Dano padrão; a defensiva p
   const peter = hero({ name: "Peter", owner: "bia", rank: 4 });
   const special = await gather({ caller: tony, others: [peter], special: "guardians-who-can-it-be-now" });
   await activate(special);
-  assert.equal([...tony.effects].filter((e) => e.getFlag("mmrpg", "teamManeuver")).length, 0);
+  // Ganha o efeito descritivo da manobra (Trouble nos oponentes), mas nenhum número da ficha muda.
+  const [own] = [...tony.effects].filter((e) => e.getFlag("mmrpg", "teamManeuver"));
+  assert.ok(own, "o efeito da manobra fica na ficha");
+  assert.deepEqual(own.changes, []);
+  assert.equal(tony.system.healthDamageReduction, 0, "não ganha a Redução de Dano padrão");
   assert.match(resultCard(), /distração/);
 
   reset();

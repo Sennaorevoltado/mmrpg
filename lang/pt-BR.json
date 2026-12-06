@@ -170,7 +170,6 @@
       "gatherCall": "{name} chama a equipe. Quem quiser participar, abra a janela e entre.",
       "activatedTitle": "Manobra de equipe ativada: {type}, nível {level}",
       "skipped": "Ficam de fora (não pagaram ou já usaram nesta batalha): {names}.",
-      "remindRound": "O efeito vale até o fim desta rodada. Cada membro precisa estar a até 5 casas de outro membro.",
       "remindNoCombat": "Não há combate ativo: o sistema não marca a trava de uma manobra por batalha nem encerra o efeito sozinho.",
       "payReason": "Manobra de equipe {type}, nível {level}",
       "refundReason": "Manobra de equipe não ativada, custo devolvido",
@@ -191,17 +190,6 @@
         "fewPayers": "menos de 2 membros conseguem pagar o custo",
         "levelTooHigh": "o Rank médio da equipe não chega a este nível"
       },
-      "Effect": {
-        "offensive1": "Todos os membros que pagaram têm vantagem (Edge) em qualquer ataque que fizerem nesta rodada.",
-        "offensive2": "Cada membro que pagou pode rolar de novo todos os dados de qualquer ataque desta rodada e ficar com o melhor resultado.",
-        "offensive3": "Cada membro que pagou pode virar o dado Marvel em Sucesso Fantástico em qualquer ataque desta rodada contra alvos de Rank igual ou maior.",
-        "defensive1": "Todos os membros que pagaram têm Redução de Dano 2 nesta rodada (já está na ficha, como efeito).",
-        "defensive2": "Todos os membros que pagaram têm Redução de Dano 4 nesta rodada (já está na ficha, como efeito).",
-        "defensive3": "Todos os membros que pagaram têm Redução de Dano 8 nesta rodada (já está na ficha, como efeito).",
-        "rally1": "Todas as ações contra os membros da equipe têm desvantagem (Trouble) nesta rodada.",
-        "rally2": "Cada membro que pagou pode fazer uma recuperação de Saúde ou de Foco, como se tivesse gasto 1 de Karma.",
-        "rally3": "Um único membro que tenha sido morto ou ficado Abalado nesta batalha volta a pelo menos Saúde 0 e Foco 0."
-      },
       "specialLabel": "Manobra por equipe",
       "specialStandard": "Padrão (escolher tipo e nível)",
       "specialHeroes": "Equipes de heróis",
@@ -212,7 +200,6 @@
       "gatherTitleSpecial": "Manobra de equipe: {name} ({team}), {type} nível {level}",
       "activatedTitleSpecial": "Manobra de equipe ativada: {name} ({team}), {type} nível {level}",
       "payReasonSpecial": "Manobra de equipe {name}, nível {level}",
-      "remindSpecial": "A duração é a que o texto da manobra diz; o sistema não a controla. Cada membro precisa estar a até 5 casas de outro membro.",
       "remindOnce": "Só pode ser usada uma vez por aventura; o sistema não controla isso.",
       "assumedType": "O livro não diz o tipo desta manobra; o sistema a trata como Ofensiva.",
       "autoHint": "O sistema faz sozinho uma parte disto na ativação.",
@@ -266,7 +253,107 @@
         "cabal-justify-the-means": "A equipe escolhe qualquer manobra ofensiva de nível 1 ou 2 e a usa agora.",
         "frightful-four-evil-plan": "Pelo resto da batalha, todo membro pode usar, em qualquer teste de Lógica, a maior Lógica entre os membros conscientes e presentes.",
         "secret-wars-villains-strange-bedfellows": "Pelo resto da batalha, todos se tratam como companheiros de equipe para a reação Ajudar Companheiro (Help Teammate)."
-      }
+      },
+      "Status": {
+        "title": "Efeito em status",
+        "duration": "Duração",
+        "cost": "Custo: {cost} de Foco por membro (ou 1 de Karma, se o Foco não der).",
+        "Kind": {
+          "edge": "Edge",
+          "reroll": "Rolar de novo",
+          "fantastic": "Sucesso Fantástico",
+          "reduction": "Redução de Dano {value}",
+          "trouble": "Trouble nos oponentes",
+          "recovery": "Recuperação",
+          "revive": "Volta da queda",
+          "karma": "Karma",
+          "action": "Ação extra",
+          "speed": "Velocidade",
+          "power": "Poder",
+          "ally": "Aliado",
+          "move": "Movimento",
+          "condition": "Condição",
+          "retreat": "Retirada",
+          "initiative": "Iniciativa",
+          "shared": "Compartilhado",
+          "gear": "Equipamento",
+          "advance": "Avanço",
+          "borrow": "Outra manobra"
+        },
+        "Who": {
+          "members": "Cada membro que pagar",
+          "one": "Um membro da equipe",
+          "enemies": "Os oponentes",
+          "table": "Na cena"
+        },
+        "Lasts": {
+          "round": "até o fim desta rodada",
+          "battle": "até o fim da batalha",
+          "hour": "por cerca de uma hora",
+          "adventure": "ao fim da aventura",
+          "instant": "na hora, uma vez"
+        },
+        "Applied": {
+          "stat": "A ficha muda sozinha e o efeito aparece em Efeitos até a rodada passar.",
+          "effect": "Fica na ficha de cada membro que pagou, em Efeitos, até acabar; o que o texto pede a mesa aplica.",
+          "card": "O sistema só avisa no cartão do chat; a mesa aplica o efeito."
+        },
+        "offensive1": "Edge (vantagem) em todo ataque que fizer nesta rodada.",
+        "offensive2": "Pode rolar de novo todos os dados de qualquer ataque desta rodada e ficar com o melhor resultado.",
+        "offensive3": "Pode virar o dado Marvel em Sucesso Fantástico em qualquer ataque desta rodada contra alvos de Rank igual ou maior.",
+        "defensive1": "Redução de Dano 2 de Saúde até o fim da rodada. Não soma com outra Redução de Dano: vale a maior.",
+        "defensive2": "Redução de Dano 4 de Saúde até o fim da rodada. Não soma com outra Redução de Dano: vale a maior.",
+        "defensive3": "Redução de Dano 8 de Saúde até o fim da rodada. Não soma com outra Redução de Dano: vale a maior.",
+        "rally1": "Trouble (desvantagem) em todas as ações contra os membros da equipe nesta rodada.",
+        "rally2": "Uma recuperação de Saúde ou de Foco, como se tivesse gastado 1 de Karma.",
+        "rally3": "Se foi morto ou ficou Abalado nesta batalha, volta a pelo menos Saúde 0 e Foco 0.",
+        "alpha-flight-need-a-hand": "Wolverine (Logan) entra na luta ao lado da equipe até o fim dela e depois vai embora.",
+        "exiles-outta-here": "Se há um Tallus na equipe, ele leva o grupo de volta ao Crystal Palace (retirada).",
+        "marauders-boarding-action": "Ganha uma ação de movimento extra, de graça, nesta rodada.",
+        "new-mutants-lessons-learned": "Marca uma caixa extra na Tabela de Avanço Escolar ao fim da aventura (uma vez, até subir de Patamar).",
+        "x-factor-get-a-clue": "Tem Edge para procurar pistas ou interrogar pessoas, por uma hora ou até sair da vizinhança.",
+        "x-force-gloves-off": "Todo ataque seu que causar dano nesta rodada deixa o alvo Sangrando, seja qual for o tipo de ataque.",
+        "x-men-instant-comeback": "Se morreu nesta batalha, ressuscita ao fim da rodada com Saúde e Foco cheios e todas as memórias.",
+        "clones-no-youre-the-clone": "Trouble (desvantagem) ao atacar esses heróis nesta rodada; os colegas clones também podem trocar de lugar na hora.",
+        "daredevil-neighborhood-heroes": "Dobra a Velocidade de Swingline nesta rodada.",
+        "deadpool-very-funny": "Ganha o poder Wisecracker até o fim da batalha; quem já o tem passa a usá-lo com uma ação em vez de uma reação.",
+        "fantastic-four-worlds-greatest": "Tem Edge em testes de Ego para influenciar pessoas até o fim da batalha.",
+        "human-torch-haul-them-in": "No início do turno, escolhe um inimigo e o move até 5 casas em qualquer direção.",
+        "spider-army-summon-spider-help": "Um membro ausente do Spider-Army (Patamar até o número de membros da equipe) ajuda até o fim da batalha e depois parte.",
+        "spider-society-summon-a-spider-leader": "Arana, Madame Web ou Spider-Man 2099 ajuda a equipe até o fim da batalha e depois parte.",
+        "symbiotes-hive-minding": "Quem tem simbionte pode copiar, uma vez, um poder de outro membro com simbionte durante o resto da batalha.",
+        "web-warriors-life-and-destiny": "Logo após a iniciativa, pode usar o poder Danger Sense (agir na rodada bônus) mesmo sem tê-lo.",
+        "inheritors-feeding-time": "Leech Life custa 0 de Foco e todo sucesso com ele conta como Sucesso Fantástico nesta rodada.",
+        "klyntar-better-together": "A reação de um colega com simbionte pode ser feita por qualquer outro colega com simbionte até o fim da batalha.",
+        "maggia-our-thing": "1d6 capangas (henchmen) da Maggia entram na luta.",
+        "sinister-six-all-together-now": "Todos agem no número de iniciativa do membro com a maior iniciativa até o fim da batalha.",
+        "sinister-squadron-mirror-mirror": "O duplicado vilão de um inimigo Heroic luta pela equipe até o fim da luta e depois parte.",
+        "avengers-once-an-avenger": "O Capitão América (Steve Rogers) luta ao lado da equipe até o fim da luta e depois parte.",
+        "champions-reaction-speed": "Ganha uma reação adicional neste turno.",
+        "new-avengers-battle-suit-shuffle": "Invoca e veste uma armadura de batalha da sede (no lugar da atual) e não faz ações nesta rodada.",
+        "shield-calling-in-big-backup": "Um Helicarrier paira sobre a batalha do lado dos heróis e, ao fim de cada rodada, ataca cada inimigo à vista com uma de suas armas.",
+        "thunderbolts-justice-like-lightning": "Ganha 1 ponto de Karma, mesmo que normalmente não tenha (o sistema soma na ativação).",
+        "ultimates-1610-the-ultimate-betrayal": "Um inimigo escolhido pelo Narrador revela ser impostor e ajuda a equipe até o fim da luta.",
+        "ultimates-616-big-blue-marvel": "Blue Marvel ajuda a equipe até o fim da luta e depois parte.",
+        "ultimates-6160-a-way-out": "Teletransporta-se de volta à sede da equipe na hora.",
+        "west-coast-avengers-sky-cycling": "Recebe uma Sky-Cycle (uma para cada membro).",
+        "black-order-enter-thanos": "Thanos ajuda a equipe até o fim da luta; se a equipe vencer, ele nocauteia um membro com um raio.",
+        "dark-avengers-void-where-prohibited": "Sentry ajuda a equipe até o fim da luta, mas se recusa a atacar alguém diretamente.",
+        "hydra-cut-off-one-head": "Chegam dois novos agentes da Hydra para cada agente derrotado até agora nesta batalha.",
+        "masters-of-evil-zemo-returns": "O Barão Zemo ajuda a equipe até o fim da luta; se a equipe não for uma das de Zemo e vencer, os membros ficam devendo um favor a ele.",
+        "fantastic-four-the-first-family": "Um membro sem Karma pode gastar 1 ponto de Karma de outro membro até o fim da batalha (o sistema liga o Karma da equipe).",
+        "fantastic-four-first-steps": "Na próxima vez que ativar um poder, não paga Foco por ele.",
+        "future-foundation-science": "Tem Edge em testes de Lógica feitos fora de combate até o fim da batalha.",
+        "guardians-who-can-it-be-now": "Trouble (desvantagem) em todas as ações deles nesta rodada.",
+        "illuminati-hard-choices": "Usa agora uma manobra defensiva de nível 1 ou 2, à escolha da equipe.",
+        "secret-wars-heroes-all-together-now": "Todos contam como companheiros de equipe para a reação Ajudar Companheiro (Help Teammate) até o fim da batalha.",
+        "thor-corps-krakadoom": "Usa de graça o poder Elemental Barrage (Electricity) neste turno, com Edge no teste de Ego dele.",
+        "annihilation-wave-swarm": "Abre mão da ação padrão da rodada em favor de um colega escolhido, que ganha 1 de Karma por ação cedida (até o seu Patamar).",
+        "cabal-justify-the-means": "Usa agora uma manobra ofensiva de nível 1 ou 2, à escolha da equipe.",
+        "frightful-four-evil-plan": "Pode usar, em qualquer teste de Lógica, a maior Lógica entre os membros conscientes e presentes até o fim da batalha.",
+        "secret-wars-villains-strange-bedfellows": "Todos contam como companheiros de equipe para a reação Ajudar Companheiro (Help Teammate) até o fim da batalha."
+      },
+      "effectNameSpecial": "Manobra de equipe: {name} ({team})"
     },
     "RuleUpdate": {
       "title": "Regra atualizada",
@@ -282,7 +369,8 @@
     "SheetLabels": {
       "Actor": "Marvel Multiverse: ficha de personagem",
       "NPC": "Marvel Multiverse: ficha de NPC",
-      "Item": "Marvel Multiverse: ficha de item"
+      "Item": "Marvel Multiverse: ficha de item",
+      "Headquarters": "Marvel Multiverse: ficha de sede"
     },
     "Effect": {
       "Source": "Fonte",
@@ -805,6 +893,10 @@
       "sharedKarma": {
         "name": "A Primeira Família (Karma da equipe)",
         "hint": "Secret Wars, manobra Rally de nível 2: durante a batalha, quem ficou sem Karma gasta 1 Karma de outro membro da equipe. Liga quando a manobra começar; desliga sozinha ao fim do combate."
+      },
+      "autoOpenBuilder": {
+        "name": "Abrir o Construtor ao criar um personagem",
+        "hint": "Quando você cria um personagem novo, o Construtor de Personagem abre sozinho. Vale só para você neste navegador."
       }
     },
     "Character": {
@@ -896,7 +988,8 @@
       "Pools": "Recuperação",
       "AmountShort": "Qtd.",
       "PoolOptions": "Cálculo das reservas",
-      "ExhaustedNote": "Exausto (nível {level}): poderes com custo de Foco custam +{extra} de Foco, e esse acréscimo ignora o limite acima."
+      "ExhaustedNote": "Exausto (nível {level}): poderes com custo de Foco custam +{extra} de Foco, e esse acréscimo ignora o limite acima.",
+      "SpecialActions": "Ações especiais"
     },
     "Conditions": {
       "Title": "Condições",
@@ -978,7 +1071,6 @@
       "blocked": "Há erros acima: corrija antes de concluir.",
       "cancel": "Cancelar",
       "back": "Voltar",
-      "next": "Próximo",
       "finish": "Concluir",
       "picked": "Escolhido",
       "narrativeFree": "Narrativo (não gasta escolha)",
@@ -1005,7 +1097,7 @@
       "highConceptHint": "Uma frase sobre quem é o herói",
       "noPicker": "O seletor de arquivos do Foundry não está disponível. Troque a imagem clicando nela na ficha.",
       "discardTitle": "Descartar as escolhas?",
-      "discardBody": "Há escolhas no Construtor que ainda não foram aplicadas a {name}. Fechar agora descarta tudo isso.",
+      "discardBody": "As escolhas do Construtor que ainda não foram aplicadas a {name} serão descartadas. Para guardá-las e continuar depois, feche a janela pelo X em vez de cancelar.",
       "discardYes": "Descartar e fechar",
       "discardNo": "Continuar editando",
       "tilePoints": "Pontos",
@@ -1049,7 +1141,38 @@
       "logRankCap": "teto de Rank {cap}",
       "logConcept": "nome, imagem ou conceito",
       "logPersonal": "{n} dado(s) pessoal(is)",
-      "logSwaps": "trocas de escolhas e pontos extras"
+      "logSwaps": "trocas de escolhas e pontos extras",
+      "nextTo": "Próximo: {step}",
+      "cancelHint": "Descarta o rascunho e fecha. Para guardar e continuar depois, feche a janela pelo X.",
+      "restored": "Rascunho retomado: as escolhas que você deixou ficaram guardadas neste navegador. Cancelar descarta tudo.",
+      "restoredDroppedOne": "Rascunho retomado. 1 escolha guardada saiu porque o item não existe mais ou a ficha já o tem.",
+      "restoredDroppedMany": "Rascunho retomado. {n} escolhas guardadas saíram porque os itens não existem mais ou a ficha já os tem.",
+      "metaExamples": "Exemplos: {text}",
+      "metaMinRank": "Rank mínimo {rank}",
+      "metaLimit": "Limitação: {text}",
+      "metaRestriction": "Restrição: {text}",
+      "Guide": {
+        "ok": "Passo completo.",
+        "conceptBoth": "Falta o codinome e o nome real do personagem.",
+        "conceptName": "Falta o codinome do personagem.",
+        "conceptReal": "Falta o nome real do personagem.",
+        "origin": "Escolha uma origem na lista.",
+        "occupation": "Escolha uma ocupação na lista.",
+        "traitsOne": "Falta 1 escolha de traço.",
+        "traitsMany": "Faltam {n} escolhas de traço.",
+        "traitsOver": "Escolhas de traço acima do limite: {n}. Desmarque algum traço.",
+        "abilitiesOne": "Falta 1 ponto de atributo para gastar.",
+        "abilitiesMany": "Faltam {n} pontos de atributo para gastar.",
+        "abilitiesOver": "Pontos de atributo acima do limite: {n}. Tire pontos de algum atributo.",
+        "powersOne": "Falta 1 escolha de poder.",
+        "powersMany": "Faltam {n} escolhas de poder.",
+        "powersOver": "Escolhas de poder acima do limite: {n}. Desmarque algum poder.",
+        "personal": "Opcional: preencha o que quiser ou siga para a revisão.",
+        "reviewBlocked": "Há erros que travam o Concluir. Corrija o que está em vermelho.",
+        "reviewNothing": "Ainda não há nada para gravar: faça alguma escolha antes de concluir.",
+        "reviewOk": "Tudo certo. Confira o resumo e conclua."
+      },
+      "draftSaved": "Rascunho do Construtor guardado neste navegador. Abra o Construtor de novo para continuar de onde parou."
     },
     "Iconic": {
       "Origin": "Origem do item",
@@ -1099,12 +1222,609 @@
       "CardPowers": "Poderes",
       "CardRestrictions": "Restrições",
       "CardValue": "Valor de Poder"
+    },
+    "Headquarters": {
+      "Warn": {
+        "noDowntime": "Não há intervalo em andamento. O Narrador começa um na ficha da sede.",
+        "destroyed": "A sede está destruída: não dá para fazer intervalo nela.",
+        "notMember": "Este personagem não é da equipe da sede.",
+        "notYours": "Só o dono do personagem (ou o Narrador) escolhe a atividade dele.",
+        "unknownActivity": "A sede não tem essa atividade.",
+        "alreadyIn": "Este personagem já escolheu a atividade deste intervalo.",
+        "notAllowed": "Você não tem permissão para fazer isso nesta sede.",
+        "capacityFull": "O Rank da equipe não permite mais traços (3 por Rank).",
+        "tagClash": "Essa tag não convive com {tag}."
+      },
+      "karmaReason": "intervalo na sede",
+      "effectName": "Intervalo: {activity} ({hq})",
+      "History": {
+        "downtime": "Intervalo em {hq}: {activity}"
+      },
+      "edgeLeft": "Edge grátis: restam {left} de {total}.",
+      "edgeUsed": "Edge grátis do intervalo ({name}): restam {left}. Use o botão de Edge do cartão.",
+      "restBonus": "Cura em dobro na sede: Saúde {health}, Foco {focus}.",
+      "securityTip": "TN base {base}, +{boosts} de reforço no intervalo = {now}",
+      "choiceHave": "já tem",
+      "choiceFull": "sem vagas",
+      "choiceClash": "não convive com {tag}",
+      "profileSummary": "Rank {rank}, {traits} traços, {tags} tags",
+      "rankAuto": "pela média ({rank})",
+      "Card": {
+        "started": "{hq}: começou um intervalo!",
+        "startedHint": "Cada membro escolhe uma atividade na ficha da sede e paga {karma} de Karma. O ganho dura até o próximo intervalo.",
+        "ended": "{hq}: o intervalo acabou.",
+        "escape": "Ninguém vigiou os prisioneiros: eles podem tentar fugir (teste com o melhor bônus de um prisioneiro, TN {tn}).",
+        "edge": "Edge grátis nos primeiros {count} testes de {ability} da próxima missão (aplique o Edge nos botões do cartão da rolagem).",
+        "edgeAttacks": "Edge grátis nos primeiros {count} ataques de {ability} da próxima missão (aplique o Edge nos botões do cartão da rolagem).",
+        "rest": "A cura de descanso e de sono de {pool} vale o dobro até o intervalo acabar.",
+        "security": "Reforça as Medidas de Segurança: o TN agora é {tn} até o próximo intervalo.",
+        "edgeRoll": "Intervalo em {hq}: {activity} (quantos testes ganham Edge: 1d6)",
+        "chose": "{name} escolheu {activity} no intervalo de {hq}.",
+        "cost": "Custo: {karma} de Karma."
+      },
+      "ActivityKind": {
+        "edge": "Edge grátis",
+        "rest": "Cura em dobro",
+        "security": "Segurança",
+        "note": "Narrativa"
+      },
+      "Funding": {
+        "none": "Sem financiamento externo",
+        "corporate": "Corporativo",
+        "governmental": "Governamental",
+        "private": "Privado"
+      },
+      "Damage": {
+        "ok": "Em ordem",
+        "serious": "Seriamente danificada",
+        "destroyed": "Destruída",
+        "okText": "A sede está em condições de uso.",
+        "seriousText": "Quase inabitável: buracos nas paredes e no teto, partes inutilizáveis. Com remendos rápidos, os heróis e a equipe de apoio ainda podem ficar e ajudar nos reparos.",
+        "destroyedText": "Não serve mais para nada. A equipe pode reconstruir no mesmo lugar, mas é recomeçar do zero."
+      },
+      "Problem": {
+        "overCapacity": "A sede tem {used} traços, mas o Rank da equipe só permite {capacity} (3 por Rank). Tire traços ou suba o Rank.",
+        "traitMax": "{name} só pode ser escolhido {max} vez(es).",
+        "unknownTrait": "Traço desconhecido: {id}.",
+        "unknownTag": "Tag desconhecida: {id}.",
+        "incompatible": "{a} e {b} não podem ficar juntas na mesma sede.",
+        "isolatedTransport": "Uma sede com Localização Isolada deve ter como chegar a ela: Doca, Garagem, Hangar ou Teleporte (ou ser Móvel), a menos que os heróis cheguem sozinhos.",
+        "mobileVehicle": "Sede Móvel: o Narrador monta também o perfil dela como veículo.",
+        "arcaneHighTech": "Arcana e Alta Tecnologia raramente aparecem juntas (o livro desaconselha, mas deixa).",
+        "noFunding": "Nenhum membro tem a tag Rich, Patron ou Powerful para sustentar a sede. Sem isso, ela é uma ocupação irregular (marque a opção na aba Equipe).",
+        "prisonersNoCells": "Há prisioneiros, mas a sede não tem o traço Celas de Contenção.",
+        "noMembers": "Ainda não há membros: o Rank da equipe sai da média deles (por enquanto vale o Rank 1 ou o que você anotou)."
+      },
+      "Sheet": {
+        "name": "Nome da sede",
+        "location": "Onde fica",
+        "locationHint": "Cidade, ilha, estação, veículo...",
+        "rankHint": "Rank da equipe: a média dos Ranks dos membros, arredondada para cima (só os 6 maiores contam). Define quantos traços a sede pode ter.",
+        "rank": "Rank da equipe",
+        "rankManual": "anotado",
+        "rankAutoShort": "pela média",
+        "rankShort": "Rank",
+        "capacityHint": "Traços usados / permitidos (3 por Rank da equipe). Uma Medida de Segurança escolhida 3 vezes conta 3.",
+        "traits": "Traços",
+        "condition": "Estado",
+        "tabTraits": "Traços e tags",
+        "tabTeam": "Equipe",
+        "tabDowntime": "Intervalo",
+        "tabNotes": "Dano e notas",
+        "traitsTitle": "Traços da sede",
+        "traitsNote": "Cada traço é um espaço ou serviço da sede e tem uma atividade de intervalo. A equipe escolhe 3 traços por Rank da equipe. Para um traço único que o livro não traz, escolha o mais parecido e descreva a diferença na anotação.",
+        "note": "Anotação",
+        "noteHint": "Anotação (opcional)",
+        "less": "Uma vez a menos",
+        "more": "Mais uma vez",
+        "remove": "Tirar",
+        "noTraits": "Nenhum traço escolhido ainda.",
+        "addTrait": "Adicionar traço",
+        "tagsTitle": "Tags da sede",
+        "tagsNote": "As tags dizem como o lugar é e não têm limite. Algumas não convivem entre si (o livro proíbe) e ficam bloqueadas na lista.",
+        "noTags": "Nenhuma tag ainda.",
+        "addTag": "Adicionar tag",
+        "profilesTitle": "Sedes do livro",
+        "profilesNote": "Aplica uma das seis sedes da Expansão Avengers: troca os traços, as tags, o financiamento e o Rank da equipe (que fica anotado). A equipe, o dano e os textos continuam.",
+        "profileApply": "Aplicar sede",
+        "profileConfirmTitle": "Aplicar sede do livro",
+        "profileConfirm": "Aplicar {name} (Rank {rank})? Os traços, as tags e o financiamento de agora serão trocados e o Rank da equipe ficará anotado em {rank}.",
+        "membersTitle": "Equipe",
+        "membersNote": "Os personagens que moram e treinam na sede. Arraste um personagem para esta ficha ou escolha na lista. Cada membro deve ter a tag Headquarters na ficha dele.",
+        "missing": "personagem não encontrado",
+        "noMembers": "Ninguém na equipe ainda.",
+        "addMember": "Adicionar à equipe",
+        "rulesTitle": "Regras da sede",
+        "rankHelp": "Deixe em “pela média” para o sistema calcular com os membros, ou anote um Rank (por exemplo, para uma sede que a equipe ganhou de um patrono).",
+        "squatting": "Ocupação irregular",
+        "squattingHelp": "Marque se nenhum membro tem a tag Rich, Patron ou Powerful para sustentar a sede: ela é uma ocupação (o Narrador a monta e os donos podem voltar).",
+        "fundingKind": "Tipo de financiamento",
+        "fundingSource": "Quem financia",
+        "downtimeTitle": "Intervalo na sede",
+        "downtimeNote": "Quando a equipe faz uma pausa na sede, cada personagem escolhe UMA atividade de um traço da sede e paga 1 de Karma. O ganho dura até o próximo intervalo. O Narrador decide quando há intervalo.",
+        "downtimeOpen": "Intervalo em andamento",
+        "downtimeClosed": "Sem intervalo em andamento",
+        "downtimeStart": "Começar intervalo",
+        "downtimeRestart": "Começar novo intervalo",
+        "downtimeEnd": "Encerrar intervalo",
+        "noActivity": "Ainda não escolheu",
+        "chooseActivity": "Atividade de intervalo",
+        "choose": "Escolher (1 Karma)",
+        "noActivities": "A sede ainda não tem traços com atividade de intervalo.",
+        "securityTitle": "Medidas de Segurança",
+        "securityNote": "TN para vencer as medidas: 15 na primeira escolha, +2 a cada escolha a mais e +2 por personagem que as reforçou no intervalo (no máximo 25). Vale o atributo que o invasor escolher.",
+        "securityBase": "base",
+        "prisoners": "Há prisioneiros nas celas",
+        "prisonersWatched": "Um membro está vigiando os prisioneiros neste intervalo.",
+        "prisonersUnwatched": "Ninguém vigia os prisioneiros: eles podem tentar fugir (teste com o melhor bônus de um prisioneiro, TN 20).",
+        "damageTitle": "Dano à sede",
+        "damageNote": "Conte o dano em rodadas de batalha com super-poderes. A sede aguenta uma rodada por traço antes de ficar seriamente danificada e o dobro antes de ser destruída. Reparar leva uma semana por rodada.",
+        "damageLess": "Uma rodada de dano a menos",
+        "damageMore": "Uma rodada de dano a mais",
+        "damageRounds": "Rodadas de dano",
+        "damageLine": "Seriamente danificada com {serious} rodadas; destruída com {destroyed}. Reparo: {weeks} semana(s).",
+        "descriptionTitle": "Descrição e notas"
+      },
+      "Trait": {
+        "armory": {
+          "name": "Arsenal",
+          "text": "Guarda armas e armaduras pessoais, com munição e oficina para consertá-las.",
+          "downtime": "Troca de armadura de batalha, proteção corporal ou armamento disponível."
+        },
+        "communications-center": {
+          "name": "Central de Comunicações",
+          "text": "Comunicação segura em tempo real entre a equipe e com quem está na sede (e com a própria sede, se ela tiver Embedded Assistance).",
+          "downtime": "Põe uma pessoa de fora na rede de comunicação por um tempo: vale como o traço Connections com ela."
+        },
+        "dock": {
+          "name": "Doca",
+          "text": "Espaço para guardar, lançar, receber e consertar embarcações, de uma moto aquática a um iate.",
+          "downtime": "Troca de embarcação disponível ou conserta o dano de uma."
+        },
+        "firing-range": {
+          "name": "Estande de Tiro",
+          "text": "Área de treino de ataques à distância, com isolamento acústico.",
+          "downtime": "Edge nos primeiros 1d6 testes de Agility da próxima missão."
+        },
+        "garage": {
+          "name": "Garagem",
+          "text": "Guarda e conserta veículos terrestres: carros, vans, caminhões, motos.",
+          "downtime": "Troca de veículo terrestre disponível ou conserta o dano de um."
+        },
+        "hangar": {
+          "name": "Hangar",
+          "text": "Abriga, lança e recebe aeronaves, de uma moto voadora a uma nave espacial.",
+          "downtime": "Troca de aeronave disponível ou conserta o dano de uma."
+        },
+        "holding-cells": {
+          "name": "Celas de Contenção",
+          "text": "Mantém presos, mesmo os com superpoderes, até serem entregues às autoridades ou a uma prisão.",
+          "downtime": "Se há prisioneiros, um membro precisa vigiá-los no intervalo; senão eles tentam fugir (teste com o melhor bônus de um prisioneiro, TN 20)."
+        },
+        "kitchen": {
+          "name": "Cozinha",
+          "text": "Cozinha completa e lanches prontos para quem está de saída.",
+          "downtime": "Boa alimentação: Edge nos primeiros 1d6 testes de Resilience da próxima missão."
+        },
+        "laboratory": {
+          "name": "Laboratório",
+          "text": "Laboratório de pesquisa e desenvolvimento. Todos os membros ganham a tag Lab Access.",
+          "downtime": "Edge ao hackear um gadget aqui durante o intervalo."
+        },
+        "library": {
+          "name": "Biblioteca",
+          "text": "Livros e ferramentas de pesquisa para aprender o que a equipe precisa saber sobre os problemas que vêm.",
+          "downtime": "Pesquisa: Edge nos primeiros 1d6 testes de Logic da próxima missão."
+        },
+        "medical-bay": {
+          "name": "Enfermaria",
+          "text": "Cuida de quem se feriu. Quem está lá conta com o traço First Aid.",
+          "downtime": "A cura de Saúde por descanso e por sono vale o dobro (no sono, 4 × Rank por hora)."
+        },
+        "recreation-room": {
+          "name": "Sala de Recreação",
+          "text": "Espaço para relaxar, ver séries, jogar e conversar com os amigos depois da aventura.",
+          "downtime": "Edge nos primeiros 1d6 testes de Ego da próxima missão."
+        },
+        "security-active": {
+          "name": "Medidas de Segurança (Ativas)",
+          "text": "Patrulhas, armas automáticas, portas e campos de força que reagem a invasores. TN 15 com o atributo que o invasor escolher, +2 a cada escolha (até 3 vezes).",
+          "downtime": "Confere as medidas ativas: +2 de TN até o próximo intervalo (vários personagens somam, no máximo TN 25)."
+        },
+        "security-passive": {
+          "name": "Medidas de Segurança (Passivas)",
+          "text": "Câmeras, janelas à prova de balas, portas reforçadas e identificação biométrica. TN 15 com o atributo que o invasor escolher, +2 a cada escolha (até 3 vezes).",
+          "downtime": "Reforça as medidas passivas: +2 de TN até o próximo intervalo (vários personagens somam, no máximo TN 25)."
+        },
+        "situation-room": {
+          "name": "Sala de Situação",
+          "text": "Sala de reuniões com telas e mapas holográficos para planejar a missão.",
+          "downtime": "Edge nos primeiros 1d6 testes de Vigilance da próxima missão."
+        },
+        "teleportation": {
+          "name": "Teleporte",
+          "text": "A sede manda e recebe pessoas por teletransporte, para qualquer ponto do planeta ou por portas que abrem em outros lugares.",
+          "downtime": "Pode pedir, na próxima missão, um portal de emergência de volta à sede (ação padrão). Sem essa atividade, o pedido não pode ser feito em combate."
+        },
+        "therapy-office": {
+          "name": "Consultório de Terapia",
+          "text": "Espaço privado de cuidado mental, com profissional presente ou por vídeo.",
+          "downtime": "A cura de Foco por descanso e por sono vale o dobro (no sono, 4 × Rank por hora)."
+        },
+        "training-center": {
+          "name": "Centro de Treinamento",
+          "text": "Espaço de treino individual e em equipe, ajustado às missões que a equipe faz. Pode ser o lugar do treino intensivo das regras de “Getting Schooled”.",
+          "nameMelee": "Centro de Treinamento: ataques de Melee",
+          "downtimeMelee": "Edge nos primeiros 1d6 ataques de Melee da próxima missão.",
+          "nameSchooling": "Centro de Treinamento: treino intensivo",
+          "downtimeSchooling": "Marca uma caixa de um Quadro de Avanço Escolar (regras de “Getting Schooled”; o sistema não controla, anote na ficha)."
+        }
+      },
+      "Tag": {
+        "arcane": {
+          "name": "Arcana",
+          "text": "O lugar tem magia no que é e no que faz. Raramente combina com Alta Tecnologia."
+        },
+        "central-location": {
+          "name": "Localização Central",
+          "text": "Fica no coração de uma cidade, perto de tudo e de todos. Não convive com Localização Isolada."
+        },
+        "contains-secrets": {
+          "name": "Contém Segredos",
+          "text": "Esconde mistérios que a equipe ainda vai descobrir. O Narrador pode pôr a tag sem avisar."
+        },
+        "cozy": {
+          "name": "Aconchegante",
+          "text": "Pequena: cabe a equipe e pouco mais, sem muita privacidade. Não reduz os traços. Não convive com Espaçosa."
+        },
+        "embedded-assistance": {
+          "name": "Assistente Integrado",
+          "text": "Uma inteligência própria (IA, espírito...) controla o lugar, com nome e personalidade. Pode discordar das ordens."
+        },
+        "high-tech": {
+          "name": "Alta Tecnologia",
+          "text": "Tem o que há de mais novo, até tecnologia do futuro ou alienígena. Não convive com Baixa Tecnologia e raramente com Arcana."
+        },
+        "interdimensional": {
+          "name": "Interdimensional",
+          "text": "Alcança mais de uma dimensão, tempo ou universo, com portas para eles. Quem vive lá também pode chegar à sede."
+        },
+        "isolated-location": {
+          "name": "Localização Isolada",
+          "text": "Longe do mundo (ilha, estação espacial, sob a terra...): difícil de alcançar e de atacar. Pede Doca, Garagem, Hangar ou Teleporte (ou ser Móvel). Não convive com Localização Central."
+        },
+        "low-tech": {
+          "name": "Baixa Tecnologia",
+          "text": "Antiga, rústica ou fora da rede (caverna, esgoto, floresta): menos conforto, mas imune a muitos ataques tecnológicos. Não convive com Alta Tecnologia."
+        },
+        "mobile": {
+          "name": "Móvel",
+          "text": "Muda de lugar com facilidade (veículo, estação, ilha flutuante, aeronave, iate). O Narrador monta também um perfil de veículo. Não convive com Estacionária."
+        },
+        "outside-funding": {
+          "name": "Financiamento Externo",
+          "text": "Alguém de fora (empresa, governo ou particular) pagou a sede, e isso traz favores a retribuir."
+        },
+        "public-location": {
+          "name": "Localização Pública",
+          "text": "Todos sabem onde fica: quem precisa da equipe acha, e os vilões também. Não convive com Localização Secreta."
+        },
+        "repurposed": {
+          "name": "Reaproveitada",
+          "text": "Não nasceu para abrigar heróis: tem história anterior e coisas que a equipe desconhece. Combina bem com Contém Segredos."
+        },
+        "roomy": {
+          "name": "Espaçosa",
+          "text": "Pelo menos o dobro do espaço necessário, com folga para crescer, mas solitária. Não convive com Aconchegante."
+        },
+        "secret-location": {
+          "name": "Localização Secreta",
+          "text": "Poucos sabem onde fica: mais difícil de achar e de atacar, mas, se descoberta, pode não ter outra proteção. Não convive com Localização Pública."
+        },
+        "shared": {
+          "name": "Compartilhada",
+          "text": "Divide o lugar com outra pessoa ou entidade (empresa, escola, base militar...), sem controle total, mas com acesso a recursos."
+        },
+        "staff": {
+          "name": "Equipe de Apoio",
+          "text": "Tem funcionários (mordomo, cozinheiro, seguranças, técnicos), difíceis de achar e de confiar."
+        },
+        "stationary": {
+          "name": "Estacionária",
+          "text": "Fica num lugar só (o padrão). Não convive com Móvel."
+        }
+      }
+    },
+    "SinisterPlot": {
+      "title": "Trama Sinistra",
+      "Effect": {
+        "trouble": {
+          "name": "Trouble no oponente",
+          "text": "Dá Trouble a um oponente por uma rodada."
+        },
+        "edge": {
+          "name": "Edge em todas as ações",
+          "text": "O vilão tem Edge em todas as ações por uma rodada."
+        },
+        "reaction": {
+          "name": "Reação extra",
+          "text": "O vilão usa uma reação extra imediatamente."
+        },
+        "action": {
+          "name": "Ação padrão extra",
+          "text": "O vilão usa uma ação padrão extra imediatamente."
+        },
+        "recovery": {
+          "name": "Recuperação grátis",
+          "text": "Faz um teste de recuperação sem pagar Karma e se livra na hora de uma condição adversa."
+        },
+        "marvel": {
+          "name": "Dado Marvel vira M",
+          "text": "O dado Marvel da próxima rolagem do vilão vira M."
+        },
+        "refill": {
+          "name": "Saúde ou Foco cheios",
+          "text": "O vilão recupera toda a Saúde ou todo o Foco."
+        },
+        "reset": {
+          "name": "Recomeço total",
+          "text": "Tira todas as condições adversas e devolve toda a Saúde e todo o Foco."
+        }
+      },
+      "Status": {
+        "trouble": {
+          "name": "Trouble (Trama Sinistra)",
+          "text": "Um vilão gastou pontos da Trama Sinistra: este personagem tem Trouble em todas as ações por uma rodada."
+        },
+        "edge": {
+          "name": "Edge (Trama Sinistra)",
+          "text": "Edge em todas as ações por uma rodada."
+        },
+        "marvel": {
+          "name": "Dado Marvel vira M (Trama Sinistra)",
+          "text": "O dado Marvel da próxima rolagem vira M. O efeito some quando a rolagem acontece."
+        }
+      },
+      "Chat": {
+        "spent": "gasta {cost} ponto(s) da Trama Sinistra",
+        "paidBy": "Pago por",
+        "left": "{name}: restam {left} ponto(s) para gastar.",
+        "troubleOn": "{name} tem Trouble em todas as ações por uma rodada.",
+        "troubleAny": "O oponente que o Narrador escolher tem Trouble em todas as ações por uma rodada.",
+        "conditionOff": "A condição {name} termina na hora."
+      },
+      "Roll": {
+        "edge": "Edge em todas as ações (Trama Sinistra)",
+        "trouble": "Trama Sinistra",
+        "marvel": "Trama Sinistra: o dado Marvel virou M"
+      },
+      "Warn": {
+        "cost": "Custo inválido.",
+        "effect": "Esse efeito não existe.",
+        "notVillain": "{name} não tem a tag Villainous: só vilões usam a Trama Sinistra.",
+        "down": "{name} está inconsciente e não pode gastar pontos da Trama Sinistra.",
+        "short": "Faltam {missing} ponto(s) da Trama Sinistra para este efeito (custa {cost}).",
+        "notAllowed": "Você não pode mexer nos pontos de {name}."
+      },
+      "Sheet": {
+        "points": "Pontos",
+        "stepDown": "Tirar 1 ponto",
+        "stepUp": "Dar 1 ponto",
+        "fill": "Encher (1 por Rank)",
+        "fillHint": "Um vilão pode ter até 1 ponto da Trama Sinistra por Rank.",
+        "team": "Equipe de vilões",
+        "teamHint": "Vilões com o mesmo nome de equipe juntam os pontos.",
+        "teamPlaceholder": "Ex.: Ordem Negra",
+        "open": "Gastar pontos…",
+        "noTag": "Sem a tag Villainous, a Trama Sinistra não vale para este personagem.",
+        "addTag": "Marcar como vilão",
+        "down": "Inconsciente: não gasta os pontos nem deixa a equipe gastá-los."
+      },
+      "Tool": {
+        "intro": "Vilões com a tag Villainous ganham até 1 ponto da Trama Sinistra por Rank. Gaste os pontos nos efeitos da tabela; vilões da mesma equipe podem juntar os pontos.",
+        "villain": "Vilão",
+        "villainOption": "{name} ({points}/{max})",
+        "down": "inconsciente",
+        "mates": "Equipe",
+        "pooled": "Usar também os pontos da equipe",
+        "available": "Pontos para gastar agora",
+        "target": "Oponente do Trouble",
+        "targetNone": "Escolher na hora (o cartão avisa)",
+        "pool": "Reserva (recuperação e encher)",
+        "condition": "Condição que a recuperação tira",
+        "conditionNone": "Nenhuma",
+        "conditionEmpty": "Nenhuma condição ligada",
+        "cost": "Custo em pontos",
+        "spend": "Gastar",
+        "usesLabel": "Usa",
+        "uses": {
+          "target": "o oponente escolhido",
+          "pool": "a reserva escolhida",
+          "condition": "a condição escolhida"
+        },
+        "noVillains": "Nenhum personagem do mundo tem a tag Villainous ainda.",
+        "mark": "Marcar NPC como vilão",
+        "markHint": "Dá a tag Villainous ao NPC escolhido; ele passa a aparecer na lista de vilões."
+      }
+    },
+    "Disarm": {
+      "title": "Desarmar",
+      "titleFor": "Desarmar — {name}",
+      "roll": "Rolar",
+      "hint": "Ataque de Melee ou de Agility, com Trouble, contra o objeto que outro personagem segura. Acertando, o alvo larga o item; com Sucesso Fantástico, ele é destruído.",
+      "intro": "Ataque de Melee ou de Agility com Trouble contra o objeto ou a arma que outro personagem segura. Marque o alvo no mapa antes, para o cartão dizer se acertou.",
+      "Option": {
+        "ability": "Atributo do ataque",
+        "grabbedByAttacker": "Eu já agarrei o alvo",
+        "grabbedByOther": "Outro personagem agarrou o alvo",
+        "iconic": "O item é icônico",
+        "mounted": "É uma arma montada (como uma metralhadora fixa)",
+        "attached": "O objeto está preso ao corpo do alvo"
+      },
+      "Hint": {
+        "grabbedByAttacker": "O Trouble do desarme some.",
+        "grabbedByOther": "O Trouble soma com o de atacar quem está preso (dois Troubles).",
+        "iconic": "Item icônico não é destruído: o Sucesso Fantástico só o faz cair.",
+        "mounted": "Desarmar não vale contra armas montadas.",
+        "attached": "Desarmar não vale contra armas presas ao corpo."
+      },
+      "Block": {
+        "mounted": "Desarmar só vale contra armas comuns de mão (espadas, armas de fogo, objetos improvisados), não contra uma arma montada.",
+        "attached": "Desarmar não vale contra um objeto preso ao corpo do alvo."
+      },
+      "flavorTrouble": "Desarmar · Trouble ×{troubles}",
+      "flavorFree": "Desarmar · sem Trouble (já agarrou o alvo)",
+      "Card": {
+        "troubles": "Trouble ×{troubles}",
+        "noTrouble": "sem Trouble (já agarrou o alvo)",
+        "troubleHow": "Use o botão de Trouble do cartão antes de contar o resultado.",
+        "ifHit": "Se acertar:",
+        "miss": "errou: o alvo continua com o objeto.",
+        "drop": "o alvo larga o que segura numa casa vizinha.",
+        "destroy": "Fantástico: o objeto é destruído.",
+        "destroyOrTake": "Fantástico: o objeto é destruído, ou você o pega (corpo a corpo, se não estiver preso ao alvo).",
+        "iconicDrop": "Fantástico: o item é icônico e não se destrói; ele cai numa casa vizinha.",
+        "iconicTake": "Fantástico: o item é icônico e não se destrói; ele cai numa casa vizinha, ou você o pega (corpo a corpo).",
+        "pickUp": "Pegar e preparar de novo um item largado pede uma ação."
+      }
+    },
+    "NarratorTools": {
+      "title": "Ferramentas do Narrador",
+      "button": "Ferramentas do Narrador",
+      "gmOnly": "Só o Narrador usa as Ferramentas do Narrador.",
+      "openSheet": "Ficha",
+      "Tab": {
+        "plot": "Trama Sinistra",
+        "henchmen": "Capangas",
+        "fight": "Grande Luta"
+      }
+    },
+    "Henchmen": {
+      "intro": "Capangas são adversários rápidos de Rank 1 ou 2 (Rank 3 só a serviço de vilões de Rank alto), sempre abaixo do Rank do chefe. Os atributos somam 5 × Rank; um traço e um poder por Rank.",
+      "name": "Nome",
+      "namePlaceholder": "Ex.: Agente da HIDRA",
+      "bossRank": "Rank do chefe",
+      "rankHint": "Deixe o Rank do chefe em 0 para não conferir.",
+      "abilities": "Atributos",
+      "defaults": "Padrão do livro",
+      "defaultsHint": "Todos os atributos iguais ao Rank, menos Logic, que fica 0.",
+      "traits": "Traços",
+      "powers": "Poderes",
+      "tags": "Tags",
+      "listPlaceholder": "Um por linha",
+      "listHint": "Um nome por linha. O que existir no mundo com o mesmo nome entra completo; o resto entra só com o nome, para completar na ficha.",
+      "create": "Criar capanga",
+      "created": "Capanga criado: {name}.",
+      "ready": "Tudo dentro das regras.",
+      "note": "Capanga de Rank {rank}, a serviço de um chefe de Rank {boss}.",
+      "noteNoBoss": "Capanga de Rank {rank}.",
+      "Summary": {
+        "abilities": "Atributos: {total} de {budget}",
+        "traits": "Traços: {used} de {max}",
+        "powers": "Poderes: {used} de {max}",
+        "vitals": "Saúde {health} · Foco {focus} (multiplicador {multiplier})"
+      },
+      "Problem": {
+        "name": "Dê um nome ao capanga.",
+        "rank": "Capanga é Rank 1 a {max}.",
+        "bossRank": "O capanga fica abaixo do Rank do chefe ({bossRank}): no máximo Rank {max}.",
+        "bossRankNone": "Um chefe de Rank {bossRank} não tem capangas de Rank menor.",
+        "abilityTotal": "Os atributos somam {total}; um capanga deste Rank soma {budget}.",
+        "traits": "No máximo {max} traço(s): um por Rank.",
+        "powers": "No máximo {max} poder(es): um por Rank."
+      }
+    },
+    "BigFight": {
+      "title": "Grande Luta",
+      "start": "Começar (iniciativa por lado)",
+      "next": "Passar a vez",
+      "swap": "Trocar quem começa",
+      "swapHint": "Para corrigir um empate ou uma decisão da cena.",
+      "end": "Encerrar a luta",
+      "noHeroes": "Nenhum personagem de jogador no mundo.",
+      "noFoes": "Crie um grupo ou ponha tokens de NPC na cena.",
+      "created": "Grupo criado: {name} ({count} integrantes).",
+      "areaSource": "ataque em {hits} alvos",
+      "focusPaid": "Ataque do grupo: {count} × {each} de Foco = {cost}",
+      "Side": {
+        "heroes": "Heróis",
+        "foes": "Adversários"
+      },
+      "Status": {
+        "idle": "Nenhuma Grande Luta em andamento.",
+        "active": "Rodada {round} · vez dos {side}",
+        "initiative": "Iniciativa: Heróis {heroes} × Adversários {foes} · {first} começam."
+      },
+      "Rules": {
+        "title": "Como funciona (Vingadores, cap. 8)",
+        "initiative": "Cada lado rola a iniciativa uma vez, com o melhor modificador dele; o maior total começa, e o empate fica com os heróis. Não há rodada bônus.",
+        "movement": "O movimento é ignorado: todo mundo alcança todo mundo.",
+        "groups": "Adversários iguais formam um grupo, com a Saúde e o Foco somados. Cada vez que o dano fecha a Saúde de um integrante, ele sai da luta.",
+        "area": "Ataque de um ou dois alvos vale como um só contra o grupo. Ataque de mais de dois alvos atinge o grupo até o máximo de alvos do ataque ou 10; o efeito de um Fantástico vale para todos.",
+        "attacks": "Na vez do grupo, cada integrante paga o Foco do ataque. Os ataques se repartem entre os heróis (os que sobram vão para os de Rank mais alto) e há uma rolagem só, com +1 por atacante a mais contra o herói mais visado."
+      },
+      "Group": {
+        "title": "Grupos de adversários",
+        "source": "NPC que vira grupo",
+        "count": "Quantos",
+        "name": "Nome do grupo",
+        "namePlaceholder": "Padrão: Nome (xN)",
+        "create": "Criar grupo",
+        "createHint": "O grupo é uma cópia do NPC com a Saúde e o Foco de todos somados; os tokens dele são o mesmo personagem.",
+        "noSources": "Não há NPC no mundo para virar grupo.",
+        "members": "{members} de {count} de pé",
+        "each": "Cada um: Saúde {health}, Foco {focus}",
+        "partial": "um deles com {partial} de Saúde"
+      },
+      "Area": {
+        "title": "Ataque dos heróis",
+        "damage": "Dano por alvo",
+        "targets": "Alvos do ataque",
+        "apply": "Aplicar ao grupo"
+      },
+      "Attack": {
+        "title": "Vez do grupo",
+        "ability": "Atributo",
+        "cost": "Foco de cada um",
+        "attackers": "Atacantes",
+        "roll": "Atacar os heróis",
+        "hint": "No dano em área, use o dano do cartão de dano com o token do grupo marcado (já com a Redução de Dano dele). O ataque do grupo confere a Defesa de cada herói atacado; o botão de dano do cartão vai para os heróis que ele acertou."
+      },
+      "Roll": {
+        "flavor": "Ataque do grupo ({count}): {split}",
+        "focus": "Foco pago: {cost}"
+      },
+      "Chat": {
+        "start": "A Grande Luta começa",
+        "startNote": "Sem rodada bônus: um Fantástico na iniciativa não dá vez extra.",
+        "bestBy": "melhor modificador: {name}",
+        "first": "Os {side} agem primeiro.",
+        "turn": "Rodada {round}: vez dos {side}.",
+        "ended": "A Grande Luta terminou.",
+        "area": "{name}: {hits} alvo(s) × {per} = {total} de dano.",
+        "areaNote": "Um Fantástico no ataque vale para todos os alvos atingidos.",
+        "membersLeft": "De pé: {members} de {count}."
+      },
+      "Warn": {
+        "groupSource": "Escolha um NPC para virar grupo.",
+        "alreadyGroup": "{name} já é um grupo.",
+        "groupCount": "Um grupo tem pelo menos 2 integrantes.",
+        "notGroup": "Esse personagem não é um grupo da Grande Luta.",
+        "groupDown": "Todos os integrantes de {name} estão fora da luta.",
+        "noDamage": "Digite o dano de um alvo.",
+        "noAbility": "Escolha o atributo do ataque (Melee, Agility, Ego ou Logic).",
+        "noHeroes": "Nenhum herói marcado para a luta.",
+        "noFoes": "Nenhum adversário marcado para a luta.",
+        "noFocus": "O ataque custa {cost} de Foco ao grupo, que tem {focus}.",
+        "notActive": "Não há Grande Luta em andamento."
+      }
     }
   },
   "TYPES": {
     "Actor": {
       "character": "Personagem",
-      "npc": "NPC"
+      "npc": "NPC",
+      "headquarters": "Sede"
     },
     "Item": {
       "item": "Equipamento",

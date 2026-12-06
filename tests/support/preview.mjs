@@ -19,7 +19,7 @@ const contentFile = contentFlag > -1 ? process.argv[contentFlag + 1] : null;
 fs.mkdirSync(out, { recursive: true });
 
 const sys = await loadSystem();
-const { MarvelMultiverseCharacterSheet, MarvelMultiverseNPCSheet, MarvelMultiverseItemSheet } = sys.sheets;
+const { MarvelMultiverseCharacterSheet, MarvelMultiverseNPCSheet, MarvelMultiverseHeadquartersSheet, MarvelMultiverseItemSheet } = sys.sheets;
 
 const avatar = (bg, fg) =>
   "data:image/svg+xml;utf8," +
@@ -35,12 +35,21 @@ if (contentFile) {
   for (const item of content.items) await Item.create({ name: item.name, type: item.type, system: item.system });
 } else {
   const world = [
-    { name: "Mutação", type: "origin", system: { traits: [{ name: "Durão" }], tags: [{ name: "Urbano" }] } },
-    { name: "Treinamento Especial", type: "origin" },
+    {
+      name: "Mutação",
+      type: "origin",
+      system: {
+        description: "<p>Seu corpo mudou por um gene que despertou. Os poderes vêm de dentro, e o mundo nem sempre aceita quem é diferente.</p>",
+        examples: "Ciclope, Tempestade, Wolverine",
+        traits: [{ name: "Durão" }],
+        tags: [{ name: "Urbano" }],
+      },
+    },
+    { name: "Treinamento Especial", type: "origin", system: { description: "<p>Anos de treino levaram o personagem ao limite do corpo humano.</p>", examples: "Capitão América, Gavião Arqueiro" } },
     { name: "Mutante", type: "origin" },
-    { name: "Alienígena", type: "origin" },
+    { name: "Alienígena", type: "origin", system: { description: "<p>Vem de outro mundo.</p>", minimumRank: 2, limitation: "<p>Costuma chamar a atenção da S.W.O.R.D.</p>" } },
     { name: "Estudante", type: "occupation" },
-    { name: "Detetive", type: "occupation" },
+    { name: "Detetive", type: "occupation", system: { description: "<p>Investiga casos, segue pistas e interroga testemunhas.</p>", examples: "Demolidor (Matt Murdock), Jessica Jones" } },
     { name: "Espião", type: "occupation" },
     { name: "Cientista", type: "occupation" },
     { name: "Jornalista", type: "occupation" },
@@ -193,7 +202,7 @@ const statusDot =
 
 /** Ícones do Font Awesome (que o Foundry traz) trocados por símbolos simples. */
 const iconCss = `.fas::before{font-style:normal;font-family:Arial,sans-serif;font-weight:bold}
-.fa-toggle-on::before{content:"\\25CF"}.fa-circle-check::before{content:"\\2713"}.fa-circle-xmark::before{content:"\\2715"}.fa-triangle-exclamation::before{content:"!"}.fa-circle-info::before{content:"i"}.fa-burst::before{content:"\\2738"}.fa-heart-pulse::before{content:"\\2665"}.fa-brain::before{content:"\\2699"}.fa-star::before{content:"\\2605"}.fa-bolt::before{content:"\\26A1"}.fa-dice::before{content:"\\2684"}.fa-people-group::before{content:"\\2689"}.fa-bed::before{content:"z"}.fa-couch::before{content:"~"}.fa-kit-medical::before{content:"+"}.fa-spa::before{content:"*"}.fa-rotate::before{content:"\\21BB"}.fa-arrow-up::before{content:"\\2191"}.fa-eraser::before{content:"\\232B"}.fa-file-export::before{content:"\\2197"}.fa-file-import::before{content:"\\2199"}.fa-note-sticky::before{content:"\\270E"}.fa-toggle-off::before{content:"\\25CB"}.fa-plus::before{content:"+"}.fa-edit::before{content:"\\270E"}.fa-trash::before{content:"\\2715"}.fa-times::before{content:"\\2715"}.fa-check::before{content:"\\2713"}.fa-lock::before{content:"\\25A0"}.fa-lock-open::before{content:"\\25A1"}.fa-arrow-left::before{content:"\\2190"}.fa-arrow-right::before{content:"\\2192"}.fa-square::before{content:"\\2610"}.fa-square-check::before{content:"\\2611"}.fa-image::before{content:"\\25A3"}.fa-xmark::before{content:"\\2715"}.fa-user-plus::before{content:"\\263A"}`;
+.fa-toggle-on::before{content:"\\25CF"}.fa-circle-check::before{content:"\\2713"}.fa-circle-xmark::before{content:"\\2715"}.fa-triangle-exclamation::before{content:"!"}.fa-circle-info::before{content:"i"}.fa-burst::before{content:"\\2738"}.fa-heart-pulse::before{content:"\\2665"}.fa-brain::before{content:"\\2699"}.fa-star::before{content:"\\2605"}.fa-bolt::before{content:"\\26A1"}.fa-dice::before{content:"\\2684"}.fa-people-group::before{content:"\\2689"}.fa-bed::before{content:"z"}.fa-couch::before{content:"~"}.fa-kit-medical::before{content:"+"}.fa-spa::before{content:"*"}.fa-rotate::before{content:"\\21BB"}.fa-arrow-up::before{content:"\\2191"}.fa-eraser::before{content:"\\232B"}.fa-file-export::before{content:"\\2197"}.fa-file-import::before{content:"\\2199"}.fa-note-sticky::before{content:"\\270E"}.fa-toggle-off::before{content:"\\25CB"}.fa-plus::before{content:"+"}.fa-edit::before{content:"\\270E"}.fa-trash::before{content:"\\2715"}.fa-times::before{content:"\\2715"}.fa-check::before{content:"\\2713"}.fa-lock::before{content:"\\25A0"}.fa-lock-open::before{content:"\\25A1"}.fa-arrow-left::before{content:"\\2190"}.fa-arrow-right::before{content:"\\2192"}.fa-square::before{content:"\\2610"}.fa-square-check::before{content:"\\2611"}.fa-image::before{content:"\\25A3"}.fa-xmark::before{content:"\\2715"}.fa-user-plus::before{content:"\\263A"}.fa-exclamation::before{content:"!"}.fa-circle-exclamation::before{content:"!"}.fa-clock-rotate-left::before{content:"\\21BA"}.fa-building::before{content:"\\25A4"}.fa-flag-checkered::before{content:"\\2691"}.fa-minus::before{content:"\\2212"}.fa-user-minus::before{content:"\\263B"}.fa-hand-back-fist::before{content:"\\270A"}.fa-hand-fist::before{content:"\\270A"}.fa-skull::before{content:"\\2620"}.fa-user-ninja::before{content:"\\263B"}.fa-users-rays::before{content:"\\2689"}.fa-users::before{content:"\\2689"}.fa-id-card::before{content:"\\25A4"}.fa-fill-drip::before{content:"\\25BC"}.fa-rotate-left::before{content:"\\21BA"}.fa-forward::before{content:"\\23E9"}.fa-right-left::before{content:"\\21C4"}.fa-flag::before{content:"\\2691"}.fa-heart::before{content:"\\2665"}.fa-mask::before{content:"\\25D0"}`;
 
 /** Envolve o formulário da ficha na "janela" do Foundry. */
 function windowHtml({ title, classes, width, height, body, tab }) {
@@ -268,14 +277,27 @@ await sheetPage("personagem-travado", MarvelMultiverseCharacterSheet, novato, { 
   draft = L.togglePick(L.togglePick(draft, "powers", byName("Super-Força 2")), "powers", byName("Voo 1"));
   draft = L.togglePick(L.togglePick(draft, "traits", byName("Reflexos Rápidos")), "tags", byName("Herói de Rua"));
   draft = L.setPersonal(L.setPersonal(L.setPersonal(draft, "realname", "Miguel Teixeira"), "eyes", "Castanhos"), "base", "Brooklyn");
-  for (const step of L.WIZARD_STEPS) {
-    const data = view.buildWizardView({ state, world, draft, step });
+  const page = async (file, data) => {
     const body = withLocalPaths(await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data));
     fs.writeFileSync(
-      path.join(out, `construtor-${step}.html`),
+      path.join(out, `${file}.html`),
       windowHtml({ title: `Construtor de Personagem: ${novato.name}`, classes: "marvel-multiverse mm-levelup", width: 1040, height: 780, body, tab: null })
     );
-  }
+  };
+  for (const step of L.WIZARD_STEPS) await page(`construtor-${step}`, view.buildWizardView({ state, world, draft, step }));
+
+  // Começo do processo, com a ficha em branco: nada escolhido ainda, então a linha de orientação diz o que falta e o botão
+  // diz para onde vai.
+  const blank = new CONFIG.Actor.documentClass({ name: "Novato", type: "character", img: avatar("#3d5a3d", "#b9d0b9") });
+  const blankState = view.captureState(blank);
+  const empty = L.newDraft(blankState);
+  await page("construtor-novo-origin", view.buildWizardView({ state: blankState, world, draft: empty, step: "origin" }));
+  await page("construtor-novo-abilities", view.buildWizardView({ state: blankState, world, draft: empty, step: "abilities" }));
+  // Voltando de um rascunho guardado, com um poder que não existe mais (o aviso diz quantas escolhas saíram).
+  await page("construtor-retomado", view.buildWizardView({ state, world, draft, step: "powers", session: { restored: true, dropped: 1 } }));
+  // Passou do limite de pontos: a lista de passos marca o passo com "!" e a Revisão trava.
+  const over = L.adjustAbility(L.adjustAbility(L.adjustAbility(draft, "mle", 3), "agl", 3), "res", 3);
+  await page("construtor-estourado", view.buildWizardView({ state, world, draft: over, step: "review" }));
 }
 
 const items = {
@@ -406,10 +428,170 @@ fs.writeFileSync(
   const gatherCard = gathering.content;
   await run.applyOp({ op: "activate", messageId: gathering.id, userId: game.user.id });
   const activationCard = ChatMessage.created.at(-1).content;
+
+  // Uma manobra por equipe (o aliado entra na cena e a mesa aplica) e outra que vira efeito na ficha dos membros.
+  ChatMessage.created.length = 0;
+  const army = await run.postGathering({ actor: lider, type: "offensive", level: 2, special: "spider-army-summon-spider-help" });
+  for (const actor of [apoio, tanque]) await run.applyOp({ op: "join", messageId: army.id, actorId: actor.id, userId: game.user.id });
+  await teamWindow("especial", tmView.buildManeuverView({ messageId: army.id, actor: lider }));
+  await run.applyOp({ op: "activate", messageId: army.id, userId: game.user.id });
+  const armyCard = ChatMessage.created.at(-1).content;
+  ChatMessage.created.length = 0;
+  const gloves = await run.postGathering({ actor: lider, type: "offensive", level: 2, special: "x-force-gloves-off" });
+  for (const actor of [apoio, tanque]) await run.applyOp({ op: "join", messageId: gloves.id, actorId: actor.id, userId: game.user.id });
+  await run.applyOp({ op: "activate", messageId: gloves.id, userId: game.user.id });
+  const glovesCard = ChatMessage.created.at(-1).content;
+
   fs.writeFileSync(
     path.join(out, "manobra-chat.html"),
-    chatPage(`<div class="chat">${gatherCard}</div><div class="chat">${activationCard}</div>`)
+    chatPage(`<div class="chat">${gatherCard}</div><div class="chat">${activationCard}</div><div class="chat">${armyCard}</div><div class="chat">${glovesCard}</div>`)
   );
+  // A aba Efeitos de quem participou: o efeito da manobra com a linha do que ela mudou.
+  await sheetPage("personagem-efeitos-manobra", MarvelMultiverseCharacterSheet, tanque, { tab: "effects" });
+}
+
+
+// Sedes (Headquarters): a ficha vazia, a Mansão dos Vingadores com a equipe e o intervalo aberto, uma sede com problemas, uma destruída
+// e os cartões do chat do intervalo.
+{
+  const hqRun = await import("../../module/helpers/headquarters-run.mjs");
+  game.users = { get: () => null, activeGM: null };
+  const hqMember = (name, rank, karma, items = []) => {
+    const actor = new CONFIG.Actor.documentClass({
+      name,
+      type: "character",
+      img: avatar("#3d4a6b", "#c7d0ea"),
+      items,
+      system: { attributes: { rank: { value: rank } }, abilities: { vig: { value: 3 }, log: { value: 3 }, res: { value: 2 }, ego: { value: 2 } }, health: { value: 30 }, focus: { value: 12 }, karma: { value: karma } },
+    });
+    game.actors.set(actor.id, actor);
+    return actor;
+  };
+  const makeSede = (name, system = {}) => {
+    const hq = new CONFIG.Actor.documentClass({ name, type: "headquarters", img: avatar("#5a4a2a", "#e0d2a8"), system });
+    game.actors.set(hq.id, hq);
+    return hq;
+  };
+
+  const vazia = makeSede("Nova Sede");
+  await sheetPage("sede-vazia", MarvelMultiverseHeadquartersSheet, vazia, { tab: "traits" });
+
+  const capita = hqMember("Aurora Vega", 5, 4, [{ name: "Rich", type: "tag" }]);
+  const sombra = hqMember("Noturno", 3, 3);
+  const muralha = hqMember("Titã Verde", 4, 3);
+  const doutora = hqMember("Doutora Lumen", 4, 2);
+  const mansao = makeSede("Mansão dos Vingadores", { members: [capita, sombra, muralha, doutora].map((a) => a.uuid), location: "Fifth Avenue, Nova York", description: "<p>Doada à equipe por Tony Stark. A sala de situação fica no subsolo.</p>" });
+  await hqRun.applyProfile(mansao, "avengers-mansion");
+  await sheetPage("sede-tracos", MarvelMultiverseHeadquartersSheet, mansao, { tab: "traits" });
+  await sheetPage("sede-equipe", MarvelMultiverseHeadquartersSheet, mansao, { tab: "team" });
+  await sheetPage("sede-notas", MarvelMultiverseHeadquartersSheet, mansao, { tab: "notes" });
+
+  // O intervalo: o Narrador começa e cada um escolhe uma atividade (o 1d6 do Edge sai fixo para a prévia).
+  ChatMessage.created.length = 0;
+  await hqRun.startDowntime(mansao);
+  const startCard = ChatMessage.created.at(-1).content;
+  const pickIn = (actor, id) => hqRun.participate(mansao, actor, id, { roll: async () => 4 });
+  await sheetPage("sede-intervalo-aberto", MarvelMultiverseHeadquartersSheet, mansao, { tab: "downtime" });
+  const pickCards = [];
+  for (const [actor, id] of [[capita, "library"], [sombra, "security-active"], [muralha, "training-center:melee"], [doutora, "medical-bay"]]) {
+    ChatMessage.created.length = 0;
+    await pickIn(actor, id);
+    pickCards.push(ChatMessage.created.find((m) => m.flags?.mmrpg?.activity)?.content ?? "");
+  }
+  await sheetPage("sede-intervalo", MarvelMultiverseHeadquartersSheet, mansao, { tab: "downtime" });
+  ChatMessage.created.length = 0;
+  await hqRun.endDowntime(mansao);
+  const endCard = ChatMessage.created.at(-1).content;
+  await sheetPage("sede-equipe-intervalo", MarvelMultiverseHeadquartersSheet, mansao, { tab: "team" });
+
+  // Prisioneiros sem ninguém nas celas: o cartão de encerramento avisa da fuga.
+  const cadeia = makeSede("Base Provisória", { members: [capita.uuid], prisoners: true, traits: [{ id: "holding-cells", count: 1, note: "" }, { id: "kitchen", count: 1, note: "" }] });
+  await hqRun.startDowntime(cadeia);
+  await hqRun.participate(cadeia, capita, "kitchen", { roll: async () => 2 });
+  ChatMessage.created.length = 0;
+  await hqRun.endDowntime(cadeia);
+  const escapeCard = ChatMessage.created.at(-1).content;
+  fs.writeFileSync(
+    path.join(out, "sede-chat.html"),
+    chatPage([startCard, ...pickCards, endCard, escapeCard].map((c) => `<div class="chat">${c}</div>`).join(""))
+  );
+
+  // Uma sede com erros e avisos do livro e outra destruída.
+  const problemas = makeSede("Sede Complicada", {
+    rank: 1,
+    traits: [{ id: "armory", count: 1, note: "" }, { id: "dock", count: 1, note: "" }, { id: "library", count: 1, note: "" }, { id: "kitchen", count: 1, note: "" }, { id: "security-active", count: 3, note: "" }],
+    tags: [{ id: "cozy", note: "" }, { id: "roomy", note: "" }, { id: "arcane", note: "" }, { id: "high-tech", note: "" }, { id: "isolated-location", note: "" }],
+    prisoners: true,
+  });
+  await sheetPage("sede-problemas", MarvelMultiverseHeadquartersSheet, problemas, { tab: "traits" });
+  const destruida = makeSede("Torre em Ruínas", { members: [capita.uuid], traits: [{ id: "kitchen", count: 1, note: "" }, { id: "library", count: 1, note: "" }], damage: 5 });
+  await sheetPage("sede-destruida", MarvelMultiverseHeadquartersSheet, destruida, { tab: "downtime" });
+
+  // A aba Efeitos de quem escolheu a Biblioteca: o efeito do intervalo com o Edge que resta.
+  await sheetPage("personagem-efeitos-sede", MarvelMultiverseCharacterSheet, capita, { tab: "effects" });
+}
+
+// Ferramentas do Narrador: a janela nas três abas (Trama Sinistra, Capangas, Grande Luta), a ficha do vilão com Desarmar e o
+// painel da Trama Sinistra, e os cartões do chat (Desarmar, gasto da Trama Sinistra, Grande Luta).
+{
+  const { buildNarratorView } = await import("../../module/helpers/narrator-tools-view.mjs");
+  const fightRun = await import("../../module/helpers/big-fight-run.mjs");
+  const plotRun = await import("../../module/helpers/sinister-plot-run.mjs");
+  const { buildDisarmBlock } = await import("../../module/documents/chat-message.mjs");
+  fightRun.registerBigFightSetting();
+  game.actors.clear();
+  game.combat = undefined;
+  const ntHero = (name, rank) => {
+    const actor = new CONFIG.Actor.documentClass({ name, type: "character", img: avatar("#3d4a6b", "#c7d0ea"), system: { attributes: { rank: { value: rank } }, abilities: { vig: { value: rank - 1 } } } });
+    Object.defineProperty(actor, "hasPlayerOwner", { get: () => true });
+    game.actors.set(actor.id, actor);
+    return actor;
+  };
+  const ntNpc = (name, { rank = 1, tags = [], points = 0, team = "", health = 30, focus = 30 } = {}) => {
+    const actor = new CONFIG.Actor.documentClass({
+      name,
+      type: "npc",
+      img: avatar("#5a2a2a", "#e0b8b8"),
+      items: tags.map((tag) => ({ name: tag, type: "tag" })),
+      system: { attributes: { rank: { value: rank } }, abilities: { mle: { value: rank }, agl: { value: rank }, res: { value: rank }, vig: { value: rank }, ego: { value: rank }, log: { value: 0 } }, health: { value: health, max: health }, focus: { value: focus, max: focus }, sinisterPlot: { points, team } },
+    });
+    game.actors.set(actor.id, actor);
+    return actor;
+  };
+  const capita = ntHero("Capitã Estelar", 4);
+  ntHero("Sombra Urbana", 3);
+  ntHero("Muralha", 5);
+  const caveira = ntNpc("Caveira Vermelha", { rank: 5, tags: ["Villainous"], points: 3, team: "HIDRA", health: 150, focus: 120 });
+  ntNpc("Arnim Zola", { rank: 4, tags: ["Villainous"], points: 2, team: "hidra" });
+  ntNpc("Guarda da Torre");
+  const agente = ntNpc("Agente da HIDRA", { health: 30, focus: 30 });
+  const grupo = await fightRun.createGroup(agente, { count: 12 });
+  await grupo.applyDamage(39);
+  await fightRun.capGroupFocus(grupo);
+
+  const toolsWindow = async (name, state) => {
+    const body = withLocalPaths(await renderTemplate("systems/mmrpg/templates/apps/narrator-tools.hbs", buildNarratorView(state)));
+    fs.writeFileSync(path.join(out, `narrador-${name}.html`), windowHtml({ title: "Ferramentas do Narrador", classes: "marvel-multiverse mm-narrator-tools", width: 620, height: 720, body, tab: null }));
+  };
+  await toolsWindow("trama", { tab: "plot", plot: { villainId: caveira.id } });
+  await toolsWindow("capangas", { tab: "henchmen", henchman: { name: "Agente da HIDRA", rank: 2, bossRank: 5, abilities: { mle: 3, agl: 2, res: 2, vig: 2, ego: 1, log: 0 }, traits: "Combat Expert", powers: "Brawling\nAccuracy 1\nSuper-Speed", tags: "" } });
+  await toolsWindow("luta-preparar", { tab: "fight" });
+  await fightRun.beginBigFight({ heroes: [capita], foes: [grupo, caveira], roll: async (mod) => ({ total: 11 + mod, dice: ["4", "M", "1"] }) });
+  await toolsWindow("luta", { tab: "fight" });
+
+  await sheetPage("npc-vilao", MarvelMultiverseNPCSheet, caveira);
+  const fightStart = ChatMessage.created.find((message) => (message.content ?? "").includes("mm-fight-init"))?.content ?? "";
+  ChatMessage.created.length = 0;
+  await plotRun.spendPlot(caveira, "edge");
+  const plotCard = ChatMessage.created.at(-1)?.content ?? "";
+  await fightRun.applyAreaDamage(grupo, { damage: 12, targets: 5 });
+  const areaCard = ChatMessage.created.at(-1)?.content ?? "";
+  const disarm = buildDisarmBlock({ fantastic: true, ability: "mle", troubles: 1, rows: [{ name: "Agente da HIDRA (x12)", hit: true }, { name: "Guarda da Torre", hit: false }] });
+  fs.writeFileSync(
+    path.join(out, "narrador-chat.html"),
+    chatPage(`<div class="chat"><div class="marvel-roll">${disarm}</div></div><div class="chat">${plotCard}</div><div class="chat">${fightStart}</div><div class="chat">${areaCard}</div>`)
+  );
+  game.settings.values.bigFight = undefined;
 }
 
 console.log(`Prévia gerada em ${out}`);

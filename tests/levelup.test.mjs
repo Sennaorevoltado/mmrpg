@@ -480,3 +480,179 @@ test("grantedNames lê strings, strings com nota e objetos", () => {
   });
   assert.deepEqual(L.grantedNames(null), { powers: [], traits: [], tags: [] });
 });
+
+/* -------------------------------------------- */
+/*  Rascunho guardado                           */
+/* -------------------------------------------- */
+
+/** O que o navegador guarda: o rascunho passa por JSON (sem funções, sem referências). */
+const stored = (draft) => JSON.parse(JSON.stringify(draft));
+
+test("rascunho guardado: sem nada, ou com valor torto, volta um rascunho novo e nada é retomado", () => {
+  const state = emptyState();
+  const w = world();
+  for (const saved of [undefined, null, "texto", 7, true, []]) {
+    const back = L.sanitizeDraft(state, w, saved);
+    assert.equal(back.restored, false, `valor guardado ${JSON.stringify(saved)}`);
+    assert.equal(back.dropped, 0);
+    assert.deepEqual(back.draft, L.newDraft(state));
+  }
+});
+
+test("rascunho guardado: tudo o que a pessoa tinha escolhido volta igual quando ainda vale", () => {
+  const state = emptyState();
+  const w = world();
+  let draft = L.newDraft(state, { rank: 3 });
+  draft = L.setConcept(L.setConcept(draft, "name", "Aranha"), "highConcept", "Estudante com reflexos");
+  draft = L.setImage(draft, "img/aranha.webp");
+  draft = L.setRankCap(state, draft, 5);
+  draft = L.setAbility(L.setAbility(draft, "mle", 3), "agl", 2);
+  draft = L.togglePick(L.togglePick(draft, "powers", "p1"), "powers", "p3");
+  draft = L.togglePick(L.togglePick(draft, "traits", "t1"), "tags", "g1");
+  draft = pickBackground(state, w, draft, "origin", "o1");
+  draft = pickBackground(state, w, draft, "occupation", "c1");
+  draft = L.setPersonal(L.setPersonal(draft, "realname", "Miguel"), "base", "Brooklyn");
+  draft = L.setSwaps(L.setSwaps(draft, "traits", 1), "points", 2);
+  draft = L.setExtraPoints(draft, 3);
+
+  const back = L.sanitizeDraft(state, w, stored(draft));
+  assert.equal(back.restored, true);
+  assert.equal(back.dropped, 0);
+  assert.deepEqual(back.draft, draft, "o que volta é exatamente o que foi guardado");
+  assert.ok(L.hasChanges(L.draftChanges(state, w, back.draft)), "e conta como mudança a gravar");
+});
+
+test("rascunho guardado: item que sumiu do mundo, repetido ou que a ficha já tem sai, e a conta diz quantos", () => {
+  const state = emptyState({ powers: [{ name: "Voo 1" }], tags: ["Mental"], origins: ["Mutação"], occupations: ["Detetive"] });
+  const w = world();
+  const back = L.sanitizeDraft(state, w, {
+    powers: ["p1", "p1", "p3", "nao-existe"], // repetido, já tem (Voo 1) e inexistente
+    traits: ["t1", "t1"],
+    tags: ["g1", "g2"], // g1 (Mental) a ficha já tem
+    origins: ["o1", "o2"], // o1 (Mutação) a ficha já tem
+    occupations: ["c1", "c2"], // c1 (Detetive) a ficha já tem
+  });
+  assert.equal(back.restored, true);
+  assert.deepEqual(back.draft.powers, ["p1"]);
+  assert.deepEqual(back.draft.traits, ["t1"]);
+  assert.deepEqual(back.draft.tags, ["g2"]);
+  assert.deepEqual(back.draft.origins, ["o2"]);
+  assert.deepEqual(back.draft.occupations, ["c2"]);
+  assert.equal(back.dropped, 7, "p1 repetido, Voo 1, inexistente, t1 repetido, g1, o1 e c1");
+});
+
+test("rascunho guardado: Rank, teto de Rank, atributos, trocas e pontos extras voltam para dentro dos limites de hoje", () => {
+  const state = emptyState({ rank: 2, abilities: { ...ABILITIES, mle: 2 } });
+  const w = world();
+  const back = L.sanitizeDraft(state, w, {
+    rankCap: 4,
+    targetRank: 6, // passa do teto guardado
+    abilities: { mle: 99, agl: -99, res: "x", vig: 1.9 },
+    powerTraitSwaps: 99,
+    powerPointSwaps: 99,
+    extraPoints: 999,
+  });
+  assert.equal(back.draft.rankCap, 4);
+  assert.equal(back.draft.targetRank, 4, "o Rank de destino não passa do teto");
+  assert.equal(back.draft.abilities.mle, 3 + 4, "atributo no teto do Rank de destino (3 + Rank)");
+  assert.equal(back.draft.abilities.agl, -3, "e nunca abaixo de −3");
+  assert.equal(back.draft.abilities.res, 0, "texto sem sentido fica como a ficha está");
+  assert.equal(back.draft.abilities.vig, 1);
+  assert.equal(back.draft.powerTraitSwaps, 16, "as trocas cabem nas escolhas de poder do Rank de destino (4 por Rank)");
+  assert.equal(back.draft.powerPointSwaps, 0, "e a segunda não passa do que sobrou");
+  assert.equal(back.draft.extraPoints, 60);
+
+  const low = L.sanitizeDraft(state, w, { rankCap: 1, targetRank: 1 });
+  assert.equal(low.draft.rankCap, 2, "o teto não fica abaixo do Rank que a ficha já tem");
+  assert.equal(low.draft.targetRank, 2, "nem o Rank de destino");
+
+  // um atributo que a ficha já tinha acima do teto do Rank continua podendo ficar onde estava
+  const high = emptyState({ rank: 1, abilities: { ...ABILITIES, mle: 9 } });
+  assert.equal(L.sanitizeDraft(high, w, { abilities: { mle: 9 } }).draft.abilities.mle, 9);
+});
+
+test("rascunho guardado: campos que faltam ou vêm tortos usam o que a ficha tem", () => {
+  const state = emptyState({ name: "Novato", highConcept: "Estudante", personal: { ...emptyState().personal, realname: "Miguel" }, powerTraitSwaps: 1, extraPoints: 2 });
+  const w = world();
+  const back = L.sanitizeDraft(state, w, { name: 42, highConcept: null, img: {}, personal: { realname: 5, base: "Brooklyn" }, powers: "p1", traits: null });
+  assert.equal(back.draft.name, "Novato");
+  assert.equal(back.draft.highConcept, "Estudante");
+  assert.equal(back.draft.img, state.img);
+  assert.equal(back.draft.personal.realname, "Miguel", "dado pessoal torto volta ao da ficha");
+  assert.equal(back.draft.personal.base, "Brooklyn");
+  assert.deepEqual(back.draft.powers, []);
+  assert.deepEqual(back.draft.traits, []);
+  assert.equal(back.dropped, 0, "lista que não é lista não conta como escolhas perdidas");
+  assert.equal(back.draft.powerTraitSwaps, 1, "troca que a ficha já tem não some quando o guardado não diz nada");
+  assert.equal(back.draft.extraPoints, 2);
+});
+
+/* -------------------------------------------- */
+/*  Orientação por passo                        */
+/* -------------------------------------------- */
+
+const guideInfo = (over = {}) => ({
+  name: "Aranha",
+  realname: "Miguel",
+  origins: 1,
+  occupations: 1,
+  left: { points: 0, powers: 0, traits: 0 },
+  blocked: 0,
+  changed: true,
+  personalFilled: 1,
+  ...over,
+});
+
+test("a orientação de cada passo diz o que falta: tom e código", () => {
+  const g = (step, over) => L.stepGuide(step, guideInfo(over));
+  const is = (tone, code, n = 0) => ({ tone, code, n });
+
+  assert.deepEqual(g("concept"), is("ok", "ok"));
+  assert.deepEqual(g("concept", { name: "", realname: "" }), is("todo", "conceptBoth"));
+  assert.deepEqual(g("concept", { name: "" }), is("todo", "conceptName"));
+  assert.deepEqual(g("concept", { realname: "" }), is("todo", "conceptReal"));
+
+  assert.deepEqual(g("origin"), is("ok", "ok"));
+  assert.deepEqual(g("origin", { origins: 0 }), is("todo", "origin"));
+  assert.deepEqual(g("occupation"), is("ok", "ok"));
+  assert.deepEqual(g("occupation", { occupations: 0 }), is("todo", "occupation"));
+
+  // as três cotas: falta 1, faltam vários, completo, passou
+  for (const [step, field, one, many, over] of [
+    ["traits", "traits", "traitsOne", "traitsMany", "traitsOver"],
+    ["abilities", "points", "abilitiesOne", "abilitiesMany", "abilitiesOver"],
+    ["powers", "powers", "powersOne", "powersMany", "powersOver"],
+  ]) {
+    const left = (n) => ({ points: 0, powers: 0, traits: 0, [field]: n });
+    assert.deepEqual(g(step, { left: left(0) }), is("ok", "ok"), `${step}: cota cheia`);
+    assert.deepEqual(g(step, { left: left(1) }), is("todo", one, 1), `${step}: falta uma`);
+    assert.deepEqual(g(step, { left: left(5) }), is("todo", many, 5), `${step}: faltam vários`);
+    assert.deepEqual(g(step, { left: left(-3) }), is("error", over, 3), `${step}: passou 3`);
+  }
+
+  assert.deepEqual(g("personal"), is("ok", "ok"));
+  assert.deepEqual(g("personal", { personalFilled: 0 }), is("todo", "personal"), "opcional, mas a linha lembra");
+
+  assert.deepEqual(g("review"), is("ok", "reviewOk"));
+  assert.deepEqual(g("review", { changed: false }), is("todo", "reviewNothing"));
+  assert.deepEqual(g("review", { blocked: 2 }), is("error", "reviewBlocked", 2));
+  assert.deepEqual(g("review", { blocked: 1, changed: false }), is("error", "reviewBlocked", 1), "erro que trava vem antes de 'nada a gravar'");
+  assert.deepEqual(g("inexistente"), is("ok", "ok"), "passo desconhecido não quebra");
+});
+
+test("todo código de orientação existe na lista e a lista não tem código que ninguém devolve", () => {
+  const seen = new Set();
+  const cases = [
+    guideInfo(),
+    guideInfo({ name: "", realname: "" }),
+    guideInfo({ name: "" }),
+    guideInfo({ realname: "" }),
+    guideInfo({ origins: 0, occupations: 0, personalFilled: 0, changed: false }),
+    guideInfo({ blocked: 1 }),
+    ...[-2, 1, 4].map((n) => guideInfo({ left: { points: n, powers: n, traits: n } })),
+  ];
+  for (const step of L.WIZARD_STEPS) for (const info of cases) seen.add(L.stepGuide(step, info).code);
+  assert.deepEqual([...seen].sort(), [...L.GUIDE_CODES].sort());
+  assert.equal(new Set(L.GUIDE_CODES).size, L.GUIDE_CODES.length, "sem repetição");
+  assert.ok(Object.isFrozen(L.GUIDE_CODES));
+});

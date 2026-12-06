@@ -1,0 +1,29 @@
+{{!-- Trama Sinistra (só o Narrador vê): pontos do vilão, equipe e o botão que abre as Ferramentas do Narrador --}}
+{{#if plotPanel}}
+<div class="mm-styled-container mm-plot-panel">
+  <h3>{{localize "MARVEL_MULTIVERSE.SinisterPlot.title"}}</h3>
+  <div class="mm-styled-container-body">
+    {{#if plotPanel.villain}}
+      <div class="mm-plot-points">
+        <span class="mm-label">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.points"}}</span>
+        <button type="button" class="mm-plot-step" data-step="-1" aria-label="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepDown'}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepDown'}}" {{#unless plotPanel.canDown}}disabled{{/unless}}><i class="fa-solid fa-minus"></i></button>
+        <span class="mm-plot-value"><strong>{{plotPanel.points}}</strong> / {{plotPanel.max}}</span>
+        <button type="button" class="mm-plot-step" data-step="1" aria-label="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepUp'}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepUp'}}" {{#unless plotPanel.canUp}}disabled{{/unless}}><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="mm-plot-fill" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.fillHint'}}" {{#if plotPanel.full}}disabled{{/if}}><i class="fa-solid fa-fill-drip"></i> {{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.fill"}}</button>
+      </div>
+      <div class="mm-styled-field mm-plot-team">
+        <label class="mm-styled-label -align-left"><span>{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.team"}}</span></label>
+        <div class="mm-styled-input">
+          <input type="text" name="system.sinisterPlot.team" value="{{plotPanel.team}}" placeholder="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.teamPlaceholder'}}"/>
+        </div>
+      </div>
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.teamHint"}}</p>
+      {{#unless plotPanel.able}}<p class="mm-note mm-plot-down">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.down"}}</p>{{/unless}}
+      <button type="button" class="mm-plot-open"><i class="fa-solid fa-skull"></i> {{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.open"}}</button>
+    {{else}}
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.noTag"}}</p>
+      <button type="button" class="mm-plot-tag"><i class="fa-solid fa-skull"></i> {{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.addTag"}}</button>
+    {{/if}}
+  </div>
+</div>
+{{/if}}

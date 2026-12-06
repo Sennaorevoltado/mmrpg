@@ -449,15 +449,25 @@ test("a Redução de Dano da manobra não soma com a que o personagem já tem: v
   assert.equal(other.system.healthDamageReduction, 2);
 });
 
-test("a ofensiva e o apoio não mexem na ficha: só o cartão traz o efeito", async () => {
-  for (const [type, level, text] of [["offensive", 1, /vantagem/], ["offensive", 3, /Sucesso Fantástico/], ["rally", 1, /desvantagem/], ["rally", 2, /recuperação/], ["rally", 3, /Saúde 0 e Foco 0/]]) {
+test("a ofensiva e o apoio não mudam números da ficha: a que dura a rodada vira só um efeito descritivo; a imediata fica no cartão", async () => {
+  // [tipo, nível, texto do cartão, cria efeito na ficha?]
+  const cases = [
+    ["offensive", 1, /vantagem/, true],
+    ["offensive", 2, /rolar de novo/, true],
+    ["offensive", 3, /Sucesso Fantástico/, true],
+    ["rally", 1, /desvantagem/, true],
+    ["rally", 2, /recuperação/, false],
+    ["rally", 3, /Saúde 0 e Foco 0/, false],
+  ];
+  for (const [type, level, text, effect] of cases) {
     reset();
     game.combat = fakeCombat();
     const tony = hero({ name: "Tony", owner: "ana", rank: 5 });
     const peter = hero({ name: "Peter", owner: "bia", rank: 5 });
     const message = await gather({ caller: tony, others: [peter], type, level });
     assert.equal((await activate(message)).ok, true, `${type} ${level}`);
-    assert.equal(tony.effects.size, 0);
+    assert.equal(tony.effects.size, effect ? 1 : 0, `${type} ${level}: efeito na ficha`);
+    for (const e of tony.effects) assert.deepEqual(e.changes, [], `${type} ${level}: o efeito descreve, não muda número`);
     assert.equal(tony.system.healthDamageReduction, 0);
     assert.match(ChatMessage.created.at(-1).content, text, `${type} ${level}`);
   }

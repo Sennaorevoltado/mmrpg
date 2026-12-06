@@ -124,6 +124,73 @@ export function newDraft(state, { rank } = {}) {
   };
 }
 
+/**
+ * O rascunho que ficou guardado, posto de volta de pé: o que ele traz e já não existe (item apagado do mundo ou escolha que a
+ * ficha já tem) sai, e os números voltam para dentro dos limites de hoje (Rank, teto de atributo, trocas). Nunca falha: sem nada
+ * guardado ou com um valor torto, devolve um rascunho novo.
+ * @param {object} state   `captureState(actor)`
+ * @param {object} world
+ * @param {object|null} saved   O `draft` guardado
+ * @returns {{draft: object, restored: boolean, dropped: number}}   `dropped`: quantas escolhas guardadas não deu para manter
+ */
+export function sanitizeDraft(state, world, saved) {
+  const base = newDraft(state);
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return { draft: base, restored: false, dropped: 0 };
+  let dropped = 0;
+
+  const cap = clampRankCap(saved.rankCap ?? base.rankCap, state.rank);
+  const targetRank = Math.min(cap, Math.max(clampRank(state.rank), clampRank(saved.targetRank ?? base.targetRank)));
+  const owned = {
+    powers: new Set(state.powers.map((entry) => norm(entry.name))),
+    traits: new Set(state.traits.map((entry) => norm(entry.name))),
+    tags: new Set(state.tags.map((name) => norm(name))),
+    origins: new Set(state.origins.map((name) => norm(name))),
+    occupations: new Set(state.occupations.map((name) => norm(name))),
+  };
+  const picks = (key) => {
+    const known = new Map(world[key].map((item) => [item.id, item]));
+    const out = [];
+    for (const id of Array.isArray(saved[key]) ? saved[key] : []) {
+      const item = known.get(id);
+      if (!item || owned[key].has(norm(item.name)) || out.includes(id)) {
+        dropped += 1;
+        continue;
+      }
+      out.push(id);
+    }
+    return out;
+  };
+  const text = (key) => (typeof saved[key] === "string" ? saved[key] : base[key]);
+
+  const abilities = {};
+  for (const key of Object.keys(base.abilities)) {
+    const before = toInt(base.abilities[key]);
+    const limit = Math.max(abilityCap(targetRank), before);
+    abilities[key] = Math.min(limit, Math.max(MIN_ABILITY, toInt(saved.abilities?.[key], before)));
+  }
+  const personal = Object.fromEntries(PERSONAL_FIELDS.map((key) => [key, typeof saved.personal?.[key] === "string" ? saved.personal[key] : base.personal[key]]));
+
+  let draft = {
+    ...base,
+    targetRank,
+    rankCap: cap,
+    name: text("name"),
+    img: text("img"),
+    highConcept: text("highConcept"),
+    abilities,
+    powers: picks("powers"),
+    traits: picks("traits"),
+    tags: picks("tags"),
+    origins: picks("origins"),
+    occupations: picks("occupations"),
+    personal,
+  };
+  draft = setSwaps(draft, "traits", saved.powerTraitSwaps ?? base.powerTraitSwaps);
+  draft = setSwaps(draft, "points", saved.powerPointSwaps ?? base.powerPointSwaps);
+  draft = setExtraPoints(draft, saved.extraPoints ?? base.extraPoints);
+  return { draft, restored: true, dropped };
+}
+
 /** Troca o Rank de destino (nunca abaixo do atual; no máximo o teto de Rank do personagem). */
 export function setTargetRank(state, draft, rank) {
   const cap = clampRankCap(draft.rankCap, state.rank);
@@ -312,6 +379,78 @@ const problemKey = (p) => JSON.stringify([p.code, p.ability ?? "", p.power ?? ""
 export function blockingProblems(report, baseline) {
   const old = new Set((baseline?.problems ?? []).filter((p) => p.level === "error").map(problemKey));
   return report.problems.filter((p) => p.level === "error" && (QUOTA_CODES.has(p.code) || !old.has(problemKey(p))));
+}
+
+/** Os códigos que `stepGuide` devolve (o texto de cada um está no idioma, em `LevelUp.Guide.<código>`). */
+export const GUIDE_CODES = Object.freeze([
+  "ok",
+  "conceptBoth",
+  "conceptName",
+  "conceptReal",
+  "origin",
+  "occupation",
+  "traitsOne",
+  "traitsMany",
+  "traitsOver",
+  "abilitiesOne",
+  "abilitiesMany",
+  "abilitiesOver",
+  "powersOne",
+  "powersMany",
+  "powersOver",
+  "personal",
+  "reviewBlocked",
+  "reviewNothing",
+  "reviewOk",
+]);
+
+/**
+ * O que falta num passo, para a linha de orientação e as marcas da lista de passos.
+ * `tone`: `ok` (o passo está completo), `todo` (falta escolher algo) ou `error` (passou de um limite ou há erro que trava).
+ * @param {string} step   Um dos `WIZARD_STEPS`
+ * @param {object} info
+ * @param {string} info.name           Codinome do rascunho
+ * @param {string} info.realname       Nome real do rascunho
+ * @param {number} info.origins        Origens que a ficha teria
+ * @param {number} info.occupations    Ocupações que a ficha teria
+ * @param {{points: number, powers: number, traits: number}} info.left    O que sobra por escolher (`remaining`)
+ * @param {number} info.blocked        Quantos erros travam a confirmação
+ * @param {boolean} info.changed       Há algo a gravar
+ * @param {number} info.personalFilled Dados pessoais preenchidos
+ * @returns {{tone: "ok"|"todo"|"error", code: string, n: number}}
+ */
+export function stepGuide(step, info) {
+  const result = (tone, code, n = 0) => ({ tone, code, n });
+  const quota = (left, one, many, over) => {
+    if (left < 0) return result("error", over, -left);
+    if (left === 1) return result("todo", one, 1);
+    if (left > 1) return result("todo", many, left);
+    return result("ok", "ok");
+  };
+  switch (step) {
+    case "concept":
+      if (!info.name && !info.realname) return result("todo", "conceptBoth");
+      if (!info.name) return result("todo", "conceptName");
+      if (!info.realname) return result("todo", "conceptReal");
+      return result("ok", "ok");
+    case "origin":
+      return info.origins > 0 ? result("ok", "ok") : result("todo", "origin");
+    case "occupation":
+      return info.occupations > 0 ? result("ok", "ok") : result("todo", "occupation");
+    case "traits":
+      return quota(info.left.traits, "traitsOne", "traitsMany", "traitsOver");
+    case "abilities":
+      return quota(info.left.points, "abilitiesOne", "abilitiesMany", "abilitiesOver");
+    case "powers":
+      return quota(info.left.powers, "powersOne", "powersMany", "powersOver");
+    case "personal":
+      return info.personalFilled > 0 ? result("ok", "ok") : result("todo", "personal");
+    case "review":
+      if (info.blocked > 0) return result("error", "reviewBlocked", info.blocked);
+      return info.changed ? result("ok", "reviewOk") : result("todo", "reviewNothing");
+    default:
+      return result("ok", "ok");
+  }
 }
 
 /** Resumo do que sobra por escolher no rascunho. */

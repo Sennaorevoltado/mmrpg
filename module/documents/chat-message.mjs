@@ -1,5 +1,6 @@
 import { MarvelDie } from "../dice/dietype/marvel-die.mjs";
 import { checkOutcome, defenseKeyFor, evaluateTargets, parseDifficulty } from "../helpers/check.mjs";
+import { disarmOutcome, disarmOutcomeKey } from "../helpers/disarm.mjs";
 import { confirmDialog, rootOf } from "../helpers/compat.mjs";
 import { damageOf, toInt, weaponMultiplier } from "../helpers/rules.mjs";
 import {
@@ -115,6 +116,23 @@ export function applyRetroToRoll(roll, pool, dieIndex, action, rolledFace, { kar
   return { kept: out.kept, before: out.before, after: out.after, delta: out.delta, beforeFace, afterFace };
 }
 
+/**
+ * Vira em "M" o dado Marvel de uma rolagem d616 já feita (o efeito da Trama Sinistra "mude o dado Marvel para M").
+ * É um Edge garantido: o dado é re-rolado com a face M, que sempre vale mais, então o M fica.
+ *
+ * @param {Roll} roll   A rolagem (já avaliada; ela é alterada)
+ * @returns {{changed: boolean, total: number}|null}   `null` se não é um d616; `changed` é falso se o dado já era M
+ */
+export function forceMarvelM(roll) {
+  const pool = d616Pool(roll);
+  const marvel = pool ? poolDice(pool)[MARVEL_INDEX] : null;
+  const current = activeResult(marvel?.results);
+  if (!current) return null;
+  if (toInt(current.result) === 1) return { changed: false, total: Number(roll.total) };
+  applyRetroToRoll(roll, pool, MARVEL_INDEX, "edge", 1);
+  return { changed: true, total: Number(roll.total) };
+}
+
 /* -------------------------------------------- */
 /*  Cartão de dano                              */
 /* -------------------------------------------- */
@@ -217,6 +235,36 @@ export function buildCheckBlock({ total, supreme = false, difficulty = null, abi
   return parts.length ? `<div class="mm-check">${parts.join("")}</div>` : "";
 }
 
+/**
+ * Monta o bloco "Desarmar" do cartão de rolagem: o que acontece com o objeto de cada alvo (ou, sem alvo marcado, o que acontece
+ * se o ataque acertar). É chamado a cada desenho do cartão, então acompanha Edge e Trouble (o Fantástico muda).
+ *
+ * @param {object} input
+ * @param {boolean} [input.fantastic]   O dado Marvel é M agora
+ * @param {string} [input.ability]      Atributo do ataque
+ * @param {boolean} [input.iconic]      O item é icônico
+ * @param {number} [input.troubles]     Quantos Troubles a ação pede (para o lembrete)
+ * @param {Array<{name: string, hit: boolean|null}>} [input.rows]  Um por alvo marcado (`hit` nulo: a Defesa não é conhecida)
+ * @returns {string}
+ */
+export function buildDisarmBlock({ fantastic = false, ability = "mle", iconic = false, troubles = 1, rows = [] }) {
+  const i18n = game.i18n;
+  const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
+  const text = (hit) => {
+    const outcome = disarmOutcome({ hit, fantastic, ability, iconic });
+    return i18n.localize(`MARVEL_MULTIVERSE.Disarm.Card.${disarmOutcomeKey(outcome, fantastic)}`);
+  };
+  const head = `<p class="mm-disarm-head"><b>${esc(i18n.localize("MARVEL_MULTIVERSE.Disarm.title"))}</b> <small>${esc(troubles ? i18n.format("MARVEL_MULTIVERSE.Disarm.Card.troubles", { troubles }) : i18n.localize("MARVEL_MULTIVERSE.Disarm.Card.noTrouble"))}</small></p>`;
+  const how = troubles ? `<p class="mm-note">${esc(i18n.localize("MARVEL_MULTIVERSE.Disarm.Card.troubleHow"))}</p>` : "";
+  const known = rows.filter((row) => row.hit !== null);
+  const body = known.length
+    ? `<ul class="mm-disarm-rows">${known
+        .map((row) => `<li class="mm-disarm-row -${row.hit ? "hit" : "miss"}"><span class="mm-check-name">${esc(row.name)}</span><span class="mm-disarm-text">${esc(text(row.hit))}</span></li>`)
+        .join("")}</ul>`
+    : `<p class="mm-disarm-line">${esc(i18n.localize("MARVEL_MULTIVERSE.Disarm.Card.ifHit"))} ${esc(text(null))}</p>`;
+  return `<div class="mm-disarm">${head}${how}${body}<p class="mm-note">${esc(i18n.localize("MARVEL_MULTIVERSE.Disarm.Card.pickUp"))}</p></div>`;
+}
+
 /* -------------------------------------------- */
 /*  Mensagem                                    */
 /* -------------------------------------------- */
@@ -275,6 +323,7 @@ export class ChatMessageMarvel extends ChatMessage {
     if (isD616) {
       this._decorateRollCard(html, pool);
       this._decorateCheck(html, pool);
+      this._decorateDisarm(html, pool);
     }
 
     // Os botões só fazem sentido numa rolagem d616 e para quem pode usá-los.
@@ -289,7 +338,7 @@ export class ChatMessageMarvel extends ChatMessage {
 
     // O botão de Dano só vale para ataques com um dos quatro atributos de dano.
     const info = this.getFlag("mmrpg", "roll");
-    const canDamage = !isInitiative && info?.kind !== "noncom" && CONFIG.MARVEL_MULTIVERSE.damageAbilities.includes(info?.ability);
+    const canDamage = !isInitiative && !info?.disarm && info?.kind !== "noncom" && CONFIG.MARVEL_MULTIVERSE.damageAbilities.includes(info?.ability);
     if (!canDamage) html.querySelector("button.damage")?.remove();
 
     // Karma: quem fez a rolagem gasta 1 Karma para um Edge; o Narrador gasta o do alvo para dar Trouble. Recuperação com Karma não aceita.
@@ -443,6 +492,45 @@ export class ChatMessageMarvel extends ChatMessage {
   }
 
   /**
+   * Cartão de um Desarmar: mostra o que acontece com o objeto de cada alvo marcado (ou, sem alvo, o que acontece se acertar).
+   * @param {HTMLElement} html
+   * @param {PoolTerm} pool
+   * @protected
+   */
+  _decorateDisarm(html, pool) {
+    const info = this.getFlag("mmrpg", "roll") ?? {};
+    if (!info.disarm || html.querySelector(".mm-disarm")) return;
+    const total = Number(this.rolls?.[0]?.total);
+    if (!Number.isFinite(total)) return;
+    const summary = summarizeD616(poolDice(pool));
+    const targets = Array.isArray(info.targets) ? info.targets : [];
+    const evaluated = targets.length
+      ? evaluateTargets({
+          total,
+          supreme: summary.supreme,
+          abilityKey: defenseKeyFor(info.defense, info.ability, Object.keys(CONFIG.MARVEL_MULTIVERSE.abilities)),
+          targets,
+          resolve: (uuid) => {
+            try {
+              return fromUuidSync(uuid);
+            } catch (error) {
+              return null;
+            }
+          },
+        })
+      : [];
+    const block = buildDisarmBlock({
+      fantastic: summary.fantastic,
+      ability: info.ability,
+      iconic: !!info.disarm.iconic,
+      troubles: toInt(info.disarm.troubles),
+      rows: evaluated.map((t) => ({ name: t.name, hit: t.hit })),
+    });
+    const anchor = html.querySelector(".mm-check") ?? html.querySelector(".mm-roll-foot") ?? html.querySelector(".dice-total");
+    anchor?.insertAdjacentHTML("afterend", block);
+  }
+
+  /**
    * Botões "Aplicar" do cartão de dano: só aparecem para quem pode mexer no alvo (o Narrador sempre pode).
    * Sem alvo marcado, o dano vai para os tokens selecionados.
    * @param {HTMLElement} html
@@ -561,9 +649,10 @@ export class ChatMessageMarvel extends ChatMessage {
     const weapon = info.itemId ? actor.items.get(info.itemId) : null;
     const multiplier = weapon?.type === "weapon" ? weaponMultiplier(ability.damageMultiplier, weapon.system.damageMultiplierBonus) : toInt(ability.damageMultiplier);
 
-    const targets = [...game.user.targets]
-      .map((t) => t.actor)
-      .filter(Boolean)
+    // Ataque de um grupo da Grande Luta: sem alvo marcado, o dano vai para os heróis que a rolagem acertou.
+    let chosen = [...game.user.targets].map((t) => t.actor).filter(Boolean);
+    if (!chosen.length && info.groupAttack) chosen = this._groupAttackHits(info, pool);
+    const targets = chosen
       .map((target) => ({
         uuid: target.uuid,
         name: target.name,
@@ -589,6 +678,33 @@ export class ChatMessageMarvel extends ChatMessage {
       flavor: `${Handlebars.escapeExpression(abilityName)} &middot; ${Handlebars.escapeExpression(game.i18n.localize("MARVEL_MULTIVERSE.Damage.title"))}`,
       content,
     });
+  }
+
+  /**
+   * Os heróis que o ataque de um grupo acertou (pelos alvos guardados na rolagem e o total de agora).
+   * @param {object} info   `flags.mmrpg.roll`
+   * @param {PoolTerm} pool
+   * @returns {Actor[]}
+   * @protected
+   */
+  _groupAttackHits(info, pool) {
+    const total = Number(this.rolls?.[0]?.total);
+    if (!Number.isFinite(total) || !Array.isArray(info.targets)) return [];
+    return evaluateTargets({
+      total,
+      supreme: summarizeD616(poolDice(pool)).supreme,
+      abilityKey: defenseKeyFor(info.defense, info.ability, Object.keys(CONFIG.MARVEL_MULTIVERSE.abilities)),
+      targets: info.targets,
+      resolve: (uuid) => {
+        try {
+          return fromUuidSync(uuid);
+        } catch (error) {
+          return null;
+        }
+      },
+    })
+      .filter((row) => row.hit && row.actor)
+      .map((row) => row.actor);
   }
 
   /* -------------------------------------------- */

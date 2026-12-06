@@ -3,9 +3,9 @@
   <nav class="mm-lu-nav" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.navLabel'}}">
     <ol class="mm-lu-steps">
       {{#each steps as |s|}}
-        <li class="{{#if s.current}}is-current{{/if}} {{#if s.done}}is-done{{/if}}">
-          <button type="button" data-action="goto" data-step="{{s.key}}">
-            <span class="mm-lu-n">{{#if s.done}}<i class="fas fa-check"></i>{{else}}{{s.number}}{{/if}}</span>
+        <li class="{{#if s.current}}is-current{{/if}} {{#if s.done}}is-done{{/if}} {{#if s.alert}}is-alert{{/if}}">
+          <button type="button" data-action="goto" data-step="{{s.key}}" {{#if s.current}}aria-current="step"{{/if}}>
+            <span class="mm-lu-n">{{#if s.done}}<i class="fas fa-check"></i>{{else if s.alert}}<i class="fas fa-exclamation"></i>{{else}}{{s.number}}{{/if}}</span>
             <span class="mm-lu-step-text">
               <strong class="mm-lu-step-label">{{s.label}}</strong>
               {{#if s.sub}}<small class="mm-lu-step-sub">{{s.sub}}</small>{{/if}}
@@ -29,8 +29,10 @@
       </div>
     </header>
     <p class="mm-lu-rule">{{stepHint}}</p>
+    <p class="mm-lu-guide -{{guide.tone}}" role="status"><i class="fas {{guide.icon}}"></i> <span>{{guide.text}}</span></p>
 
     <section class="mm-lu-scroll">
+      {{#if restoredText}}<p class="mm-lu-notice"><i class="fas fa-clock-rotate-left"></i> <span>{{restoredText}}</span></p>{{/if}}
 
       {{!-- 1. Conceito e Rank --}}
       {{#if stepConcept}}
@@ -316,10 +318,10 @@
     </section>
 
     <footer class="mm-lu-foot">
-      <button type="button" data-action="cancel">{{localize "MARVEL_MULTIVERSE.LevelUp.cancel"}}</button>
+      <button type="button" data-action="cancel" data-tooltip="{{localize 'MARVEL_MULTIVERSE.LevelUp.cancelHint'}}">{{localize "MARVEL_MULTIVERSE.LevelUp.cancel"}}</button>
       <span class="mm-lu-spacer"></span>
       {{#if canBack}}<button type="button" data-action="back"><i class="fas fa-arrow-left"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.back"}}</button>{{/if}}
-      {{#if canNext}}<button type="button" class="mm-lu-primary" data-action="next">{{localize "MARVEL_MULTIVERSE.LevelUp.next"}} <i class="fas fa-arrow-right"></i></button>{{/if}}
+      {{#if canNext}}<button type="button" class="mm-lu-primary" data-action="next">{{nextLabel}} <i class="fas fa-arrow-right"></i></button>{{/if}}
       {{#if isLast}}<button type="button" class="mm-lu-primary" data-action="finish" {{#unless canFinish}}disabled{{/unless}}><i class="fas fa-check"></i> {{localize "MARVEL_MULTIVERSE.LevelUp.finish"}}</button>{{/if}}
     </footer>
   </div>

@@ -19,6 +19,7 @@ export async function loadSystem(options = {}) {
   const { MarvelMultiverseItem } = await import("../../module/documents/item.mjs");
   const { MarvelMultiverseCharacterSheet } = await import("../../module/sheets/character-sheet.mjs");
   const { MarvelMultiverseNPCSheet } = await import("../../module/sheets/npc-sheet.mjs");
+  const { MarvelMultiverseHeadquartersSheet } = await import("../../module/sheets/headquarters-sheet.mjs");
   const { MarvelMultiverseItemSheet } = await import("../../module/sheets/item-sheet.mjs");
   const { preloadHandlebarsTemplates, TEMPLATE_PATHS } = await import("../../module/helpers/templates.mjs");
 
@@ -27,7 +28,7 @@ export async function loadSystem(options = {}) {
 
   CONFIG.Actor.documentClass = MarvelMultiverseActor;
   CONFIG.Item.documentClass = MarvelMultiverseItem;
-  CONFIG.Actor.dataModels = { character: models.MarvelMultiverseCharacter, npc: models.MarvelMultiverseNPC };
+  CONFIG.Actor.dataModels = { character: models.MarvelMultiverseCharacter, npc: models.MarvelMultiverseNPC, headquarters: models.MarvelMultiverseHeadquarters };
   CONFIG.Item.dataModels = {
     item: models.MarvelMultiverseItem,
     weapon: models.MarvelMultiverseWeapon,
@@ -47,7 +48,7 @@ export async function loadSystem(options = {}) {
     MARVEL_MULTIVERSE,
     models,
     TEMPLATE_PATHS,
-    sheets: { MarvelMultiverseCharacterSheet, MarvelMultiverseNPCSheet, MarvelMultiverseItemSheet },
+    sheets: { MarvelMultiverseCharacterSheet, MarvelMultiverseNPCSheet, MarvelMultiverseHeadquartersSheet, MarvelMultiverseItemSheet },
   };
 }
 

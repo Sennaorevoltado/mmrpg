@@ -10,13 +10,12 @@ import { changeData, roundDuration } from "./compat.mjs";
 import { awardKarma, healPool, spendFocus, spendKarma } from "./vitals.mjs";
 import { sharedKarmaEnabled } from "./settings.mjs";
 import { specialById, SPECIAL_AUTO, specialEffectKey } from "./team-maneuvers-catalog.mjs";
+import { maneuverStatus, statusAppliedKey, statusKindKey, statusLastsKey, statusTextKey, statusWhoKey } from "./team-maneuver-status.mjs";
 import {
   addMember,
-  maneuverReduction,
   markUsed,
   MIN_MEMBERS,
   newGathering,
-  normalizeLevel,
   planActivation,
   refreshSnaps,
   removeMember,
@@ -174,8 +173,8 @@ export function gatheringCardHtml(state) {
   const head = titleFor(state, "gatherTitle");
   const caller = format("MARVEL_MULTIVERSE.TeamManeuver.gatherCall", { name: state.members.find((m) => m.actorId === state.initiator)?.name ?? "" });
   const entry = specialById(state.special);
-  const preview = entry ? `<p class="mm-team-effect">${esc(effectText(state.type, state.level, state.special))}</p>` : "";
-  return `<div class="mm-team-card${entry ? " -special" : ""}"><h3>${esc(head)}</h3><p>${esc(caller)}</p>${preview}<ul class="mm-team-members">${names}</ul>${status}${open}</div>`;
+  const preview = `${entry ? `<p class="mm-team-effect">${esc(effectText(state.type, state.level, state.special))}</p>` : ""}${statusCardHtml(state)}`;
+  return `<div class="mm-team-card${entry ? " -special" : ""}"><h3>${esc(head)}</h3><p>${esc(caller)}</p>${state.type ? preview : ""}<ul class="mm-team-members">${names}</ul>${status}${open}</div>`;
 }
 
 /**
@@ -197,11 +196,51 @@ export function titleFor(state, base) {
 /** Texto de um motivo de a manobra não poder ser ativada. */
 export const problemText = (code) => localize(`MARVEL_MULTIVERSE.TeamManeuver.Problem.${code}`);
 
-/** Texto do efeito da manobra: o da manobra por equipe, se há uma escolhida, ou o padrão deste tipo e nível. */
+/**
+ * Texto do efeito da manobra: o resumo da regra da manobra por equipe, se há uma escolhida, ou o que a padrão deste tipo e
+ * nível muda em status (o mesmo texto do quadro "Efeito em status").
+ */
 export function effectText(type, level, special = "") {
   const entry = specialById(special);
   if (entry) return localize(specialEffectKey(entry.id));
-  return localize(`MARVEL_MULTIVERSE.TeamManeuver.Effect.${type}${normalizeLevel(level)}`);
+  return localize(statusTextKey({ type, level }));
+}
+
+/**
+ * O quadro "Efeito em status" da manobra escolhida, já no idioma: a etiqueta da mudança, quem recebe, o que muda, por quanto
+ * tempo vale, o custo de cada membro e como o sistema trata o efeito (altera a ficha, põe um efeito nela ou só avisa no cartão).
+ * É o que justifica o Foco (ou o Karma) que cada membro paga.
+ * @param {{type: string, level: number, special?: string}} choice
+ * @returns {null|{kind: string, chip: string, who: string, text: string, lasts: string, cost: string, applied: string, appliedText: string, persistent: boolean}}
+ */
+export function statusBlock(choice) {
+  const info = maneuverStatus(choice);
+  if (!info) return null;
+  return {
+    kind: info.kind,
+    chip: format(statusKindKey(info.kind), { value: info.value ?? "" }),
+    who: localize(statusWhoKey(info.who)),
+    text: localize(statusTextKey(choice)),
+    lasts: localize(statusLastsKey(info.lasts)),
+    cost: format("MARVEL_MULTIVERSE.TeamManeuver.Status.cost", { cost: info.cost }),
+    applied: info.applied,
+    appliedText: localize(statusAppliedKey(info.applied)),
+    persistent: info.persistent,
+  };
+}
+
+/** HTML do quadro "Efeito em status" dos cartões do chat (vazio se não há manobra escolhida). */
+export function statusCardHtml(choice) {
+  const block = statusBlock(choice);
+  if (!block) return "";
+  const title = localize("MARVEL_MULTIVERSE.TeamManeuver.Status.title");
+  const duration = localize("MARVEL_MULTIVERSE.TeamManeuver.Status.duration");
+  return (
+    `<div class="mm-team-status-box"><p class="mm-team-status-head"><b>${esc(title)}</b> <span class="mm-team-kind -${esc(block.kind)}">${esc(block.chip)}</span></p>` +
+    `<p class="mm-team-status-line"><b>${esc(block.who)}</b>: ${esc(block.text)}</p>` +
+    `<p class="mm-team-status-meta">${esc(duration)}: ${esc(block.lasts)}. ${esc(block.cost)}</p>` +
+    `<p class="mm-team-status-meta">${esc(block.appliedText)}</p></div>`
+  );
 }
 
 /**
@@ -209,7 +248,7 @@ export function effectText(type, level, special = "") {
  * e o que o sistema fez sozinho (`auto`).
  */
 function specialNotes(entry, auto) {
-  const notes = [localize("MARVEL_MULTIVERSE.TeamManeuver.remindSpecial")];
+  const notes = [localize("MARVEL_MULTIVERSE.TeamManeuver.noteDistance")];
   if (entry.once) notes.push(localize("MARVEL_MULTIVERSE.TeamManeuver.remindOnce"));
   if (entry.typeAssumed) notes.push(localize("MARVEL_MULTIVERSE.TeamManeuver.assumedType"));
   if (auto?.karma?.length) notes.push(format("MARVEL_MULTIVERSE.TeamManeuver.autoKarma", { names: auto.karma.join(", ") }));
@@ -229,11 +268,12 @@ export function activationCardHtml({ state, plan, paid, hasCombat, auto = null }
     ? `<p class="mm-team-skipped">${esc(format("MARVEL_MULTIVERSE.TeamManeuver.skipped", { names: left.map((m) => m.name).join(", ") }))}</p>`
     : "";
   const entry = specialById(state.special);
-  const notes = [entry ? specialNotes(entry, auto) : [localize("MARVEL_MULTIVERSE.TeamManeuver.remindRound")], hasCombat ? "" : localize("MARVEL_MULTIVERSE.TeamManeuver.remindNoCombat")].flat().filter(Boolean);
+  const notes = [entry ? specialNotes(entry, auto) : [localize("MARVEL_MULTIVERSE.TeamManeuver.noteDistance")], hasCombat ? "" : localize("MARVEL_MULTIVERSE.TeamManeuver.remindNoCombat")].flat().filter(Boolean);
   return (
     `<div class="mm-team-card -activated${entry ? " -special" : ""}"><h3>${esc(titleFor(state, "activatedTitle"))}</h3>` +
     `<ul class="mm-team-members">${rows}</ul>${skipped}` +
-    `<p class="mm-team-effect">${esc(effectText(state.type, state.level, state.special))}</p>` +
+    (entry ? `<p class="mm-team-effect">${esc(effectText(state.type, state.level, state.special))}</p>` : "") +
+    statusCardHtml(state) +
     `<p class="mm-team-note">${esc(notes.join(" "))}</p></div>`
   );
 }
@@ -431,10 +471,9 @@ async function activate(message, state) {
   if (combat?.setFlag) {
     await combat.setFlag(SCOPE, "teamManeuver", markUsed(combat.getFlag?.(SCOPE, "teamManeuver"), paid.map((p) => p.actorId), { type: state.type, level: state.level, round }));
   }
-  // A Redução de Dano é o efeito padrão da defensiva: a manobra por equipe traz o efeito dela no lugar.
-  if (state.type === "defensive" && !state.special) {
-    for (const p of paid) await applyDefensive(game.actors.get(p.actorId), { state, round, combatId: combat?.id ?? null });
-  }
+  // O que dura a rodada ou a batalha vira um Efeito Ativo na ficha de cada membro que pagou (a defensiva padrão também
+  // muda a Redução de Dano); o que é imediato ou de outra pessoa fica só no cartão.
+  for (const p of paid) await applyManeuverEffect(game.actors.get(p.actorId), { state, round, combatId: combat?.id ?? null });
 
   await saveState(message, { ...state, status: STATUS.active, round, paid });
   const auto = await applySpecialAuto(state, paid, { hasCombat: !!combat });
@@ -495,21 +534,35 @@ function maneuverEffects(actor) {
   return [...(actor?.effects ?? [])].filter((e) => e.getFlag?.(SCOPE, "teamManeuver"));
 }
 
+/** Imagem do efeito, pelo tipo da manobra (ícones do próprio Foundry). */
+const EFFECT_ICON = { offensive: "icons/svg/sword.svg", defensive: "icons/svg/shield.svg", rally: "icons/svg/aura.svg" };
+
 /**
- * Redução de Dano da manobra defensiva: um efeito de uma rodada que "sobe" a Redução de Dano de Saúde
- * para o valor do nível (efeitos de redução não somam: vale o maior).
+ * O efeito da manobra na ficha de um membro que pagou: o que ela muda em status (`maneuverStatus`), com a descrição.
+ * Só as manobras que duram a rodada ou a batalha e valem para os membros (ou contra quem age contra eles) criam efeito; as de
+ * uma rodada saem quando a rodada passa e as da batalha quando o combate acaba (`cleanupManeuverEffects`).
+ * A defensiva padrão também "sobe" a Redução de Dano de Saúde para o valor do nível (efeitos de redução não somam: vale a maior).
+ * Um efeito de manobra anterior do mesmo personagem é trocado por este.
+ * @returns {Promise<ActiveEffect|null>}  null se a manobra não cria efeito
  */
-export async function applyDefensive(actor, { state, round, combatId }) {
+export async function applyManeuverEffect(actor, { state, round, combatId }) {
+  const info = maneuverStatus(state);
+  if (!actor || !info?.persistent) return null;
   const stale = maneuverEffects(actor).map((e) => e.id);
   if (stale.length) await actor.deleteEmbeddedDocuments("ActiveEffect", stale);
-  const reduction = maneuverReduction(state.level);
+
+  const block = statusBlock(state);
+  const entry = specialById(state.special);
   const data = {
-    name: format("MARVEL_MULTIVERSE.TeamManeuver.effectName", { type: typeName(state.type), level: state.level }),
-    img: "icons/svg/shield.svg",
-    changes: [changeData({ key: "system.healthDamageReduction", type: "upgrade", value: reduction })],
-    flags: { [SCOPE]: { teamManeuver: { type: state.type, level: state.level, round, combatId } } },
+    name: entry
+      ? format("MARVEL_MULTIVERSE.TeamManeuver.effectNameSpecial", { name: entry.name, team: entry.team })
+      : format("MARVEL_MULTIVERSE.TeamManeuver.effectName", { type: typeName(state.type), level: state.level }),
+    img: EFFECT_ICON[state.type] ?? EFFECT_ICON.rally,
+    description: `<p><b>${esc(block.who)}</b>: ${esc(block.text)}</p><p>${esc(localize("MARVEL_MULTIVERSE.TeamManeuver.Status.duration"))}: ${esc(block.lasts)}.</p>`,
+    changes: info.changes.map((change) => changeData(change)),
+    flags: { [SCOPE]: { teamManeuver: { type: state.type, level: state.level, special: state.special ?? "", kind: info.kind, lasts: info.lasts, round, combatId } } },
   };
-  const duration = roundDuration(1);
+  const duration = info.lasts === "round" ? roundDuration(1) : null;
   if (duration) data.duration = duration;
   const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [data]);
   return effect ?? null;
@@ -523,7 +576,8 @@ function actorsToClean(combat) {
 }
 
 /**
- * Tira os efeitos de manobra que já acabaram: os de rodadas anteriores (ou todos os do combate, se ele acabou).
+ * Tira os efeitos de manobra que já acabaram: os de uma rodada que já passou (ou todos os do combate, se ele acabou; os que
+ * duram a batalha só saem quando ela acaba).
  * Só o Narrador ativo chama.
  * @param {Combat} combat
  * @param {{ended?: boolean}} [options]
@@ -535,6 +589,8 @@ export async function cleanupManeuverEffects(combat, { ended = false } = {}) {
       .filter((effect) => {
         const info = effect.getFlag(SCOPE, "teamManeuver");
         if (!info || info.combatId !== (combat?.id ?? null)) return false;
+        // O efeito da batalha só sai quando o combate acaba; o de uma rodada, quando ela passa.
+        if (info.lasts === "battle") return ended;
         return ended || toInt(info.round) < round;
       })
       .map((effect) => effect.id);

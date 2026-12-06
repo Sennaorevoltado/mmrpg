@@ -23,6 +23,7 @@ import {
 } from "./rules.mjs";
 
 import { askRecoveryPayer } from "./karma-dialogs.mjs";
+import { restMultipliers } from "./headquarters-effects.mjs";
 import { recoveryAddsAbility, sharedKarmaEnabled } from "./settings.mjs";
 import {
   hasWeird,
@@ -481,19 +482,22 @@ export async function askNumber({ title, label, value = 0 }) {
  * @param {object} [options]
  * @param {Actor|null} [options.helper]   Quem paga o Karma; `null` é o próprio personagem. Sem valor, pergunta quando há quem ajude.
  */
-export async function recoveryCheck(actor, type, { helper } = {}) {
+export async function recoveryCheck(actor, type, { helper, free = false } = {}) {
   const key = type === "focus" ? "focus" : "health";
   const abilityKey = key === "focus" ? "vig" : "res";
 
-  let payer = helper === undefined ? await chooseRecoveryPayer(actor) : helper;
+  // Recuperação de graça (a Trama Sinistra paga o teste com pontos, não com Karma): ninguém gasta Karma.
+  let payer = free ? null : helper === undefined ? await chooseRecoveryPayer(actor) : helper;
   if (payer === false) return null;
   if (!payer || payer.id === actor.id) payer = null;
   const spender = payer ?? actor;
 
-  const info = planKarma(spender, 0);
-  if (!karmaPlanOk(info, spender.name)) return null;
-  const recoveryName = localize("MARVEL_MULTIVERSE.Vitals.recovery");
-  await payKarma(spender, info, { reason: payer ? format("MARVEL_MULTIVERSE.Karma.helpReason", { name: actor.name }) : recoveryName });
+  if (!free) {
+    const info = planKarma(spender, 0);
+    if (!karmaPlanOk(info, spender.name)) return null;
+    const recoveryName = localize("MARVEL_MULTIVERSE.Vitals.recovery");
+    await payKarma(spender, info, { reason: payer ? format("MARVEL_MULTIVERSE.Karma.helpReason", { name: actor.name }) : recoveryName });
+  }
 
   const helpNote = payer ? format("MARVEL_MULTIVERSE.Karma.helpFlavor", { helper: payer.name }) : "";
   const flavor = [format("MARVEL_MULTIVERSE.Vitals.recoveryFlavor", { pool: poolName(key) }), helpNote].filter(Boolean).join(" · ");
@@ -568,13 +572,19 @@ export async function rest(actor, { restHours = 0, sleepHours = 0 } = {}) {
   const amount = restAmount(rank, { restHours, sleepHours });
   const reason = format("MARVEL_MULTIVERSE.Vitals.restReason", { rest: restHours, sleep: sleepHours });
   const before = { health: actor.system.health.value, focus: actor.system.focus.value };
+  // Intervalo na sede: a Enfermaria dobra a cura de Saúde e o Consultório de Terapia a de Foco.
+  const mult = restMultipliers(actor);
+  const healed = { health: amount * mult.health, focus: amount * mult.focus };
   if (amount > 0) {
-    await healPool(actor, "health", amount, { reason });
-    await healPool(actor, "focus", amount, { reason });
+    await healPool(actor, "health", healed.health, { reason });
+    await healPool(actor, "focus", healed.focus, { reason });
   }
   let karmaBack = 0;
   const details = [];
   const notes = [];
+  if (amount > 0 && (mult.health > 1 || mult.focus > 1)) {
+    notes.push(format("MARVEL_MULTIVERSE.Headquarters.restBonus", { health: healed.health, focus: healed.focus }));
+  }
   if (toInt(sleepHours) >= 8) {
     // A exaustão acaba com uma boa noite de sono (Spider-Verse e Avengers).
     if (hasCondition(actor, "exhausted")) {

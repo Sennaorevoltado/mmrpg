@@ -34,7 +34,7 @@ function defineApp() {
         remove: TeamManeuverApp.onRemove,
         activate: TeamManeuverApp.onActivate,
         cancel: TeamManeuverApp.onCancel,
-        close: TeamManeuverApp.onClose,
+        dismiss: TeamManeuverApp.onDismiss,
       },
     };
 
@@ -150,7 +150,7 @@ function defineApp() {
       await requestOp({ op: "cancel", messageId: this.messageId });
     }
 
-    static onClose() {
+    static onDismiss() {
       this.close();
     }
   }
@@ -200,9 +200,17 @@ export async function openTeamManeuver({ actor = null, messageId = null } = {}) 
     existing.bringToFront?.();
     return existing;
   }
-  AppClass ??= defineApp();
-  const app = new AppClass({ actor: who, messageId: id });
-  OPEN.set(key, app);
-  await app.render({ force: true });
-  return app;
+  try {
+    AppClass ??= defineApp();
+    const app = new AppClass({ actor: who, messageId: id });
+    OPEN.set(key, app);
+    await app.render({ force: true });
+    return app;
+  } catch (error) {
+    // Sem isso, um erro aqui some calado (o botão não mostra nada).
+    console.error("mmrpg | a janela da manobra de equipe não abriu", error);
+    ui.notifications.error(game.i18n.format("MARVEL_MULTIVERSE.Warn.windowFailed", { error: error?.message ?? String(error) }));
+    OPEN.delete(key);
+    return null;
+  }
 }

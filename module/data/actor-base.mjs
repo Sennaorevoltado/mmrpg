@@ -243,16 +243,6 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     return schema;
   }
 
-  /** Fichas antigas, com Saúde e Foco máximos digitados, continuam manuais. */
-  static migrateData(source) {
-    if (source.autoResources === undefined && (Number(source.health?.max) > 0 || Number(source.focus?.max) > 0)) {
-      source.autoResources = false;
-    }
-    // Ficha que já existia (ou veio de um arquivo) continua com a edição livre; só personagem novo nasce travado.
-    if (source.freeEdit === undefined && source.abilities) source.freeEdit = true;
-    return super.migrateData(source);
-  }
-
   /** Antes dos efeitos: os máximos saem dos valores gravados dos atributos. */
   prepareBaseData() {
     if (!this.autoResources) return;

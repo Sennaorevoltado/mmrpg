@@ -1,0 +1,36 @@
+{{!-- Construtor: lista de origens ou ocupações — busca, "Outra origem" e um cartão por item com o que ele concede. --}}
+<div class="mm-lu-list-block" data-scope="{{kind}}">
+  <div class="mm-lu-filters">
+    <input type="search" class="mm-lu-search" placeholder="{{localize 'MARVEL_MULTIVERSE.LevelUp.search'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.search'}}"/>
+    <button type="button" class="mm-lu-another" data-action="another" data-kind="{{kind}}" {{#if another.disabled}}disabled{{/if}} data-tooltip="{{another.hint}}"><i class="fas fa-plus" aria-hidden="true"></i> {{another.label}}</button>
+  </div>
+  {{#if rows.length}}
+    <ol class="mm-lu-cards">
+      {{#each rows as |row|}}
+        <li class="mm-lu-card -{{row.status}}" data-search="{{row.search}}" data-status="{{row.status}}">
+          <button type="button" class="mm-lu-pick" data-action="background" data-kind="{{../kind}}" data-id="{{row.id}}" {{#if row.disabled}}disabled{{/if}} aria-pressed="{{#if row.picked}}true{{else}}false{{/if}}">
+            <span class="mm-lu-card-icon"><img src="{{row.img}}" alt="" loading="lazy"/></span>
+            <span class="mm-lu-card-body">
+              <strong class="mm-lu-card-name">{{row.name}}{{#if row.minRank}} <small class="mm-lu-min-rank">{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}} {{row.minRank}}+</small>{{/if}}</strong>
+              {{#if row.traitChips.length}}
+                <span class="mm-lu-grant"><em>{{localize "MARVEL_MULTIVERSE.Sheet.Traits"}}</em>{{#each row.traitChips as |c|}}<span class="mm-lu-tag">{{c.name}}</span>{{/each}}</span>
+              {{/if}}
+              {{#if row.tagChips.length}}
+                <span class="mm-lu-grant"><em>{{localize "MARVEL_MULTIVERSE.Sheet.Tags"}}</em>{{#each row.tagChips as |c|}}<span class="mm-lu-tag">{{c.name}}</span>{{/each}}</span>
+              {{/if}}
+              {{#if row.powerChips.length}}
+                <span class="mm-lu-grant"><em>{{localize "MARVEL_MULTIVERSE.Sheet.Powers"}}</em>{{#each row.powerChips as |c|}}<span class="mm-lu-tag -power"><img src="{{c.img}}" alt=""/>{{c.name}}</span>{{/each}}</span>
+              {{/if}}
+              {{#unless row.traitChips.length}}{{#unless row.tagChips.length}}{{#unless row.powerChips.length}}{{#if row.summary}}<span class="mm-lu-card-desc">{{row.summary}}</span>{{/if}}{{/unless}}{{/unless}}{{/unless}}
+              {{#if row.disabled}}<span class="mm-lu-card-needs">{{row.statusText}}</span>{{/if}}
+            </span>
+            <span class="mm-lu-check" aria-hidden="true">{{#if row.picked}}<i class="fas fa-check"></i>{{/if}}</span>
+          </button>
+          {{#if row.tooltip}}<i class="fas fa-circle-info mm-lu-more" data-tooltip="{{row.tooltip}}" aria-label="{{localize 'MARVEL_MULTIVERSE.LevelUp.details'}}"></i>{{/if}}
+        </li>
+      {{/each}}
+    </ol>
+  {{else}}
+    <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Build.NoWorld"}}</p>
+  {{/if}}
+</div>

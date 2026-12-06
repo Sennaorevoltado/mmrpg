@@ -30,7 +30,7 @@ function defineApp() {
       window: { icon: "fa-solid fa-mask", resizable: true },
       position: { width: 620, height: 720 },
       actions: {
-        tab: NarratorToolsApp.onTab,
+        switchTab: NarratorToolsApp.onTab,
         openSheet: NarratorToolsApp.onOpenSheet,
         plotStep: NarratorToolsApp.onPlotStep,
         plotFill: NarratorToolsApp.onPlotFill,
@@ -52,7 +52,7 @@ function defineApp() {
 
     constructor({ tab = "plot", villainId = "" } = {}, options = {}) {
       super(options);
-      this.state = {
+      this.choices = {
         tab: normalizeTab(tab),
         plot: { villainId, pooled: true, pool: "health", condition: "", target: "" },
         henchman: henchmanDraft(),
@@ -67,14 +67,14 @@ function defineApp() {
     }
 
     async _prepareContext() {
-      return buildNarratorView(this.state);
+      return buildNarratorView(this.choices);
     }
 
     /** Escolhas que não pedem ação: guardam o estado (e redesenham quando muda o que a janela mostra). */
     _onRender() {
       const root = this.element;
       const on = (selector, type, fn) => root.querySelector(selector)?.addEventListener(type, fn);
-      const plot = this.state.plot;
+      const plot = this.choices.plot;
 
       on('select[name="plot.villain"]', "change", (event) => {
         plot.villainId = event.target.value;
@@ -98,12 +98,12 @@ function defineApp() {
       if (hench) {
         hench.addEventListener("input", (event) => {
           if (event.target.name === "hench.rank") return;
-          this.state.henchman = readHenchmanForm(hench);
+          this.choices.henchman = readHenchmanForm(hench);
           const box = hench.querySelector(".mm-nt-summary");
-          if (box) box.innerHTML = henchmanSummaryHtml(henchmanView(this.state.henchman));
+          if (box) box.innerHTML = henchmanSummaryHtml(henchmanView(this.choices.henchman));
         });
         on('select[name="hench.rank"]', "change", (event) => {
-          this.state.henchman = changeDraftRank(readHenchmanForm(hench), event.target.value);
+          this.choices.henchman = changeDraftRank(readHenchmanForm(hench), event.target.value);
           this.render();
         });
       }
@@ -113,9 +113,9 @@ function defineApp() {
       if (fight) {
         fight.addEventListener("change", (event) => {
           const name = event.target.name;
-          if (name === "fight.hero") this.state.fight.heroes = checkedIds(fight, "fight.hero");
-          else if (name === "fight.foe") this.state.fight.foes = checkedIds(fight, "fight.foe");
-          else if (name === "fight.source") this.state.fight.source = event.target.value;
+          if (name === "fight.hero") this.choices.fight.heroes = checkedIds(fight, "fight.hero");
+          else if (name === "fight.foe") this.choices.fight.foes = checkedIds(fight, "fight.foe");
+          else if (name === "fight.source") this.choices.fight.source = event.target.value;
         });
       }
 
@@ -143,7 +143,7 @@ function defineApp() {
 
     /** O vilão escolhido na aba da Trama Sinistra. */
     _villain() {
-      const view = buildNarratorView({ ...this.state, tab: "plot" });
+      const view = buildNarratorView({ ...this.choices, tab: "plot" });
       return game.actors?.get(view.plot?.selected?.id) ?? null;
     }
 
@@ -166,11 +166,11 @@ function defineApp() {
     /* ---------------- ações ---------------- */
 
     static onTab(event, target) {
-      if (this.state.tab === "henchmen") {
+      if (this.choices.tab === "henchmen") {
         const hench = this.element.querySelector(".mm-nt-hench");
-        if (hench) this.state.henchman = readHenchmanForm(hench);
+        if (hench) this.choices.henchman = readHenchmanForm(hench);
       }
-      this.state.tab = normalizeTab(target.dataset.tab);
+      this.choices.tab = normalizeTab(target.dataset.ntTab);
       this.render();
     }
 
@@ -193,7 +193,7 @@ function defineApp() {
     static onPlotSpend(event, target) {
       const actor = this._villain();
       if (!actor) return null;
-      const { pooled, pool, condition, target: heroId } = this.state.plot;
+      const { pooled, pool, condition, target: heroId } = this.choices.plot;
       const hero = heroId ? game.actors?.get(heroId) : null;
       return this._run(() => spendPlot(actor, target.dataset.effect, { pooled, pool, condition, target: hero }));
     }
@@ -202,24 +202,24 @@ function defineApp() {
       const id = this.element.querySelector('select[name="plot.mark"]')?.value;
       const actor = id ? game.actors?.get(id) : null;
       if (!actor) return null;
-      this.state.plot.villainId = actor.id;
+      this.choices.plot.villainId = actor.id;
       return this._run(() => addVillainTag(actor));
     }
 
     static onHenchDefaults() {
       const hench = this.element.querySelector(".mm-nt-hench");
-      const draft = hench ? readHenchmanForm(hench) : this.state.henchman;
-      this.state.henchman = { ...draft, abilities: henchmanDraft(draft.rank).abilities };
+      const draft = hench ? readHenchmanForm(hench) : this.choices.henchman;
+      this.choices.henchman = { ...draft, abilities: henchmanDraft(draft.rank).abilities };
       this.render();
     }
 
     static onHenchCreate() {
       const hench = this.element.querySelector(".mm-nt-hench");
-      const draft = hench ? readHenchmanForm(hench) : this.state.henchman;
-      this.state.henchman = draft;
+      const draft = hench ? readHenchmanForm(hench) : this.choices.henchman;
+      this.choices.henchman = draft;
       return this._run(async () => {
         const created = await createHenchman(draft);
-        if (created) this.state.henchman = henchmanDraft(draft.rank);
+        if (created) this.choices.henchman = henchmanDraft(draft.rank);
         return created;
       });
     }
@@ -290,16 +290,24 @@ export async function openNarratorTools({ tab = "plot", actor = null } = {}) {
   }
   const villainId = actor ? villainIdFor(actor) : "";
   if (OPEN) {
-    OPEN.state.tab = normalizeTab(tab);
-    if (villainId) OPEN.state.plot.villainId = villainId;
+    OPEN.choices.tab = normalizeTab(tab);
+    if (villainId) OPEN.choices.plot.villainId = villainId;
     OPEN.render({ force: true });
     OPEN.bringToFront?.();
     return OPEN;
   }
-  AppClass ??= defineApp();
-  OPEN = new AppClass({ tab, villainId });
-  await OPEN.render({ force: true });
-  return OPEN;
+  try {
+    AppClass ??= defineApp();
+    OPEN = new AppClass({ tab, villainId });
+    await OPEN.render({ force: true });
+    return OPEN;
+  } catch (error) {
+    // Sem isso, um erro aqui some calado (o clique no botão não mostra nada).
+    console.error("mmrpg | ferramentas do Narrador não abriram", error);
+    ui.notifications.error(game.i18n.format("MARVEL_MULTIVERSE.Warn.windowFailed", { error: error?.message ?? String(error) }));
+    OPEN = null;
+    return null;
+  }
 }
 
 /** Botão "Ferramentas do Narrador" no topo da aba Personagens (só o Narrador vê). */
@@ -313,6 +321,7 @@ export function addNarratorToolsButton(app, html, rootOf) {
   button.innerHTML = `<i class="fa-solid fa-mask"></i> ${Handlebars.escapeExpression(game.i18n.localize(`${NS}.button`))}`;
   button.addEventListener("click", (event) => {
     event.preventDefault();
+    event.stopPropagation();
     openNarratorTools();
   });
   const target = root.querySelector(".header-actions") ?? root.querySelector(".directory-header .action-buttons") ?? root.querySelector("header");

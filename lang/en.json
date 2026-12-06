@@ -489,7 +489,8 @@
       "macroOwnedOnly": "Macros can only be made from an item that is on a character sheet.",
       "macroItemMissing": "Could not find the item \"{name}\" on a sheet. It was deleted, or the macro is old.",
       "supremeNoTrouble": "A Supreme Fantastic success (6, M, 6) is an automatic success and ignores Trouble.",
-      "buildLocked": "The build is locked. Use Rank up or Free edit."
+      "buildLocked": "The build is locked. Use Rank up or Free edit.",
+      "windowFailed": "The window did not open: {error}. Details are in the console (F12)."
     },
     "Sheet": {
       "Rank": "Rank",
@@ -910,7 +911,6 @@
       "Import": "Import character (JSON)"
     },
     "Build": {
-      "Points": "Ability points",
       "Level": {
         "error": "Error",
         "warn": "Check",
@@ -941,11 +941,8 @@
         "trait": "the trait",
         "origin": "the origin"
       },
-      "Origins": "Origins",
-      "Occupations": "Occupations",
       "TraitsTags": "Traits and tags",
       "NoWorld": "No item of this kind in the world. The GM imports the content in the Items tab (Import content button).",
-      "Search": "Search powers",
       "AllSets": "All sets",
       "OnlyAvailable": "Only available",
       "Available": "Can choose",
@@ -1069,7 +1066,6 @@
       "leftTraits": "You can still pick {n} trait(s).",
       "leftoversHint": "You can conclude like this: what is left waits for later (open the Builder again).",
       "blocked": "There are errors above: fix them before concluding.",
-      "cancel": "Cancel",
       "back": "Back",
       "finish": "Conclude",
       "picked": "Picked",
@@ -1122,14 +1118,10 @@
       "extraPoints": "Extra points",
       "extraPointsHint": "Ability points an origin gives beyond the Rank (few do).",
       "yourChoices": "Your choices",
-      "noPicks": "No power picked yet.",
       "remove": "Remove",
       "powersLine": "Picks: {base} (Rank) + {bonus} thematic bonus ({sets} power set(s) used). Powers chosen: {used}.",
-      "swapTraits": "Picks traded for traits",
-      "swapPoints": "Picks traded for ability points",
-      "swapHint": "If you do not want to use every power pick, trade the extras for traits or ability points, one for one (Core Rulebook, p. 67).",
-      "personalNote": "History, personality and distinguishing features live in the Biography tab.",
-      "budgetTraits": "Trait picks",
+      "personalNote": "Distinguishing features, personality and history are also on the Biography tab; text with formatting (bold, lists...) only changes there.",
+      "budgetTraits": "Extra traits",
       "budgetPowers": "Power picks",
       "summaryBudget": "Budget",
       "summaryScores": "Scores",
@@ -1172,7 +1164,30 @@
         "reviewNothing": "There is nothing to save yet: make a choice before finishing.",
         "reviewOk": "All set. Check the summary and finish."
       },
-      "draftSaved": "Builder draft saved in this browser. Open the Builder again to pick up where you left off."
+      "draftSaved": "Builder draft saved in this browser. Open the Builder again to pick up where you left off.",
+      "budgetPoints": "Ability points",
+      "sparePicks": "{n} spare power pick(s): they can be used for powers, traits or ability points.",
+      "paidPoints": "{n} ability point(s) beyond the budget are paid with power picks.",
+      "paidTraits": "{n} trait(s) beyond the quota are paid with power picks.",
+      "needs": "needs {what}",
+      "another": {
+        "origin": "Another origin",
+        "occupation": "Another occupation"
+      },
+      "anotherMissing": "To have more than one, the world needs the {trait} trait (import it from the compendium).",
+      "anotherTaken": "The {trait} trait is already picked: check the second one in the list.",
+      "anotherHint": "Picks the {trait} trait, which makes room for one more (it uses a trait pick; with none left, a power pick).",
+      "nothingChosen": "Nothing chosen yet.",
+      "next": "Next",
+      "discard": "Discard draft",
+      "details": "Details",
+      "metaRequires": "Requires",
+      "metaAction": "Action",
+      "metaCost": "Cost",
+      "badgePending": "Still to choose",
+      "badgeOver": "Over the limit",
+      "richLocked": "This text has formatting: edit it on the sheet's Biography tab.",
+      "headerButton": "Builder"
     },
     "Iconic": {
       "Origin": "Item origin",

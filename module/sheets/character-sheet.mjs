@@ -199,11 +199,17 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     return true;
   }
 
-  /** Botões da barra da janela: exportar e importar o personagem em JSON. */
+  /** Botões da barra da janela: o Construtor de Personagem e exportar e importar o personagem em JSON. */
   _getHeaderButtons() {
     const buttons = super._getHeaderButtons?.() ?? [];
     if (!this.actor.isOwner || this.actor.type !== "character") return buttons;
     return [
+      {
+        label: localize("MARVEL_MULTIVERSE.LevelUp.headerButton"),
+        class: "mm-open-builder",
+        icon: "fas fa-user-plus",
+        onclick: () => openLevelUp(this.actor),
+      },
       {
         label: localize("MARVEL_MULTIVERSE.Sheet.Export"),
         class: "mm-export-json",

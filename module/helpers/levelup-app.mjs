@@ -3,6 +3,7 @@
  * A classe é criada na primeira vez que se abre, para o sistema carregar mesmo sem essa API.
  */
 import {
+  addBackgroundSlot,
   adjustAbility,
   draftChanges,
   hasChanges,
@@ -13,8 +14,8 @@ import {
   setImage,
   setPersonal,
   setRankCap,
-  setSwaps,
   setTargetRank,
+  settleSwaps,
   toggleBackground,
   togglePick,
   WIZARD_STEPS,
@@ -31,7 +32,7 @@ let WizardClass = null;
 const OPEN = new Map();
 
 /** Dados que identificam um controle da janela (botão, campo ou lista), na ordem em que entram no seletor. */
-const FOCUS_KEYS = ["action", "kind", "id", "ability", "delta", "step", "rank", "concept", "personal"];
+const FOCUS_KEYS = ["action", "kind", "id", "ability", "delta", "step", "rank", "concept", "personal", "view"];
 
 /**
  * Seletor do controle que tem o foco, para devolver o foco a ele depois de redesenhar a janela (sem isso, quem usa o
@@ -70,7 +71,7 @@ function defineWizard() {
       classes: ["marvel-multiverse", "mm-levelup"],
       tag: "div",
       window: { icon: "fa-solid fa-user-plus", resizable: true },
-      position: { width: 1040, height: 780 },
+      position: { width: 1320, height: 860 },
       actions: {
         goto: LevelUpWizard.onGoto,
         next: LevelUpWizard.onNext,
@@ -79,7 +80,8 @@ function defineWizard() {
         adjust: LevelUpWizard.onAdjust,
         toggle: LevelUpWizard.onToggle,
         background: LevelUpWizard.onBackground,
-        swap: LevelUpWizard.onSwap,
+        another: LevelUpWizard.onAnother,
+        traitsView: LevelUpWizard.onTraitsView,
         extra: LevelUpWizard.onExtra,
         image: LevelUpWizard.onImage,
         finish: LevelUpWizard.onFinish,
@@ -92,12 +94,12 @@ function defineWizard() {
     constructor(actor, { step, ...options } = {}) {
       super({ id: `mmrpg-levelup-${actor.id}`, ...options });
       this.actor = actor;
-      this.state = captureState(actor);
+      this.snapshot = captureState(actor);
       this.world = loadWorld();
       // O rascunho que ficou guardado da última vez (se ainda tem escolhas) volta, no passo em que a pessoa parou.
       const saved = loadSavedDraft(actor.id);
-      const back = sanitizeDraft(this.state, this.world, saved?.draft);
-      const resumed = back.restored && hasChanges(draftChanges(this.state, this.world, back.draft));
+      const back = sanitizeDraft(this.snapshot, this.world, saved?.draft);
+      const resumed = back.restored && hasChanges(draftChanges(this.snapshot, this.world, back.draft));
       this.draft = back.draft;
       this.session = { restored: resumed, dropped: resumed ? back.dropped : 0 };
       if (saved && !resumed) clearSavedDraft(actor.id);
@@ -107,6 +109,8 @@ function defineWizard() {
       this.discarded = false;
       /** Filtros das listas (busca, conjunto, "só disponíveis"), por lista: sobrevivem a cada redesenho da janela. */
       this.filters = {};
+      /** Qual lista o passo "Traços e tags" mostra: "traits" ou "tags". */
+      this.traitsView = "traits";
     }
 
     get title() {
@@ -114,7 +118,9 @@ function defineWizard() {
     }
 
     async _prepareContext() {
-      const view = buildWizardView({ state: this.state, world: this.world, draft: this.draft, step: this.step, session: this.session });
+      // O que passou do orçamento sai das escolhas de poder que sobram (fica no rascunho, para gravar igual ao que se vê).
+      this.draft = settleSwaps(this.snapshot, this.world, this.draft);
+      const view = buildWizardView({ state: this.snapshot, world: this.world, draft: this.draft, step: this.step, session: this.session, ui: { traitsView: this.traitsView } });
       // O aviso "rascunho retomado" aparece uma vez só: na primeira vez que a janela se desenha.
       this.session = { restored: false, dropped: 0 };
       return view;
@@ -132,7 +138,7 @@ function defineWizard() {
 
     /** O rascunho tem escolhas que ainda não foram para a ficha? */
     get hasUnsavedChanges() {
-      return hasChanges(draftChanges(this.state, this.world, this.draft));
+      return hasChanges(draftChanges(this.snapshot, this.world, this.draft));
     }
 
     /**
@@ -193,7 +199,7 @@ function defineWizard() {
       }
       for (const select of root.querySelectorAll("select.mm-lu-cap")) {
         select.addEventListener("change", () => {
-          this.draft = setRankCap(this.state, this.draft, select.value);
+          this.draft = setRankCap(this.snapshot, this.draft, select.value);
           this.render();
         });
       }
@@ -234,7 +240,7 @@ function defineWizard() {
           const scopes = groups.length ? [...groups] : [block];
           for (const group of scopes) {
             let shown = 0;
-            for (const row of group.querySelectorAll(".mm-lu-row")) {
+            for (const row of group.querySelectorAll(".mm-lu-card")) {
               const hide =
                 (filter.set && group.dataset.set && group.dataset.set !== filter.set) ||
                 (filter.text && !row.dataset.search.includes(filter.text)) ||
@@ -274,7 +280,7 @@ function defineWizard() {
     }
 
     static onRank(event, target) {
-      this.draft = setTargetRank(this.state, this.draft, Number(target.dataset.rank));
+      this.draft = setTargetRank(this.snapshot, this.draft, Number(target.dataset.rank));
       this.render();
     }
 
@@ -289,14 +295,19 @@ function defineWizard() {
     }
 
     static onBackground(event, target) {
-      this.draft = toggleBackground(this.state, this.world, this.draft, target.dataset.kind, target.dataset.id);
+      this.draft = toggleBackground(this.snapshot, this.world, this.draft, target.dataset.kind, target.dataset.id);
       this.render();
     }
 
-    /** Escolhas de poder trocadas por traço (`data-kind="traits"`) ou por ponto de atributo (`data-kind="points"`). */
-    static onSwap(event, target) {
-      const key = target.dataset.kind === "traits" ? "powerTraitSwaps" : "powerPointSwaps";
-      this.draft = setSwaps(this.draft, target.dataset.kind, Number(this.draft[key] ?? 0) + Number(target.dataset.delta));
+    /** "Outra origem" / "Outra ocupação": escolhe o traço que abre mais um lugar. */
+    static onAnother(event, target) {
+      this.draft = addBackgroundSlot(this.world, this.draft, target.dataset.kind);
+      this.render();
+    }
+
+    /** Passo "Traços e tags": mostra a lista de traços ou a de tags. */
+    static onTraitsView(event, target) {
+      this.traitsView = target.dataset.view === "tags" ? "tags" : "traits";
       this.render();
     }
 
@@ -314,7 +325,7 @@ function defineWizard() {
       }
       new Picker({
         type: "image",
-        current: this.draft.img || this.state.img,
+        current: this.draft.img || this.snapshot.img,
         callback: (path) => {
           this.draft = setImage(this.draft, path);
           this.render();
@@ -334,7 +345,7 @@ function defineWizard() {
       if (this.busy) return;
       this.busy = true;
       try {
-        const result = await applyDraft(this.actor, this.state, this.world, this.draft);
+        const result = await applyDraft(this.actor, this.snapshot, this.world, this.draft);
         notifyApplied(result);
         this.discarded = true;
         await clearSavedDraft(this.actor.id);
@@ -380,9 +391,17 @@ export async function openLevelUp(actor, { step } = {}) {
     existing.bringToFront?.();
     return existing;
   }
-  WizardClass ??= defineWizard();
-  const app = new WizardClass(actor, { step });
-  OPEN.set(actor.id, app);
-  await app.render({ force: true });
-  return app;
+  try {
+    WizardClass ??= defineWizard();
+    const app = new WizardClass(actor, { step });
+    OPEN.set(actor.id, app);
+    await app.render({ force: true });
+    return app;
+  } catch (error) {
+    // Sem isso, um erro aqui some calado (o botão "Criar personagem" não faz nada).
+    console.error("mmrpg | o Construtor não abriu", error);
+    ui.notifications.error(game.i18n.format("MARVEL_MULTIVERSE.Warn.windowFailed", { error: error?.message ?? String(error) }));
+    OPEN.delete(actor.id);
+    return null;
+  }
 }

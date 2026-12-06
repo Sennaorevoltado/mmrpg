@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { loadSystem } from "./support/load-system.mjs";
 import { ChatMessage, renderTemplate } from "./support/foundry-stub.mjs";
 import { FakeElement, eventOn, makeRoot } from "./support/fake-dom.mjs";
+import { setElement, fakeApplications } from "./support/fake-app-v2.mjs";
 import { accessibilityProblems, balanceProblems, leakedText } from "./support/html.mjs";
 
 const sys = await loadSystem();
@@ -723,7 +724,7 @@ test("janela: as três abas desenham sem chave faltando, com campos nomeados e H
     assert.deepEqual(accessibilityProblems(html), [], tab);
     assert.deepEqual(balanceProblems(html), [], tab);
     assert.deepEqual(leakedText(html), [], tab);
-    assert.match(html, new RegExp(`data-tab="${tab}" aria-selected="true"`));
+    assert.match(html, new RegExp(`data-nt-tab="${tab}" aria-selected="true"`));
   }
   assert.deepEqual([...sys.missingKeys], []);
   assert.equal(view.normalizeTab("nada"), "plot");
@@ -786,27 +787,6 @@ test("janela, Grande Luta: heróis e adversários marcados, o estado da luta e o
   assert.match(html, /name="attack\.attackers"[^>]*value="3"/);
 });
 
-/** Só o bastante de ApplicationV2 para a janela rodar. */
-function fakeApplications() {
-  class FakeApplicationV2 {
-    constructor(options = {}) {
-      this.options = options;
-      this.rendered = 0;
-      this.element = null;
-    }
-    async render() {
-      this.rendered += 1;
-      return this;
-    }
-    bringToFront() {
-      this.front = (this.front ?? 0) + 1;
-    }
-    async close() {
-      await this._onClose?.({});
-    }
-  }
-  return { api: { ApplicationV2: FakeApplicationV2, HandlebarsApplicationMixin: (Base) => class extends Base {}, DialogV2: foundry.applications?.api?.DialogV2 } };
-}
 
 /** Raiz de mentira da janela: `querySelector` acha os campos pelo seletor dado. */
 function fakeWindow(fields) {
@@ -827,13 +807,13 @@ test("janela: só o Narrador abre; é uma só, e abrir de novo troca a aba e o v
     actAs(gm);
     const boss = npc({ name: "Caveira", tags: ["Villainous"], rank: 3 });
     const first = await app.openNarratorTools({ tab: "fight" });
-    assert.equal(first.state.tab, "fight");
+    assert.equal(first.choices.tab, "fight");
     assert.equal(first.title, L("MARVEL_MULTIVERSE.NarratorTools.title"));
     const again = await app.openNarratorTools({ tab: "plot", actor: boss });
     assert.equal(again, first);
-    assert.equal(first.state.tab, "plot");
-    assert.equal(first.state.plot.villainId, boss.id);
-    assert.equal(first.front, 1);
+    assert.equal(first.choices.tab, "plot");
+    assert.equal(first.choices.plot.villainId, boss.id);
+    assert.equal(first.calls.front, 1);
     const context = await first._prepareContext();
     assert.equal(context.plot.selected.name, "Caveira");
     await first.close();
@@ -864,7 +844,7 @@ test("janela: os botões gastam pontos, criam capanga e grupo, começam a luta e
     assert.equal(boss.system.sinisterPlot.points, 4);
 
     // Capanga
-    win.element = fakeWindow({
+    setElement(win, fakeWindow({
       ".mm-nt-hench": fakeWindow({
         '[name="hench.name"]': { value: "Capanga" },
         '[name="hench.rank"]': { value: "1" },
@@ -879,22 +859,22 @@ test("janela: os botões gastam pontos, criam capanga e grupo, começam a luta e
         '[name="hench.powers"]': { value: "Brawling" },
         '[name="hench.tags"]': { value: "" },
       }),
-    });
+    }));
     const made = await Cls.onHenchCreate.call(win);
     assert.equal(made?.name, "Capanga");
-    assert.equal(win.state.henchman.name, "", "o rascunho recomeça depois de criar");
+    assert.equal(win.choices.henchman.name, "", "o rascunho recomeça depois de criar");
 
     // Grupo
-    win.element = fakeWindow({
+    setElement(win, fakeWindow({
       'select[name="fight.source"]': { value: agent.id },
       'input[name="fight.count"]': { value: "5" },
       'input[name="fight.groupName"]': { value: "" },
-    });
+    }));
     const group = await Cls.onGroupCreate.call(win);
     assert.equal(group.name, "Agente (x5)");
 
     // Começar a luta com os marcados
-    win.element = fakeWindow({
+    setElement(win, fakeWindow({
       ".mm-nt-fight": fakeWindow({
         'all:input[name="fight.hero"]': [{ value: cap.id, checked: true }],
         'all:input[name="fight.foe"]': [
@@ -902,7 +882,7 @@ test("janela: os botões gastam pontos, criam capanga e grupo, começam a luta e
           { value: boss.id, checked: false },
         ],
       }),
-    });
+    }));
     await rolling(() => Cls.onFightStart.call(win));
     const fight = fightRun.getFight();
     assert.equal(fight.active, true);

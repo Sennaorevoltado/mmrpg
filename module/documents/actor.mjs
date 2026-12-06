@@ -280,6 +280,25 @@ export class MarvelMultiverseActor extends Actor {
   /* -------------------------------------------- */
 
   /**
+   * Fichas guardadas antes de um campo existir: as com Saúde e Foco máximos digitados continuam manuais, e as que já
+   * tinham atributos continuam com a edição livre (só personagem novo nasce travado no Construtor).
+   * Só vale para a ficha inteira (do mundo ou de um arquivo, que sempre trazem `items`): o Foundry também passa aqui
+   * as mudanças de cada `update`, e numa mudança faltar um campo não quer dizer nada. Era isso que ligava a edição
+   * livre sozinha a cada campo editado na ficha.
+   * @override
+   */
+  static migrateData(source) {
+    const system = source?.system;
+    if (system && typeof system === "object" && Array.isArray(source.items)) {
+      if (system.autoResources === undefined && (Number(system.health?.max) > 0 || Number(system.focus?.max) > 0)) system.autoResources = false;
+      if (system.freeEdit === undefined && system.abilities) system.freeEdit = true;
+    }
+    return super.migrateData(source);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Personagem novo já começa com Saúde, Foco e Karma cheios.
    * @override
    */

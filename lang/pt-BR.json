@@ -489,7 +489,8 @@
       "macroOwnedOnly": "Só dá para criar macro de um item que está na ficha de um personagem.",
       "macroItemMissing": "Não achei o item \"{name}\" numa ficha. Ele foi apagado ou a macro é antiga.",
       "supremeNoTrouble": "Um Fantástico Supremo (6, M, 6) é sucesso automático e ignora Trouble.",
-      "buildLocked": "A construção está travada. Use Subir de Rank ou Editar livremente."
+      "buildLocked": "A construção está travada. Use Subir de Rank ou Editar livremente.",
+      "windowFailed": "A janela não abriu: {error}. Os detalhes estão no console (F12)."
     },
     "Sheet": {
       "Rank": "Rank",
@@ -910,7 +911,6 @@
       "Import": "Importar personagem (JSON)"
     },
     "Build": {
-      "Points": "Pontos de atributo",
       "Level": {
         "error": "Erro",
         "warn": "Confira",
@@ -941,11 +941,8 @@
         "trait": "o traço",
         "origin": "a origem"
       },
-      "Origins": "Origens",
-      "Occupations": "Ocupações",
       "TraitsTags": "Traços e tags",
       "NoWorld": "Nenhum item deste tipo no mundo. O Narrador importa o conteúdo na aba Itens (botão Importar conteúdo).",
-      "Search": "Buscar poder",
       "AllSets": "Todos os conjuntos",
       "OnlyAvailable": "Só os disponíveis",
       "Available": "Pode escolher",
@@ -1069,7 +1066,6 @@
       "leftTraits": "Ainda dá para escolher {n} traço(s).",
       "leftoversHint": "Pode concluir assim: o que sobrou fica para depois (abra o Construtor de novo).",
       "blocked": "Há erros acima: corrija antes de concluir.",
-      "cancel": "Cancelar",
       "back": "Voltar",
       "finish": "Concluir",
       "picked": "Escolhido",
@@ -1122,16 +1118,12 @@
       "extraPoints": "Pontos extras",
       "extraPointsHint": "Pontos de atributo que uma origem dá além do Rank (poucas dão).",
       "yourChoices": "Suas escolhas",
-      "noPicks": "Nenhum poder escolhido ainda.",
       "remove": "Tirar",
       "powersLine": "Escolhas: {base} (Rank) + {bonus} de bônus temático ({sets} conjunto(s) usado(s)). Poderes escolhidos: {used}.",
-      "swapTraits": "Escolhas trocadas por traços",
-      "swapPoints": "Escolhas trocadas por pontos de atributo",
-      "swapHint": "Quem não quer usar todas as escolhas de poder troca as que sobram por traços ou por pontos de atributo, uma por uma (Livro Básico, p. 67).",
-      "personalNote": "A história, a personalidade e os traços físicos marcantes ficam na aba Biografia.",
-      "budgetTraits": "Escolhas de traço",
+      "personalNote": "Marcas distintivas, personalidade e história também ficam na aba Biografia; um texto com formatação (negrito, listas...) só muda lá.",
+      "budgetTraits": "Traços extras",
       "budgetPowers": "Escolhas de poder",
-      "summaryBudget": "Cotas",
+      "summaryBudget": "Orçamento",
       "summaryScores": "Números",
       "runSpeed": "Corrida",
       "navTraits": "{traits} traço(s) · {tags} tag(s)",
@@ -1172,7 +1164,30 @@
         "reviewNothing": "Ainda não há nada para gravar: faça alguma escolha antes de concluir.",
         "reviewOk": "Tudo certo. Confira o resumo e conclua."
       },
-      "draftSaved": "Rascunho do Construtor guardado neste navegador. Abra o Construtor de novo para continuar de onde parou."
+      "draftSaved": "Rascunho do Construtor guardado neste navegador. Abra o Construtor de novo para continuar de onde parou.",
+      "budgetPoints": "Pontos de atributo",
+      "sparePicks": "{n} escolha(s) de poder sobrando: servem para poderes, traços ou pontos de atributo.",
+      "paidPoints": "{n} ponto(s) de atributo além do orçamento são pagos com escolhas de poder.",
+      "paidTraits": "{n} traço(s) além da cota são pagos com escolhas de poder.",
+      "needs": "precisa de {what}",
+      "another": {
+        "origin": "Outra origem",
+        "occupation": "Outra ocupação"
+      },
+      "anotherMissing": "Para ter mais de uma, o mundo precisa do traço {trait} (importe-o do compêndio).",
+      "anotherTaken": "O traço {trait} já está escolhido: marque a segunda na lista.",
+      "anotherHint": "Escolhe o traço {trait}, que abre lugar para mais uma (gasta uma escolha de traço; sem escolha de traço, uma de poder).",
+      "nothingChosen": "Nada escolhido ainda.",
+      "next": "Próximo",
+      "discard": "Descartar rascunho",
+      "details": "Detalhes",
+      "metaRequires": "Requer",
+      "metaAction": "Ação",
+      "metaCost": "Custo",
+      "badgePending": "Falta escolher",
+      "badgeOver": "Passou do limite",
+      "richLocked": "Este texto tem formatação: edite-o na aba Biografia da ficha.",
+      "headerButton": "Construtor"
     },
     "Iconic": {
       "Origin": "Origem do item",

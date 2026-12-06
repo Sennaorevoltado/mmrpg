@@ -281,7 +281,7 @@ await sheetPage("personagem-travado", MarvelMultiverseCharacterSheet, novato, { 
     const body = withLocalPaths(await renderTemplate("systems/mmrpg/templates/actor/levelup.hbs", data));
     fs.writeFileSync(
       path.join(out, `${file}.html`),
-      windowHtml({ title: `Construtor de Personagem: ${novato.name}`, classes: "marvel-multiverse mm-levelup", width: 1040, height: 780, body, tab: null })
+      windowHtml({ title: `Construtor de Personagem: ${novato.name}`, classes: "marvel-multiverse mm-levelup", width: 1320, height: 860, body, tab: null })
     );
   };
   for (const step of L.WIZARD_STEPS) await page(`construtor-${step}`, view.buildWizardView({ state, world, draft, step }));

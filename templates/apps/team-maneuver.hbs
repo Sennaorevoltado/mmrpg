@@ -42,6 +42,14 @@
         <p class="mm-note">{{localize "MARVEL_MULTIVERSE.TeamManeuver.specialHint"}}</p>
       {{/if}}
     </div>
+    {{#if status}}
+      <section class="mm-tm-status" aria-label="{{localize 'MARVEL_MULTIVERSE.TeamManeuver.Status.title'}}">
+        <h4 class="mm-subtitle">{{localize "MARVEL_MULTIVERSE.TeamManeuver.Status.title"}} <span class="mm-team-kind -{{status.kind}}">{{status.chip}}</span></h4>
+        <p class="mm-tm-status-line"><b>{{status.who}}</b>: {{status.text}}</p>
+        <p class="mm-note">{{localize "MARVEL_MULTIVERSE.TeamManeuver.Status.duration"}}: {{status.lasts}}. {{status.cost}}</p>
+        <p class="mm-note">{{status.appliedText}}</p>
+      </section>
+    {{/if}}
     <p class="mm-note mm-tm-average">
       {{localize "MARVEL_MULTIVERSE.TeamManeuver.average"}}: <b>{{average}}</b> ·
       {{localize "MARVEL_MULTIVERSE.TeamManeuver.maxLevel"}}: <b>{{maxLevel}}</b>

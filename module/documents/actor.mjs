@@ -8,6 +8,9 @@ import { exportCharacter, importCharacter } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
 import { askRollOptions } from "../helpers/roll-dialog.mjs";
 import { specialById } from "../helpers/team-maneuvers-catalog.mjs";
+import { consumeDowntimeEdge, edgeNote } from "../helpers/headquarters-effects.mjs";
+import { consumePlotMarvel, plotRollState } from "../helpers/sinister-plot-effects.mjs";
+import { forceMarvelM } from "./chat-message.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -82,11 +85,13 @@ export class MarvelMultiverseActor extends Actor {
    * @param {number|null} [options.difficulty]  NA: o cartão diz se o total passou
    * @param {string} [options.defense]          Atributo da Defesa que o ataque confere (vazio: o do próprio ataque)
    * @param {boolean} [options.ask]             Abre antes a janela "Rolar com opções" (bônus e NA)
+   * @param {object} [options.extraFlags]       Dados a mais para o cartão do chat (o Desarmar marca `disarm`); não trocam os do sistema
+   * @param {Array<{actor: Actor}>} [options.targets]  Alvos do ataque (padrão: os tokens marcados pelo usuário); o ataque do grupo passa os heróis
    * @returns {Promise<MarvelMultiverseRoll|null>}
    */
   async rollAbility(
     abilityKey,
-    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, defense = "", ask = false } = {}
+    { kind = "ability", item = null, damageType = "", formula = "{1d6,1dm,1d6}", flavorExtra = "", noKarma = false, bonus = 0, difficulty = null, defense = "", ask = false, extraFlags = {}, targets: chosenTargets = null } = {}
   ) {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
@@ -102,11 +107,25 @@ export class MarvelMultiverseActor extends Actor {
     bonus = parseModifier(bonus);
     difficulty = parseDifficulty(difficulty);
 
+    // Edge grátis do intervalo na sede (Cozinha, Biblioteca...): o contador do efeito cai e o cartão lembra do botão de Edge.
+    // A recuperação com Karma (noKarma) não conta; o Edge do Centro de Treinamento só vale em ataques (com poder, arma ou tipo de dano).
+    const attackRoll = kind !== "noncom" && (!!item || damageType in config.damageTypes);
+    const freeEdge = noKarma ? null : await consumeDowntimeEdge(this, { ability: abilityKey, attack: attackRoll });
+
     const field = kind === "noncom" ? "noncom" : "value";
     const roll = new CONFIG.Dice.MarvelMultiverseRoll(
       `${formula || "{1d6,1dm,1d6}"}+@abilities.${abilityKey}.${field}${bonusFormula(bonus)}`,
       this.getRollData()
     );
+
+    // Trama Sinistra: Edge e Trouble de uma rodada ficam de lembrete no cartão; o dado Marvel que vira "M" já sai da rolagem como M.
+    const plot = plotRollState(this);
+    let plotMarvel = null;
+    if (plot.marvel) {
+      await roll.evaluate({});
+      plotMarvel = forceMarvelM(roll);
+      if (plotMarvel) await consumePlotMarvel(this);
+    }
 
     const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
     const parts = [esc(game.i18n.localize(config.abilities[abilityKey]))];
@@ -118,6 +137,10 @@ export class MarvelMultiverseActor extends Actor {
 
     if (bonus) parts.push(`${esc(game.i18n.localize("MARVEL_MULTIVERSE.RollOptions.bonusShort"))} ${esc(formatSigned(bonus))}`);
     if (flavorExtra) parts.push(esc(flavorExtra));
+    if (freeEdge) parts.push(esc(edgeNote(freeEdge)));
+    if (plot.edge) parts.push(esc(localize("MARVEL_MULTIVERSE.SinisterPlot.Roll.edge")));
+    if (plot.trouble) parts.push(`<b>${esc(localize("MARVEL_MULTIVERSE.trouble"))}</b>: ${esc(localize("MARVEL_MULTIVERSE.SinisterPlot.Roll.trouble"))}`);
+    if (plotMarvel) parts.push(esc(localize("MARVEL_MULTIVERSE.SinisterPlot.Roll.marvel")));
 
     // Condições que mexem no teste: lembra no cartão (Edge e Trouble continuam nos botões do cartão).
     const effects = conditionEffects(this.statuses ?? []);
@@ -129,7 +152,7 @@ export class MarvelMultiverseActor extends Actor {
 
     // Um ataque (atributo de dano, fora a recuperação) guarda quem estava marcado: o cartão confere o total contra a Defesa deles.
     const isAttack = kind !== "noncom" && !noKarma && config.damageAbilities.includes(abilityKey);
-    const targets = isAttack ? snapshotTargets(game.user?.targets) : [];
+    const targets = isAttack ? snapshotTargets(chosenTargets ?? game.user?.targets) : [];
 
     const rollMode = game.settings.get("core", "rollMode");
     await roll.toMessage(
@@ -140,6 +163,7 @@ export class MarvelMultiverseActor extends Actor {
       {
         rollMode,
         flags: {
+          ...extraFlags,
           ability: abilityKey,
           kind,
           damageType,

@@ -11,11 +11,14 @@
             <img class="mm-lu-icon" src="{{row.img}}" alt="" loading="lazy"/>
             <span class="mm-lu-info">
               <strong class="mm-lu-name">{{row.name}}</strong>
-              {{#if row.grantsText}}<span class="mm-lu-desc">{{row.grantsText}}</span>{{/if}}
+              {{#if row.meta}}<span class="mm-lu-meta">{{row.meta}}</span>{{/if}}
+              {{#if row.summary}}<span class="mm-lu-desc">{{row.summary}}</span>{{/if}}
+              {{#if row.grantsText}}<span class="mm-lu-grants">{{row.grantsText}}</span>{{/if}}
             </span>
             <span class="mm-lu-status">{{row.statusText}}</span>
             <i class="fas {{#if row.picked}}fa-square-check{{else}}fa-square{{/if}} mm-lu-box"></i>
           </button>
+          {{#if row.full}}<i class="fas fa-circle-info mm-lu-more" data-tooltip="{{row.full}}"></i>{{/if}}
         </li>
       {{/each}}
     </ol>

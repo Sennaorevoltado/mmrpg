@@ -1,6 +1,6 @@
 import { activateByKeyboard, linkLabels } from "../helpers/a11y.mjs";
 import { itemImage } from "../helpers/item-icons.mjs";
-import { onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
+import { effectNotes, onManageActiveEffect, prepareActiveEffectCategories } from "../helpers/effects.mjs";
 import { confirmDialog, legacySheets, rootOf } from "../helpers/compat.mjs";
 import { FORM_KINDS, toInt } from "../helpers/forms.mjs";
 import { grantItemData } from "../helpers/grants.mjs";
@@ -15,6 +15,9 @@ import { isBuildLocked, LOCKED_ITEM_TYPES } from "../helpers/levelup.mjs";
 import { captureState, levelUpLabelKey } from "../helpers/levelup-view.mjs";
 import { openLevelUp } from "../helpers/levelup-app.mjs";
 import { openTeamManeuver } from "../helpers/team-maneuver-app.mjs";
+import { rollDisarm } from "../helpers/disarm-run.mjs";
+import { openNarratorTools } from "../helpers/narrator-tools-app.mjs";
+import { addVillainTag, fillPlotPoints, plotPanel, setPlotPoints, villainOf } from "../helpers/sinister-plot-run.mjs";
 import { specialGroups as teamManeuverSpecialGroups } from "../helpers/team-maneuver-view.mjs";
 import { specialById } from "../helpers/team-maneuvers-catalog.mjs";
 import {
@@ -136,9 +139,12 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
 
     context.rollData = context.actor.getRollData();
     context.effects = prepareActiveEffectCategories(this.actor.allApplicableEffects());
+    context.effectNotes = effectNotes(context.effects);
 
     // As barras de Saúde, Foco e Karma aparecem na ficha de personagem e na de NPC.
     context.pools = poolRows(this.actor);
+    context.isGM = !!game.user?.isGM;
+    context.plotPanel = plotPanel(this.actor);
 
     context.buildLocked = false;
     if (this.actor.type === "character") this._prepareAutomation(context);
@@ -464,6 +470,21 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     } else if ((el = pick(".mm-team-open-sheet"))) {
       event.preventDefault();
       openTeamManeuver({ actor: this.actor });
+    } else if ((el = pick(".mm-disarm"))) {
+      event.preventDefault();
+      if (this.actor.isOwner) rollDisarm(this.actor);
+    } else if ((el = pick(".mm-plot-step"))) {
+      event.preventDefault();
+      setPlotPoints(this.actor, villainOf(this.actor).points + toInt(el.dataset.step));
+    } else if ((el = pick(".mm-plot-fill"))) {
+      event.preventDefault();
+      fillPlotPoints(this.actor);
+    } else if ((el = pick(".mm-plot-tag"))) {
+      event.preventDefault();
+      addVillainTag(this.actor);
+    } else if ((el = pick(".mm-plot-open"))) {
+      event.preventDefault();
+      openNarratorTools({ tab: "plot", actor: this.actor });
     } else if ((el = pick(".mm-free-edit"))) {
       event.preventDefault();
       if (this.actor.isOwner) this.actor.update({ "system.freeEdit": isBuildLocked(this.actor) });

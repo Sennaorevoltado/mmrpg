@@ -170,7 +170,6 @@
       "gatherCall": "{name} calls the team. Anyone who wants to take part, open the window and join.",
       "activatedTitle": "Team maneuver activated: {type}, level {level}",
       "skipped": "Left out (did not pay or already used one this battle): {names}.",
-      "remindRound": "The effect lasts until the end of this round. Each member must be within 5 spaces of another member.",
       "remindNoCombat": "There is no active combat: the system does not track the one-maneuver-per-battle limit or end the effect by itself.",
       "payReason": "Team maneuver {type}, level {level}",
       "refundReason": "Team maneuver not activated, cost refunded",
@@ -191,17 +190,6 @@
         "fewPayers": "fewer than 2 members can pay the cost",
         "levelTooHigh": "the team's average Rank does not reach this level"
       },
-      "Effect": {
-        "offensive1": "Every member who paid has an edge on any attack they make this round.",
-        "offensive2": "Every member who paid can reroll all their dice on any attack this round and keep the better result.",
-        "offensive3": "Every member who paid can turn their Marvel die into a Fantastic success on any attack roll this round against targets of equal or higher Rank.",
-        "defensive1": "Every member who paid has Damage Reduction 2 this round (already on the sheet, as an effect).",
-        "defensive2": "Every member who paid has Damage Reduction 4 this round (already on the sheet, as an effect).",
-        "defensive3": "Every member who paid has Damage Reduction 8 this round (already on the sheet, as an effect).",
-        "rally1": "All actions taken against team members have trouble this round.",
-        "rally2": "Every member who paid can make a recovery roll for either Health or Focus, as if they had spent a point of Karma.",
-        "rally3": "A single member who was killed or shattered in this battle is healed to at least Health 0 and Focus 0."
-      },
       "specialLabel": "Team-specific maneuver",
       "specialStandard": "Standard (pick type and level)",
       "specialHeroes": "Hero teams",
@@ -212,7 +200,6 @@
       "gatherTitleSpecial": "Team maneuver: {name} ({team}), {type} level {level}",
       "activatedTitleSpecial": "Team maneuver activated: {name} ({team}), {type} level {level}",
       "payReasonSpecial": "Team maneuver {name}, level {level}",
-      "remindSpecial": "The duration is whatever the maneuver text says; the system does not track it. Each member must be within 5 spaces of another member.",
       "remindOnce": "It can only be used once per adventure; the system does not track that.",
       "assumedType": "The book does not give this maneuver's type; the system treats it as Offensive.",
       "autoHint": "The system does part of this by itself on activation.",
@@ -266,7 +253,107 @@
         "cabal-justify-the-means": "The team picks any level 1 or 2 offensive maneuver and uses it now.",
         "frightful-four-evil-plan": "For the rest of the battle, every member can use, on any Logic check, the highest Logic among the conscious, present members.",
         "secret-wars-villains-strange-bedfellows": "For the rest of the battle, everyone counts as a teammate for the Help Teammate reaction."
-      }
+      },
+      "Status": {
+        "title": "Status effect",
+        "duration": "Duration",
+        "cost": "Cost: {cost} Focus per member (or 1 Karma if Focus is not enough).",
+        "Kind": {
+          "edge": "Edge",
+          "reroll": "Reroll",
+          "fantastic": "Fantastic Success",
+          "reduction": "Damage Reduction {value}",
+          "trouble": "Trouble on opponents",
+          "recovery": "Recovery",
+          "revive": "Back on their feet",
+          "karma": "Karma",
+          "action": "Extra action",
+          "speed": "Speed",
+          "power": "Power",
+          "ally": "Ally",
+          "move": "Movement",
+          "condition": "Condition",
+          "retreat": "Retreat",
+          "initiative": "Initiative",
+          "shared": "Shared",
+          "gear": "Gear",
+          "advance": "Advancement",
+          "borrow": "Another maneuver"
+        },
+        "Who": {
+          "members": "Every member who pays",
+          "one": "One team member",
+          "enemies": "The opponents",
+          "table": "In the scene"
+        },
+        "Lasts": {
+          "round": "until the end of this round",
+          "battle": "until the end of the battle",
+          "hour": "for about an hour",
+          "adventure": "at the end of the adventure",
+          "instant": "right away, once"
+        },
+        "Applied": {
+          "stat": "The sheet changes by itself and the effect shows up under Effects until the round passes.",
+          "effect": "It shows up under Effects on the sheet of each member who paid until it ends; the table applies whatever the text asks for.",
+          "card": "The system only posts it on the chat card; the table applies the effect."
+        },
+        "offensive1": "Edge on every attack they make this round.",
+        "offensive2": "Can reroll all the dice of any attack this round and keep the better result.",
+        "offensive3": "Can turn the Marvel die into a Fantastic success on any attack this round against targets of equal or higher Rank.",
+        "defensive1": "Damage Reduction 2 against Health damage until the end of the round. It does not stack with other Damage Reduction: the highest applies.",
+        "defensive2": "Damage Reduction 4 against Health damage until the end of the round. It does not stack with other Damage Reduction: the highest applies.",
+        "defensive3": "Damage Reduction 8 against Health damage until the end of the round. It does not stack with other Damage Reduction: the highest applies.",
+        "rally1": "Trouble on every action taken against the team members this round.",
+        "rally2": "One recovery roll for Health or Focus, as if they had spent 1 Karma.",
+        "rally3": "If killed or shattered in this battle, is back to at least Health 0 and Focus 0.",
+        "alpha-flight-need-a-hand": "Wolverine (Logan) joins the fight beside the team until it ends, then leaves.",
+        "exiles-outta-here": "If the team includes a Tallus, it takes the group back to the Crystal Palace (retreat).",
+        "marauders-boarding-action": "Gets one extra move action, for free, this round.",
+        "new-mutants-lessons-learned": "Ticks one extra box on the Schooling Advancement Chart at the end of the adventure (once, until gaining a Rank).",
+        "x-factor-get-a-clue": "Has an Edge to search for clues or question people, for an hour or until leaving the neighborhood.",
+        "x-force-gloves-off": "Every damaging attack they make this round leaves the target Bleeding, whatever the attack type.",
+        "x-men-instant-comeback": "If they died in this battle, is resurrected at the end of the round with full Health and Focus and all memories.",
+        "clones-no-youre-the-clone": "Trouble when attacking these heroes this round; the clone teammates can also swap places at once.",
+        "daredevil-neighborhood-heroes": "Doubles Swingline Speed this round.",
+        "deadpool-very-funny": "Gains the Wisecracker power until the end of the battle; whoever already has it can use it with an action instead of a reaction.",
+        "fantastic-four-worlds-greatest": "Has an Edge on Ego checks to influence people until the end of the battle.",
+        "human-torch-haul-them-in": "At the start of the turn, picks an enemy and moves it up to 5 spaces in any direction.",
+        "spider-army-summon-spider-help": "An absent Spider-Army member (Rank equal to or lower than the number of team members) helps until the end of the battle, then leaves.",
+        "spider-society-summon-a-spider-leader": "Araña, Madame Web or Spider-Man 2099 helps the team until the end of the battle, then leaves.",
+        "symbiotes-hive-minding": "A member with a symbiote can copy, once, a power from another symbiote member during the rest of the battle.",
+        "web-warriors-life-and-destiny": "Right after initiative, can use the Danger Sense power (act in the bonus round) even without having it.",
+        "inheritors-feeding-time": "Leech Life costs 0 Focus and any success with it counts as a Fantastic Success this round.",
+        "klyntar-better-together": "A symbiote teammate's reaction can be made by any other symbiote teammate until the end of the battle.",
+        "maggia-our-thing": "1d6 Maggia henchmen join the fight.",
+        "sinister-six-all-together-now": "Everyone acts on the initiative number of the member with the highest initiative until the end of the battle.",
+        "sinister-squadron-mirror-mirror": "The villainous duplicate of a Heroic enemy fights for the team until the end of the fight, then leaves.",
+        "avengers-once-an-avenger": "Captain America (Steve Rogers) fights beside the team until the end of the fight, then leaves.",
+        "champions-reaction-speed": "Gets one additional reaction this turn.",
+        "new-avengers-battle-suit-shuffle": "Summons and puts on a battle armor from the headquarters (in place of the current one) and takes no actions this round.",
+        "shield-calling-in-big-backup": "A Helicarrier hovers over the battle on the heroes' side and, at the end of each round, attacks every enemy in sight with one of its weapons.",
+        "thunderbolts-justice-like-lightning": "Gains 1 Karma point, even if they normally have none (the system adds it on activation).",
+        "ultimates-1610-the-ultimate-betrayal": "An enemy chosen by the Narrator is revealed to be an impostor and helps the team until the end of the fight.",
+        "ultimates-616-big-blue-marvel": "Blue Marvel helps the team until the end of the fight, then leaves.",
+        "ultimates-6160-a-way-out": "Teleports back to the team's headquarters at once.",
+        "west-coast-avengers-sky-cycling": "Gets a Sky-Cycle (one for each member).",
+        "black-order-enter-thanos": "Thanos helps the team until the end of the fight; if the team wins, he knocks one member out with a bolt.",
+        "dark-avengers-void-where-prohibited": "Sentry helps the team until the end of the fight but refuses to attack anyone directly.",
+        "hydra-cut-off-one-head": "Two new Hydra agents arrive for each agent defeated so far in this battle.",
+        "masters-of-evil-zemo-returns": "Baron Zemo helps the team until the end of the fight; if the team is not one of Zemo's own and wins, the members owe him a favor.",
+        "fantastic-four-the-first-family": "A member with no Karma can spend 1 Karma point from another member until the end of the battle (the system turns on team Karma).",
+        "fantastic-four-first-steps": "The next time they activate a power, they do not pay Focus for it.",
+        "future-foundation-science": "Has an Edge on Logic checks made outside combat until the end of the battle.",
+        "guardians-who-can-it-be-now": "Trouble on every action they take this round.",
+        "illuminati-hard-choices": "Uses a level 1 or 2 defensive maneuver of the team's choice now.",
+        "secret-wars-heroes-all-together-now": "Everyone counts as a teammate for the Help Teammate reaction until the end of the battle.",
+        "thor-corps-krakadoom": "Uses the Elemental Barrage (Electricity) power for free this turn, with an Edge on its Ego check.",
+        "annihilation-wave-swarm": "Gives up the round's standard action in favor of a chosen teammate, who gains 1 Karma per action given up (up to their Rank).",
+        "cabal-justify-the-means": "Uses a level 1 or 2 offensive maneuver of the team's choice now.",
+        "frightful-four-evil-plan": "Can use, on any Logic check, the highest Logic among the conscious, present members until the end of the battle.",
+        "secret-wars-villains-strange-bedfellows": "Everyone counts as a teammate for the Help Teammate reaction until the end of the battle."
+      },
+      "effectNameSpecial": "Team maneuver: {name} ({team})"
     },
     "RuleUpdate": {
       "title": "Updated rule",
@@ -282,7 +369,8 @@
     "SheetLabels": {
       "Actor": "Marvel Multiverse: character sheet",
       "NPC": "Marvel Multiverse: NPC sheet",
-      "Item": "Marvel Multiverse: item sheet"
+      "Item": "Marvel Multiverse: item sheet",
+      "Headquarters": "Marvel Multiverse: headquarters sheet"
     },
     "Effect": {
       "Source": "Source",
@@ -805,6 +893,10 @@
       "sharedKarma": {
         "name": "The First Family (team Karma)",
         "hint": "Secret Wars, level 2 Rally maneuver: during the battle, a team member with no Karma spends 1 Karma from another member. Turn it on when the maneuver starts; it turns itself off when combat ends."
+      },
+      "autoOpenBuilder": {
+        "name": "Open the Builder when creating a character",
+        "hint": "When you create a new character, the Character Builder opens by itself. It only applies to you in this browser."
       }
     },
     "Character": {
@@ -896,7 +988,8 @@
       "Pools": "Recovery",
       "AmountShort": "Qty.",
       "PoolOptions": "Pool calculation",
-      "ExhaustedNote": "Exhausted (level {level}): powers that cost Focus cost +{extra} Focus, and that extra ignores the limit above."
+      "ExhaustedNote": "Exhausted (level {level}): powers that cost Focus cost +{extra} Focus, and that extra ignores the limit above.",
+      "SpecialActions": "Special actions"
     },
     "Conditions": {
       "Title": "Conditions",
@@ -978,7 +1071,6 @@
       "blocked": "There are errors above: fix them before concluding.",
       "cancel": "Cancel",
       "back": "Back",
-      "next": "Next",
       "finish": "Conclude",
       "picked": "Picked",
       "narrativeFree": "Narrative (does not use a pick)",
@@ -1005,7 +1097,7 @@
       "highConceptHint": "One sentence about who the hero is",
       "noPicker": "Foundry's file picker is not available. Change the image by clicking it on the sheet.",
       "discardTitle": "Discard your choices?",
-      "discardBody": "The Builder has choices that were not applied to {name} yet. Closing now throws them all away.",
+      "discardBody": "The Builder choices not yet applied to {name} will be thrown away. To keep them and continue later, close the window with the X instead of cancelling.",
       "discardYes": "Discard and close",
       "discardNo": "Keep editing",
       "tilePoints": "Points",
@@ -1049,7 +1141,38 @@
       "logRankCap": "Rank cap {cap}",
       "logConcept": "name, image or concept",
       "logPersonal": "{n} personal detail(s)",
-      "logSwaps": "pick trades and extra points"
+      "logSwaps": "pick trades and extra points",
+      "nextTo": "Next: {step}",
+      "cancelHint": "Throws away the draft and closes. To keep it and continue later, close the window with the X.",
+      "restored": "Draft restored: the choices you left are kept in this browser. Cancel throws everything away.",
+      "restoredDroppedOne": "Draft restored. 1 saved choice was dropped because the item no longer exists or the sheet already has it.",
+      "restoredDroppedMany": "Draft restored. {n} saved choices were dropped because the items no longer exist or the sheet already has them.",
+      "metaExamples": "Examples: {text}",
+      "metaMinRank": "Minimum Rank {rank}",
+      "metaLimit": "Limitation: {text}",
+      "metaRestriction": "Restriction: {text}",
+      "Guide": {
+        "ok": "Step complete.",
+        "conceptBoth": "The codename and the real name are still missing.",
+        "conceptName": "The codename is still missing.",
+        "conceptReal": "The real name is still missing.",
+        "origin": "Pick an origin from the list.",
+        "occupation": "Pick an occupation from the list.",
+        "traitsOne": "1 trait pick left.",
+        "traitsMany": "{n} trait picks left.",
+        "traitsOver": "Trait picks over the limit: {n}. Untick a trait.",
+        "abilitiesOne": "1 ability point left to spend.",
+        "abilitiesMany": "{n} ability points left to spend.",
+        "abilitiesOver": "Ability points over the limit: {n}. Take points off an ability.",
+        "powersOne": "1 power pick left.",
+        "powersMany": "{n} power picks left.",
+        "powersOver": "Power picks over the limit: {n}. Untick a power.",
+        "personal": "Optional: fill in what you like or go on to the review.",
+        "reviewBlocked": "There are errors that block Finish. Fix what is in red.",
+        "reviewNothing": "There is nothing to save yet: make a choice before finishing.",
+        "reviewOk": "All set. Check the summary and finish."
+      },
+      "draftSaved": "Builder draft saved in this browser. Open the Builder again to pick up where you left off."
     },
     "Iconic": {
       "Origin": "Item origin",
@@ -1099,12 +1222,609 @@
       "CardPowers": "Powers",
       "CardRestrictions": "Restrictions",
       "CardValue": "Power Value"
+    },
+    "Headquarters": {
+      "Warn": {
+        "noDowntime": "There is no downtime in progress. The Narrator starts one on the headquarters sheet.",
+        "destroyed": "The headquarters is destroyed: no downtime can happen there.",
+        "notMember": "This character is not on the headquarters team.",
+        "notYours": "Only the character's owner (or the Narrator) picks their activity.",
+        "unknownActivity": "The headquarters does not have that activity.",
+        "alreadyIn": "This character already picked an activity for this downtime.",
+        "notAllowed": "You are not allowed to do that on this headquarters.",
+        "capacityFull": "The team Rank does not allow more traits (3 per Rank).",
+        "tagClash": "That tag cannot go together with {tag}."
+      },
+      "karmaReason": "headquarters downtime",
+      "effectName": "Downtime: {activity} ({hq})",
+      "History": {
+        "downtime": "Downtime at {hq}: {activity}"
+      },
+      "edgeLeft": "Free edge: {left} of {total} left.",
+      "edgeUsed": "Free edge from downtime ({name}): {left} left. Use the card's Edge button.",
+      "restBonus": "Double healing at headquarters: Health {health}, Focus {focus}.",
+      "securityTip": "Base TN {base}, +{boosts} from downtime reinforcement = {now}",
+      "choiceHave": "already has it",
+      "choiceFull": "no room left",
+      "choiceClash": "cannot go with {tag}",
+      "profileSummary": "Rank {rank}, {traits} traits, {tags} tags",
+      "rankAuto": "from the average ({rank})",
+      "Card": {
+        "started": "{hq}: a downtime has started!",
+        "startedHint": "Each member picks an activity on the headquarters sheet and pays {karma} Karma. The benefit lasts until the next downtime.",
+        "ended": "{hq}: the downtime is over.",
+        "escape": "Nobody watched the prisoners: they may try to escape (check with a prisoner's best bonus, TN {tn}).",
+        "edge": "Free edge on the first {count} {ability} checks of the next mission (apply the Edge with the roll card's buttons).",
+        "edgeAttacks": "Free edge on the first {count} {ability} attacks of the next mission (apply the Edge with the roll card's buttons).",
+        "rest": "Resting and sleeping heal double {pool} until the downtime is over.",
+        "security": "Reinforces the Security Measures: the TN is now {tn} until the next downtime.",
+        "edgeRoll": "Downtime at {hq}: {activity} (how many checks get an edge: 1d6)",
+        "chose": "{name} picked {activity} in the downtime at {hq}.",
+        "cost": "Cost: {karma} Karma."
+      },
+      "ActivityKind": {
+        "edge": "Free edge",
+        "rest": "Double healing",
+        "security": "Security",
+        "note": "Story"
+      },
+      "Funding": {
+        "none": "No outside funding",
+        "corporate": "Corporate",
+        "governmental": "Governmental",
+        "private": "Private"
+      },
+      "Damage": {
+        "ok": "Intact",
+        "serious": "Seriously damaged",
+        "destroyed": "Destroyed",
+        "okText": "The headquarters is fit for use.",
+        "seriousText": "Nearly unlivable: holes in the walls and roof, many parts unusable. With quick patchwork, the heroes and staff can stay and help with repairs.",
+        "destroyedText": "Utterly useless. The team may rebuild in the same place, but it means starting from scratch."
+      },
+      "Problem": {
+        "overCapacity": "The headquarters has {used} traits, but the team Rank only allows {capacity} (3 per Rank). Remove traits or raise the Rank.",
+        "traitMax": "{name} can only be chosen {max} time(s).",
+        "unknownTrait": "Unknown trait: {id}.",
+        "unknownTag": "Unknown tag: {id}.",
+        "incompatible": "{a} and {b} cannot go together on the same headquarters.",
+        "isolatedTransport": "A headquarters with an Isolated Location should have a way to get there: Dock, Garage, Hangar or Teleportation (or be Mobile), unless the heroes can get there on their own.",
+        "mobileVehicle": "Mobile headquarters: the Narrator also builds its profile as a vehicle.",
+        "arcaneHighTech": "Arcane and High-Tech rarely go together (the book advises against it, but allows it).",
+        "noFunding": "No member has the Rich, Patron or Powerful tag to fund the headquarters. Without it, the place is a squat (tick the option on the Team tab).",
+        "prisonersNoCells": "There are prisoners, but the headquarters has no Holding Cells trait.",
+        "noMembers": "There are no members yet: the team Rank comes from their average (for now Rank 1, or the one you wrote down, applies)."
+      },
+      "Sheet": {
+        "name": "Headquarters name",
+        "location": "Where it is",
+        "locationHint": "City, island, station, vehicle...",
+        "rankHint": "Team Rank: the average of the members' Ranks, rounded up (only the 6 highest count). It sets how many traits the headquarters can have.",
+        "rank": "Team Rank",
+        "rankManual": "written down",
+        "rankAutoShort": "from the average",
+        "rankShort": "Rank",
+        "capacityHint": "Traits used / allowed (3 per team Rank). A Security Measure chosen 3 times counts as 3.",
+        "traits": "Traits",
+        "condition": "Condition",
+        "tabTraits": "Traits and tags",
+        "tabTeam": "Team",
+        "tabDowntime": "Downtime",
+        "tabNotes": "Damage and notes",
+        "traitsTitle": "Headquarters traits",
+        "traitsNote": "Each trait is a space or service of the headquarters and has a downtime activity. The team picks 3 traits per team Rank. For a unique trait the book does not list, pick the closest one and describe the difference in its note.",
+        "note": "Note",
+        "noteHint": "Note (optional)",
+        "less": "One time less",
+        "more": "One more time",
+        "remove": "Remove",
+        "noTraits": "No traits chosen yet.",
+        "addTrait": "Add trait",
+        "tagsTitle": "Headquarters tags",
+        "tagsNote": "Tags say what the place is like and have no limit. Some cannot go together (the book forbids it) and are blocked in the list.",
+        "noTags": "No tags yet.",
+        "addTag": "Add tag",
+        "profilesTitle": "Headquarters from the book",
+        "profilesNote": "Applies one of the six headquarters of the Avengers Expansion: it replaces the traits, tags, funding and team Rank (which is written down). The team, damage and texts stay.",
+        "profileApply": "Apply headquarters",
+        "profileConfirmTitle": "Apply a headquarters from the book",
+        "profileConfirm": "Apply {name} (Rank {rank})? The current traits, tags and funding will be replaced and the team Rank will be written down as {rank}.",
+        "membersTitle": "Team",
+        "membersNote": "The characters who live and train at the headquarters. Drag a character onto this sheet or pick from the list. Each member should have the Headquarters tag on their sheet.",
+        "missing": "character not found",
+        "noMembers": "Nobody on the team yet.",
+        "addMember": "Add to the team",
+        "rulesTitle": "Headquarters rules",
+        "rankHelp": "Leave it on “from the average” so the system works it out from the members, or write down a Rank (for example, for a headquarters the team got from a patron).",
+        "squatting": "Squat",
+        "squattingHelp": "Tick if no member has the Rich, Patron or Powerful tag to fund the headquarters: the place is a squat (the Narrator builds it and the owners may return).",
+        "fundingKind": "Funding type",
+        "fundingSource": "Who funds it",
+        "downtimeTitle": "Headquarters downtime",
+        "downtimeNote": "When the team takes a break at the headquarters, each character picks ONE activity from a headquarters trait and pays 1 Karma. The benefit lasts until the next downtime. The Narrator decides when there is downtime.",
+        "downtimeOpen": "Downtime in progress",
+        "downtimeClosed": "No downtime in progress",
+        "downtimeStart": "Start downtime",
+        "downtimeRestart": "Start a new downtime",
+        "downtimeEnd": "End downtime",
+        "noActivity": "Has not picked yet",
+        "chooseActivity": "Downtime activity",
+        "choose": "Pick (1 Karma)",
+        "noActivities": "The headquarters has no traits with a downtime activity yet.",
+        "securityTitle": "Security Measures",
+        "securityNote": "TN to defeat the measures: 15 for the first pick, +2 for each extra pick and +2 for each character who reinforced them in downtime (at most 25). Any ability the intruder chooses works.",
+        "securityBase": "base",
+        "prisoners": "There are prisoners in the cells",
+        "prisonersWatched": "A member is watching the prisoners during this downtime.",
+        "prisonersUnwatched": "Nobody is watching the prisoners: they may try to escape (check with a prisoner's best bonus, TN 20).",
+        "damageTitle": "Headquarters damage",
+        "damageNote": "Count damage in rounds of super-powered battle. The headquarters can take one round per trait before becoming seriously damaged and double that before being destroyed. Repairs take one week per round.",
+        "damageLess": "One less round of damage",
+        "damageMore": "One more round of damage",
+        "damageRounds": "Rounds of damage",
+        "damageLine": "Seriously damaged at {serious} rounds; destroyed at {destroyed}. Repairs: {weeks} week(s).",
+        "descriptionTitle": "Description and notes"
+      },
+      "Trait": {
+        "armory": {
+          "name": "Armory",
+          "text": "Stores personal weapons and armor, with ammunition and a shop to repair them.",
+          "downtime": "Switch among the available battle suits, body armor or weapons."
+        },
+        "communications-center": {
+          "name": "Communications Center",
+          "text": "Secure real-time communication among the team and with whoever is in the headquarters (and with the place itself, if it has Embedded Assistance).",
+          "downtime": "Temporarily adds an outside person to the comms network: it counts as the Connections trait with that person."
+        },
+        "dock": {
+          "name": "Dock",
+          "text": "Space to store, launch, receive and repair seacraft, from a jet ski to a yacht.",
+          "downtime": "Switch among the available seacraft, or repair the damage on one."
+        },
+        "firing-range": {
+          "name": "Firing Range",
+          "text": "A soundproofed area to practice ranged attacks.",
+          "downtime": "Edge on the first 1d6 Agility checks of the next mission."
+        },
+        "garage": {
+          "name": "Garage",
+          "text": "Stores and repairs ground vehicles: cars, vans, trucks, motorcycles.",
+          "downtime": "Switch among the available ground vehicles, or repair the damage on one."
+        },
+        "hangar": {
+          "name": "Hangar",
+          "text": "Houses, launches and receives aircraft, from a flying jet bike to a starship.",
+          "downtime": "Switch among the available aircraft, or repair the damage on one."
+        },
+        "holding-cells": {
+          "name": "Holding Cells",
+          "text": "Holds prisoners, even super-powered ones, until they go to the authorities or a prison.",
+          "downtime": "If there are prisoners, one member must watch them during downtime; otherwise they try to escape (check with a prisoner's best bonus, TN 20)."
+        },
+        "kitchen": {
+          "name": "Kitchen",
+          "text": "A full kitchen and ready-to-go snacks for people on the move.",
+          "downtime": "Good nourishment: edge on the first 1d6 Resilience checks of the next mission."
+        },
+        "laboratory": {
+          "name": "Laboratory",
+          "text": "A research and development lab. Every team member gets the Lab Access tag.",
+          "downtime": "Edge when hacking a gadget here during downtime."
+        },
+        "library": {
+          "name": "Library",
+          "text": "Books and research tools to learn what the team needs to know about the problems ahead.",
+          "downtime": "Research: edge on the first 1d6 Logic checks of the next mission."
+        },
+        "medical-bay": {
+          "name": "Medical Bay",
+          "text": "Cares for the injured. Anyone inside has the First Aid trait.",
+          "downtime": "Health healed by resting and by sleeping is doubled (sleeping: 4 × Rank per hour)."
+        },
+        "recreation-room": {
+          "name": "Recreation Room",
+          "text": "A place to relax, watch shows, play games and catch up with friends after the adventure.",
+          "downtime": "Edge on the first 1d6 Ego checks of the next mission."
+        },
+        "security-active": {
+          "name": "Security Measures (Active)",
+          "text": "Patrols, automated weapons, drop-down doors and force-fields that react to intruders. TN 15 with whatever ability the intruder picks, +2 for each pick (up to 3 times).",
+          "downtime": "Checks up on the active measures: +2 TN until the next downtime (several characters add up, maximum TN 25)."
+        },
+        "security-passive": {
+          "name": "Security Measures (Passive)",
+          "text": "Cameras, bulletproof windows, reinforced doors and biometric screening. TN 15 with whatever ability the intruder picks, +2 for each pick (up to 3 times).",
+          "downtime": "Hardens the passive measures: +2 TN until the next downtime (several characters add up, maximum TN 25)."
+        },
+        "situation-room": {
+          "name": "Situation Room",
+          "text": "A conference room with large displays and holographic maps to plan the mission.",
+          "downtime": "Edge on the first 1d6 Vigilance checks of the next mission."
+        },
+        "teleportation": {
+          "name": "Teleportation",
+          "text": "The headquarters sends and receives people by teleport, anywhere on the planet or through doors that open elsewhere.",
+          "downtime": "Can request an emergency portal back to the headquarters during the next mission (standard action). Without this activity, the request cannot be made in combat."
+        },
+        "therapy-office": {
+          "name": "Therapy Office",
+          "text": "A private space for mental care, with a professional on site or by video.",
+          "downtime": "Focus healed by resting and by sleeping is doubled (sleeping: 4 × Rank per hour)."
+        },
+        "training-center": {
+          "name": "Training Center",
+          "text": "A space for individual and team training, tailored to the team's missions. It can be where the intensive training of the “Getting Schooled” rules happens.",
+          "nameMelee": "Training Center: Melee attacks",
+          "downtimeMelee": "Edge on the first 1d6 Melee attacks of the next mission.",
+          "nameSchooling": "Training Center: intensive training",
+          "downtimeSchooling": "Checks a box on a Schooling Advancement Chart (“Getting Schooled” rules; the system does not track it, note it on the sheet)."
+        }
+      },
+      "Tag": {
+        "arcane": {
+          "name": "Arcane",
+          "text": "The place has magic in what it is and what it does. Rarely combines with High-Tech."
+        },
+        "central-location": {
+          "name": "Central Location",
+          "text": "In the heart of a city, close to everything and everyone. Cannot go with Isolated Location."
+        },
+        "contains-secrets": {
+          "name": "Contains Secrets",
+          "text": "Hides mysteries the team has yet to uncover. The Narrator may add this tag without telling."
+        },
+        "cozy": {
+          "name": "Cozy",
+          "text": "Small: room for the team and little more, little privacy. It does not reduce traits. Cannot go with Roomy."
+        },
+        "embedded-assistance": {
+          "name": "Embedded Assistance",
+          "text": "An intelligence of its own (AI, spirit...) runs the place, with a name and personality. It may disagree with orders."
+        },
+        "high-tech": {
+          "name": "High-Tech",
+          "text": "Has the latest technology, even from the future or from aliens. Cannot go with Low-Tech and rarely with Arcane."
+        },
+        "interdimensional": {
+          "name": "Interdimensional",
+          "text": "Reaches more than one dimension, time or universe, with doors to them. People from there may reach the headquarters too."
+        },
+        "isolated-location": {
+          "name": "Isolated Location",
+          "text": "Far from the world (island, space station, underground...): hard to reach and to attack. Needs a Dock, Garage, Hangar or Teleportation (or to be Mobile). Cannot go with Central Location."
+        },
+        "low-tech": {
+          "name": "Low-Tech",
+          "text": "Old, rustic or off the grid (cave, sewer, forest): less comfort, but immune to many tech-based attacks. Cannot go with High-Tech."
+        },
+        "mobile": {
+          "name": "Mobile",
+          "text": "Moves from place to place with ease (vehicle, station, floating island, aircraft, yacht). The Narrator also builds a vehicle profile. Cannot go with Stationary."
+        },
+        "outside-funding": {
+          "name": "Outside Funding",
+          "text": "Someone outside the team (a company, a government or a private person) paid for the headquarters, and that brings favors to repay."
+        },
+        "public-location": {
+          "name": "Public Location",
+          "text": "Everyone knows where it is: people who need the team can find it, and so can villains. Cannot go with Secret Location."
+        },
+        "repurposed": {
+          "name": "Repurposed",
+          "text": "Not built to house heroes: it has a past and things the team does not know. Pairs well with Contains Secrets."
+        },
+        "roomy": {
+          "name": "Roomy",
+          "text": "At least twice the space needed, with room to grow, but lonely. Cannot go with Cozy."
+        },
+        "secret-location": {
+          "name": "Secret Location",
+          "text": "Few know where it is: harder to find and attack, but if discovered it may have no other protection. Cannot go with Public Location."
+        },
+        "shared": {
+          "name": "Shared",
+          "text": "Shares the place with someone or something else (a business, a school, a military base...), without full control but with access to resources."
+        },
+        "staff": {
+          "name": "Staff",
+          "text": "Has employees (butler, cook, guards, technicians), hard to find and to trust."
+        },
+        "stationary": {
+          "name": "Stationary",
+          "text": "Stays in a single place (the default). Cannot go with Mobile."
+        }
+      }
+    },
+    "SinisterPlot": {
+      "title": "Sinister Plot",
+      "Effect": {
+        "trouble": {
+          "name": "Trouble on an opponent",
+          "text": "Give an opponent trouble for one round."
+        },
+        "edge": {
+          "name": "Edge on all actions",
+          "text": "The villain has an edge on all actions for one round."
+        },
+        "reaction": {
+          "name": "Extra reaction",
+          "text": "The villain uses an extra reaction immediately."
+        },
+        "action": {
+          "name": "Extra standard action",
+          "text": "The villain uses an extra standard action immediately."
+        },
+        "recovery": {
+          "name": "Free recovery",
+          "text": "Make a recovery check without paying Karma and instantly recover from an adverse condition."
+        },
+        "marvel": {
+          "name": "Marvel die becomes M",
+          "text": "The Marvel die of the villain's next roll becomes an M."
+        },
+        "refill": {
+          "name": "Full Health or Focus",
+          "text": "The villain regains all their Health or all their Focus."
+        },
+        "reset": {
+          "name": "Total reset",
+          "text": "Remove all adverse conditions and regain full Health and Focus."
+        }
+      },
+      "Status": {
+        "trouble": {
+          "name": "Trouble (Sinister Plot)",
+          "text": "A villain spent Sinister Plot points: this character has trouble on all actions for one round."
+        },
+        "edge": {
+          "name": "Edge (Sinister Plot)",
+          "text": "An edge on all actions for one round."
+        },
+        "marvel": {
+          "name": "Marvel die becomes M (Sinister Plot)",
+          "text": "The Marvel die of the next roll becomes an M. The effect ends when the roll happens."
+        }
+      },
+      "Chat": {
+        "spent": "spends {cost} Sinister Plot point(s)",
+        "paidBy": "Paid by",
+        "left": "{name}: {left} point(s) left to spend.",
+        "troubleOn": "{name} has trouble on all actions for one round.",
+        "troubleAny": "The opponent the Narrator picks has trouble on all actions for one round.",
+        "conditionOff": "The {name} condition ends right away."
+      },
+      "Roll": {
+        "edge": "Edge on all actions (Sinister Plot)",
+        "trouble": "Sinister Plot",
+        "marvel": "Sinister Plot: the Marvel die became an M"
+      },
+      "Warn": {
+        "cost": "Invalid cost.",
+        "effect": "That effect does not exist.",
+        "notVillain": "{name} does not have the Villainous tag: only villains use the Sinister Plot.",
+        "down": "{name} is unconscious and cannot spend Sinister Plot points.",
+        "short": "{missing} more Sinister Plot point(s) needed for this effect (it costs {cost}).",
+        "notAllowed": "You cannot change {name}'s points."
+      },
+      "Sheet": {
+        "points": "Points",
+        "stepDown": "Remove 1 point",
+        "stepUp": "Give 1 point",
+        "fill": "Fill (1 per Rank)",
+        "fillHint": "A villain can have up to 1 Sinister Plot point per Rank.",
+        "team": "Villain team",
+        "teamHint": "Villains with the same team name pool their points.",
+        "teamPlaceholder": "E.g.: Black Order",
+        "open": "Spend points…",
+        "noTag": "Without the Villainous tag, the Sinister Plot does not apply to this character.",
+        "addTag": "Mark as villain",
+        "down": "Unconscious: cannot spend the points or let the team spend them."
+      },
+      "Tool": {
+        "intro": "Villains with the Villainous tag get up to 1 Sinister Plot point per Rank. Spend points on the effects in the table; villains on the same team can pool their points.",
+        "villain": "Villain",
+        "villainOption": "{name} ({points}/{max})",
+        "down": "unconscious",
+        "mates": "Team",
+        "pooled": "Also use the team's points",
+        "available": "Points available now",
+        "target": "Opponent for the trouble",
+        "targetNone": "Choose at the table (the card says so)",
+        "pool": "Pool (recovery and refill)",
+        "condition": "Condition the recovery removes",
+        "conditionNone": "None",
+        "conditionEmpty": "No active conditions",
+        "cost": "Cost in points",
+        "spend": "Spend",
+        "usesLabel": "Uses",
+        "uses": {
+          "target": "the chosen opponent",
+          "pool": "the chosen pool",
+          "condition": "the chosen condition"
+        },
+        "noVillains": "No character in the world has the Villainous tag yet.",
+        "mark": "Mark NPC as villain",
+        "markHint": "Gives the chosen NPC the Villainous tag; it then shows up in the villain list."
+      }
+    },
+    "Disarm": {
+      "title": "Disarm",
+      "titleFor": "Disarm — {name}",
+      "roll": "Roll",
+      "hint": "A Melee or Agility attack, with trouble, against an object another character is holding. On a hit the target drops the item; on a Fantastic success it is destroyed.",
+      "intro": "A Melee or Agility attack with trouble against the object or weapon another character is holding. Target the foe on the map first so the card can say whether it hit.",
+      "Option": {
+        "ability": "Attack ability",
+        "grabbedByAttacker": "I have already grabbed the target",
+        "grabbedByOther": "Another character has grabbed the target",
+        "iconic": "The item is iconic",
+        "mounted": "It is a mounted weapon (like a fixed machine gun)",
+        "attached": "The object is physically attached to the target"
+      },
+      "Hint": {
+        "grabbedByAttacker": "The disarm's trouble goes away.",
+        "grabbedByOther": "The trouble stacks with the one for attacking a grabbed character (two troubles).",
+        "iconic": "Iconic items cannot be destroyed: a Fantastic success only makes them drop.",
+        "mounted": "Disarm does not work against mounted weapons.",
+        "attached": "Disarm does not work against weapons attached to the body."
+      },
+      "Block": {
+        "mounted": "Disarm only works against common handheld weapons (swords, guns, improvised objects), not a mounted weapon.",
+        "attached": "Disarm does not work against an object physically attached to the target."
+      },
+      "flavorTrouble": "Disarm · Trouble ×{troubles}",
+      "flavorFree": "Disarm · no trouble (already grabbed the target)",
+      "Card": {
+        "troubles": "Trouble ×{troubles}",
+        "noTrouble": "no trouble (already grabbed the target)",
+        "troubleHow": "Use the card's Trouble button before reading the result.",
+        "ifHit": "If it hits:",
+        "miss": "missed: the target keeps the object.",
+        "drop": "the target drops what they are holding in an adjacent space.",
+        "destroy": "Fantastic: the object is destroyed.",
+        "destroyOrTake": "Fantastic: the object is destroyed, or you take it (melee, if it is not attached to the target).",
+        "iconicDrop": "Fantastic: the item is iconic and cannot be destroyed; it drops in an adjacent space.",
+        "iconicTake": "Fantastic: the item is iconic and cannot be destroyed; it drops in an adjacent space, or you take it (melee).",
+        "pickUp": "Picking up and readying a dropped item takes an action."
+      }
+    },
+    "NarratorTools": {
+      "title": "Narrator Tools",
+      "button": "Narrator Tools",
+      "gmOnly": "Only the Narrator uses the Narrator Tools.",
+      "openSheet": "Sheet",
+      "Tab": {
+        "plot": "Sinister Plot",
+        "henchmen": "Henchmen",
+        "fight": "Big Fight"
+      }
+    },
+    "Henchmen": {
+      "intro": "Henchmen are quick Rank 1 or 2 foes (Rank 3 only in the service of high-Rank villains), always below their boss's Rank. Abilities total 5 × Rank; one trait and one power per Rank.",
+      "name": "Name",
+      "namePlaceholder": "E.g.: HYDRA Agent",
+      "bossRank": "Boss's Rank",
+      "rankHint": "Leave the boss's Rank at 0 to skip that check.",
+      "abilities": "Abilities",
+      "defaults": "Book default",
+      "defaultsHint": "Every ability equal to the Rank, except Logic, which is 0.",
+      "traits": "Traits",
+      "powers": "Powers",
+      "tags": "Tags",
+      "listPlaceholder": "One per line",
+      "listHint": "One name per line. Anything in the world with the same name comes in complete; the rest comes in with just the name, to fill in on the sheet.",
+      "create": "Create henchman",
+      "created": "Henchman created: {name}.",
+      "ready": "Everything within the rules.",
+      "note": "Rank {rank} henchman, serving a Rank {boss} boss.",
+      "noteNoBoss": "Rank {rank} henchman.",
+      "Summary": {
+        "abilities": "Abilities: {total} of {budget}",
+        "traits": "Traits: {used} of {max}",
+        "powers": "Powers: {used} of {max}",
+        "vitals": "Health {health} · Focus {focus} (multiplier {multiplier})"
+      },
+      "Problem": {
+        "name": "Give the henchman a name.",
+        "rank": "Henchmen are Rank 1 to {max}.",
+        "bossRank": "The henchman stays below the boss's Rank ({bossRank}): Rank {max} at most.",
+        "bossRankNone": "A Rank {bossRank} boss has no lower-Rank henchmen.",
+        "abilityTotal": "The abilities total {total}; a henchman of this Rank totals {budget}.",
+        "traits": "At most {max} trait(s): one per Rank.",
+        "powers": "At most {max} power(s): one per Rank."
+      }
+    },
+    "BigFight": {
+      "title": "Big Fight",
+      "start": "Start (side initiative)",
+      "next": "Pass the turn",
+      "swap": "Swap who goes first",
+      "swapHint": "To settle a tie or a scene decision.",
+      "end": "End the fight",
+      "noHeroes": "No player characters in the world.",
+      "noFoes": "Create a group or put NPC tokens on the scene.",
+      "created": "Group created: {name} ({count} members).",
+      "areaSource": "attack on {hits} targets",
+      "focusPaid": "Group attack: {count} × {each} Focus = {cost}",
+      "Side": {
+        "heroes": "Heroes",
+        "foes": "Foes"
+      },
+      "Status": {
+        "idle": "No Big Fight in progress.",
+        "active": "Round {round} · {side}' turn",
+        "initiative": "Initiative: Heroes {heroes} × Foes {foes} · {first} go first."
+      },
+      "Rules": {
+        "title": "How it works (Avengers, ch. 8)",
+        "initiative": "Each side rolls initiative once, with its best modifier; the highest total goes first, and the heroes win ties. There is no bonus round.",
+        "movement": "Movement is ignored: everyone can reach everyone.",
+        "groups": "Identical foes form a group, with their Health and Focus added together. Each time the damage covers one member's Health, that member drops out of the fight.",
+        "area": "An attack on one or two targets counts as one against the group. An attack on more than two targets hits the group up to the attack's maximum targets or 10; a Fantastic effect applies to all of them.",
+        "attacks": "On the group's turn, each member pays the attack's Focus. Attacks are split among the heroes (extras go to the higher-Rank ones) and there is a single roll, with +1 per extra attacker against the most-targeted hero."
+      },
+      "Group": {
+        "title": "Groups of foes",
+        "source": "NPC to turn into a group",
+        "count": "How many",
+        "name": "Group name",
+        "namePlaceholder": "Default: Name (xN)",
+        "create": "Create group",
+        "createHint": "The group is a copy of the NPC with everyone's Health and Focus added together; its tokens are the same character.",
+        "noSources": "There is no NPC in the world to turn into a group.",
+        "members": "{members} of {count} standing",
+        "each": "Each: Health {health}, Focus {focus}",
+        "partial": "one of them with {partial} Health"
+      },
+      "Area": {
+        "title": "Heroes' attack",
+        "damage": "Damage per target",
+        "targets": "Attack's targets",
+        "apply": "Apply to the group"
+      },
+      "Attack": {
+        "title": "Group's turn",
+        "ability": "Ability",
+        "cost": "Focus each",
+        "attackers": "Attackers",
+        "roll": "Attack the heroes",
+        "hint": "For area damage, use the damage card's number with the group's token targeted (it already has the group's Damage Reduction). The group's attack checks the Defense of each hero attacked; the card's damage button goes to the heroes it hit."
+      },
+      "Roll": {
+        "flavor": "Group attack ({count}): {split}",
+        "focus": "Focus paid: {cost}"
+      },
+      "Chat": {
+        "start": "The Big Fight begins",
+        "startNote": "No bonus round: a Fantastic on initiative gives no extra turn.",
+        "bestBy": "best modifier: {name}",
+        "first": "The {side} act first.",
+        "turn": "Round {round}: {side}' turn.",
+        "ended": "The Big Fight is over.",
+        "area": "{name}: {hits} target(s) × {per} = {total} damage.",
+        "areaNote": "A Fantastic on the attack applies to every target hit.",
+        "membersLeft": "Standing: {members} of {count}."
+      },
+      "Warn": {
+        "groupSource": "Choose an NPC to turn into a group.",
+        "alreadyGroup": "{name} is already a group.",
+        "groupCount": "A group has at least 2 members.",
+        "notGroup": "That character is not a Big Fight group.",
+        "groupDown": "Every member of {name} is out of the fight.",
+        "noDamage": "Type the damage for one target.",
+        "noAbility": "Choose the attack's ability (Melee, Agility, Ego or Logic).",
+        "noHeroes": "No heroes marked for the fight.",
+        "noFoes": "No foes marked for the fight.",
+        "noFocus": "The attack costs the group {cost} Focus, and it has {focus}.",
+        "notActive": "There is no Big Fight in progress."
+      }
     }
   },
   "TYPES": {
     "Actor": {
       "character": "Character",
-      "npc": "NPC"
+      "npc": "NPC",
+      "headquarters": "Headquarters"
     },
     "Item": {
       "item": "Item",

@@ -17,6 +17,7 @@ import {
   previewReport,
   remaining,
   simpleRows,
+  stepGuide,
   suggestedRank,
   WIZARD_STEPS,
 } from "./levelup.mjs";
@@ -41,6 +42,7 @@ import {
 import { defaultIconFor, itemImage } from "./item-icons.mjs";
 import { battleMultiplier } from "./settings.mjs";
 import { iconicOf, isGranted, plain, problemText } from "./sheet-data.mjs";
+import { plainText } from "./text.mjs";
 
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
@@ -100,20 +102,32 @@ export function levelUpLabelKey(state) {
 const LEVEL_ICON = { error: "fa-circle-xmark", warn: "fa-triangle-exclamation", info: "fa-circle-info" };
 const percent = (part, whole) => (whole > 0 ? Math.max(0, Math.min(100, Math.round((part / whole) * 100))) : 0);
 
-/** Texto sem marcas HTML, em uma linha. */
-function plainText(html) {
-  return String(html ?? "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** Começo de um texto, cortado numa palavra. */
+/** Começo de um texto (sem marcas HTML, em uma linha), cortado numa palavra. */
 function excerpt(text, max = 170) {
-  const clean = plainText(text);
+  const clean = plainText(text, Infinity);
   if (clean.length <= max) return clean;
   return `${clean.slice(0, max).replace(/\s+\S*$/, "")}…`;
+}
+
+/**
+ * O que a lista mostra de um item além do nome: o começo da descrição (`summary`), a descrição maior para a dica (`full`) e uma
+ * linha com o que ajuda a escolher (exemplos, Rank mínimo, limitação ou restrição).
+ * @param {{system?: object}|undefined} item   O item do mundo
+ * @param {"origin"|"occupation"|"trait"|"tag"} kind
+ * @returns {{summary: string, full: string, meta: string}}
+ */
+export function describeItem(item, kind) {
+  const system = item?.system ?? {};
+  const text = system.description || "";
+  const meta = [];
+  const examples = plainText(system.examples);
+  if ((kind === "origin" || kind === "occupation") && examples) meta.push(format("MARVEL_MULTIVERSE.LevelUp.metaExamples", { text: examples }));
+  if (kind === "origin" && toInt(system.minimumRank) > 0) meta.push(format("MARVEL_MULTIVERSE.LevelUp.metaMinRank", { rank: toInt(system.minimumRank) }));
+  const limitation = plainText(system.limitation);
+  if (kind === "origin" && limitation) meta.push(format("MARVEL_MULTIVERSE.LevelUp.metaLimit", { text: limitation }));
+  const restriction = plainText(system.restriction);
+  if ((kind === "trait" || kind === "tag") && restriction) meta.push(format("MARVEL_MULTIVERSE.LevelUp.metaRestriction", { text: restriction }));
+  return { summary: excerpt(text), full: excerpt(text, 700), meta: meta.join(" · ") };
 }
 
 /** Ordem dos conjuntos de poderes como no livro (a ordem da configuração). */
@@ -174,8 +188,9 @@ function iconOf(state, world, type, name) {
  * @param {object} input.world     `loadWorld()`
  * @param {object} input.draft
  * @param {string} input.step      Uma das `WIZARD_STEPS`
+ * @param {{restored?: boolean, dropped?: number}} [input.session]   O que a janela sabe do rascunho guardado (retomado? quantas escolhas guardadas saíram?)
  */
-export function buildWizardView({ state, world, draft, step }) {
+export function buildWizardView({ state, world, draft, step, session = {} }) {
   const config = CONFIG.MARVEL_MULTIVERSE;
   const baseline = buildReport({
     rank: state.rank,
@@ -276,6 +291,7 @@ export function buildWizardView({ state, world, draft, step }) {
   const simple = (kind) =>
     simpleRows(state, world, draft, kind).map((row) => ({
       ...row,
+      ...describeItem(world[kind].find((w) => w.id === row.id), kind === "traits" ? "trait" : "tag"),
       img: world[kind].find((w) => w.id === row.id)?.img,
       statusText: row.status === "have" ? localize("MARVEL_MULTIVERSE.Build.Have") : row.status === "picked" ? localize("MARVEL_MULTIVERSE.LevelUp.picked") : localize("MARVEL_MULTIVERSE.Build.Available"),
       disabled: row.status === "have",
@@ -293,6 +309,7 @@ export function buildWizardView({ state, world, draft, step }) {
       ];
       return {
         ...row,
+        ...describeItem(world[`${kind}s`].find((w) => w.id === row.id), kind),
         img: world[`${kind}s`].find((w) => w.id === row.id)?.img,
         grantsText: grants.join(" · "),
         statusText: statusText(row, kind),
@@ -357,16 +374,10 @@ export function buildWizardView({ state, world, draft, step }) {
   const typedFields = PERSONAL_STEP_FIELDS.filter((key) => key !== "size");
   const personalFilled = typedFields.filter((key) => !!draft.personal?.[key]).length;
   const realname = draft.personal?.realname ?? "";
-  const done = {
-    concept: !!draft.name && !!realname,
-    origin: origins.length > 0,
-    occupation: occupations.length > 0,
-    traits: left.traits <= 0 && report.traits.allowed > 0,
-    abilities: left.points === 0,
-    powers: left.powers === 0,
-    personal: personalFilled > 0,
-    review: false,
-  };
+  // O que falta em cada passo (a linha de orientação do passo aberto e as marcas da lista de passos).
+  const guideInfo = { name: draft.name, realname, origins: origins.length, occupations: occupations.length, left, blocked: blocking.length, changed, personalFilled };
+  const guides = Object.fromEntries(WIZARD_STEPS.map((key) => [key, stepGuide(key, guideInfo)]));
+  const done = Object.fromEntries(WIZARD_STEPS.map((key) => [key, key !== "review" && guides[key].tone === "ok"]));
   const sub = {
     concept: `${localize("MARVEL_MULTIVERSE.Sheet.Rank")} ${rank}`,
     origin: origins.join(", "),
@@ -384,7 +395,16 @@ export function buildWizardView({ state, world, draft, step }) {
     sub: sub[key],
     current: index === current,
     done: done[key] && index !== current,
+    // Passou de um limite (pontos, poderes ou traços a mais): a lista avisa com uma exclamação, mesmo em outro passo.
+    alert: guides[key].tone === "error" && key !== "review" && index !== current,
   }));
+  const guide = guides[step] ?? guides.concept;
+  const nextKey = WIZARD_STEPS[current + 1];
+  const restoredText = !session.restored
+    ? ""
+    : session.dropped > 0
+      ? format(session.dropped === 1 ? "MARVEL_MULTIVERSE.LevelUp.restoredDroppedOne" : "MARVEL_MULTIVERSE.LevelUp.restoredDroppedMany", { n: session.dropped })
+      : localize("MARVEL_MULTIVERSE.LevelUp.restored");
 
   const stepNumber = current + 1;
   return {
@@ -399,6 +419,13 @@ export function buildWizardView({ state, world, draft, step }) {
     stepReview: step === "review",
     steps,
     stepTitle: `${stepNumber}. ${localize(`MARVEL_MULTIVERSE.LevelUp.stepTitle.${step}`)}`,
+    guide: {
+      tone: guide.tone,
+      icon: guide.tone === "ok" ? "fa-circle-check" : guide.tone === "error" ? "fa-circle-xmark" : "fa-circle-exclamation",
+      text: format(`MARVEL_MULTIVERSE.LevelUp.Guide.${guide.code}`, { n: guide.n }),
+    },
+    nextLabel: nextKey ? format("MARVEL_MULTIVERSE.LevelUp.nextTo", { step: localize(`MARVEL_MULTIVERSE.LevelUp.step.${nextKey}`) }) : "",
+    restoredText,
     stepHint: format(`MARVEL_MULTIVERSE.LevelUp.stepHint.${step}`, { cap, rank, points: report.points.allowed, picks: report.powers.base, traits: report.traits.allowed }),
     rank: {
       from: rankFrom,

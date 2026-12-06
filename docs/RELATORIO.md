@@ -320,3 +320,44 @@ Pedido: "Vamos para o item 2 da lista", o item das condições novas do levantam
 - **A conferir no Foundry real:** a lista em `docs/PENDENCIAS.md` (ícones, aviso do início do turno, gancho do nível do Exausto, custo extra, botões).
 - **Limites conhecidos:** o sistema não conta as horas acordado, não aplica o resultado dos testes de Assustado, Infectado e Envenenado (o ponto de Saúde do veneno, a fuga, o contágio, a cura) e não encerra poderes de concentração do Adormecido (o livro não diz).
 - Versão 1.13.0.
+
+## 24. Atualização 1.14.0: itens icônicos, sedes, manobras por equipe, ferramentas do Narrador e Construtor guiado
+
+Pedido: os itens 3, 4 e 5 do levantamento da versão 1.12.0 (ferramentas do Narrador; manobras de equipe por equipe; itens icônicos e sedes) e, no meio do caminho, três pontos: "O processo de criação de personagem não está como o do vídeo", "Não tem uma descrição do que cada manobra de combate muda em status, tem que ter no mínimo o efeito que ela causa em quem faz a manobra em equipe" e "falta terminar a lista". O item 6 (Regras Solo) chegou a virar uma janela "Mesa do Solo" e saiu a pedido ("Não precisamos da mesa solo, tire tudo envolvendo ela"): nada dela ficou no código, nos textos, nos testes, nas prévias nem no pacote.
+
+**O que mudou nesta versão:**
+
+- **Itens icônicos** (Avengers): tipo de item `iconic` (`module/data/iconic.mjs` e ficha própria). `module/helpers/iconic.mjs` calcula o Valor de Poder (poderes menos restrições, mínimo 1), o custo em escolhas de poder (abatendo os poderes que o personagem já tem, por nível e por elemento), a origem que ocupa um lugar e o traço de dependência grátis. A Conferência da construção e o Construtor contam o custo; um equipamento escrito no formato do livro pode virar item icônico.
+- **Manobras de equipe por equipe** (Avengers, X-Men, Secret Wars e Spider-Verse): `team-maneuvers-catalog.mjs` com as 45 manobras, a lista **Manobra especial** na janela e na aba Combate, o texto da especial no lugar do efeito padrão e os efeitos automáticos da Primeira Família (Karma compartilhado) e dos Thunderbolts (1 de Karma).
+- **O que cada manobra muda em status**: `team-maneuver-status.mjs` dá às 54 manobras (9 padrão e 45 por equipe) uma etiqueta, para quem vale e quanto dura (textos `TeamManeuver.Status.*`, escritos para este sistema), mostrados na janela desde o rascunho e nos cartões do chat. O que dura a rodada ou a batalha e vale para os membros (ou contra quem age contra eles) vira um efeito descritivo na ficha de quem pagou (`applyManeuverEffect`), que sai pelos ganchos do combate; a Redução de Dano da defensiva continua sendo uma mudança de verdade na ficha.
+- **Construtor guiado**: a linha de orientação de cada passo (`stepGuide`: o que falta, o que passou do limite), a lista de passos com os completos marcados e a exclamação no passo que estourou, o botão "Próximo: passo", e as listas de origens, ocupações, traços e tags com o começo da descrição e o que ajuda a escolher (`describeItem`; `text.mjs` com `plainText`). Fechar pelo X guarda o **rascunho** neste navegador (`builder-session.mjs`, até 30 personagens; escolhas de itens que sumiram saem com aviso), **Cancelar** pergunta antes de descartar, e criar um personagem novo abre o Construtor sozinho (configuração de cliente).
+- **Sedes** (Avengers): tipo de personagem `headquarters` (`system.json`, `module/data/headquarters.mjs`, `headquarters-sheet.mjs` e `actor-headquarters-sheet.hbs`, com quatro abas). As regras puras estão em `headquarters.mjs`: Rank da equipe (média dos 6 maiores, para cima), 3 traços por Rank, TN das Medidas de Segurança, dano e os problemas da Conferência. O catálogo tem 18 traços, 18 tags e as 6 sedes do livro (`headquarters-catalog.mjs`). O intervalo (`headquarters-run.mjs`) põe o ganho na ficha do personagem (`headquarters-effects.mjs`): o Edge grátis tem um contador que cai em `rollAbility`, a cura de descanso dobra em `rest` e há o reforço da segurança. **Correção no fechamento:** numa ficha só de ver (jogador Observador), o Foundry desliga todos os campos; agora a lista e o botão da atividade do intervalo voltam a valer, porque escolher é do dono do membro e não muda a sede.
+- **Ferramentas do Narrador** (Avengers, cap. 8): as regras puras ficam em `sinister-plot.mjs`, `henchmen.mjs`, `big-fight.mjs` e `disarm.mjs`.
+  - **Mesa:** `sinister-plot-run.mjs` e `sinister-plot-effects.mjs` cuidam dos efeitos de uma rodada, do M forçado com `forceMarvelM` e da limpeza nos ganchos do combate. A janela vem de `narrator-tools-app.mjs`, `narrator-tools-view.mjs` e `templates/apps/narrator-tools.hbs`, e o botão fica na aba Personagens, só para o Narrador.
+  - **Capangas e Grande Luta:** `henchmen-run.mjs` cria o capanga. `big-fight-run.mjs` guarda a configuração do mundo `bigFight` e cuida dos grupos, da iniciativa por lado, do dano em área e do ataque do grupo; o gancho `updateActor` baixa o Foco do grupo.
+  - **Desarmar:** `disarm-run.mjs` faz a ação, e o bloco no cartão vem de `buildDisarmBlock`.
+  - **Fichas:** campo `system.sinisterPlot` (pontos e equipe), o painel da Trama Sinistra (só o Narrador vê) e **Ações especiais** nas fichas de personagem e de NPC.
+  - **Mudanças em código existente:** `rollAbility` ganhou `extraFlags` (o Desarmar marca o cartão) e `targets` (o ataque do grupo passa os heróis sem marcar token). O botão de dano usa os heróis acertados quando o ataque é de um grupo e ninguém está marcado. `recoveryCheck` ganhou `free` (sem pagar Karma).
+- **Validador:** entende as constantes de prefixo (`const NS = "MARVEL_MULTIVERSE.BigFight"` e depois `${NS}.Chat.start` ou `${NS}.Warn.${chave}`) e os textos de resultado do Desarmar; uma chave montada com prefixo que não existe vira erro.
+- **Testes** (de 622 na 1.13.0 para 979, 978 passando e 1 pulado), por arquivo:
+  - itens icônicos: `iconic` (36);
+  - manobras de equipe: `team-maneuver-special` (28) e `team-maneuver-status` (26);
+  - Construtor: `builder-session` (14), `text` (5), `levelup` (36) e `levelup-sheet` (59);
+  - sedes: `headquarters` (19) e `headquarters-sheet` (67);
+  - Trama Sinistra: `sinister-plot` (26) e `sinister-plot-run` (36);
+  - Desarmar, Capangas e Grande Luta: `disarm` (9), `henchmen` (13) e `big-fight` (28);
+  - Ferramentas do Narrador no Foundry simulado: `narrator-tools` (29).
+
+  Na parte de mesa das ferramentas do Narrador foram feitas 13 mutações de propósito. Duas escaparam e viraram testes: o Foco do grupo que não baixava depois do dano em área, e o dano do ataque do grupo sem alvo. Uma terceira não mudava nada, porque o vilão caído já tem 0 pontos para gastar. A correção da sede só de ver foi desfeita de dois jeitos, e o teste novo pega os dois.
+- **Prévia:** `npm run preview` ganhou:
+  - `narrador-trama`, `narrador-capangas`, `narrador-luta-preparar`, `narrador-luta`, `narrador-chat` e `npc-vilao`;
+  - as da sede (`sede-*` e `personagem-efeitos-sede`);
+  - `manobra-especial` e `personagem-efeitos-manobra`;
+  - as do Construtor (`construtor-*`, com `construtor-retomado` e `construtor-estourado`).
+- **A conferir no Foundry real:** a lista em `docs/PENDENCIAS.md` (janelas `ApplicationV2`, a ficha da sede com um jogador Observador, os efeitos de uma rodada no v13 e no v14, o M forçado com o Dice So Nice, o grupo com token ligado, o rascunho e a abertura automática do Construtor).
+- **Limites conhecidos:**
+  - Edge, Trouble, rolar de novo e a Desvantagem continuam como lembretes nos cartões, fora das rolagens.
+  - As atividades de sede que viram nota, a ação e a reação extras da Trama Sinistra e o destino do item desarmado ficam com a mesa.
+  - A Grande Luta não usa o rastreador de combate do Foundry.
+  - Os efeitos de uma rodada criados fora de combate não saem sozinhos.
+- Versão 1.14.0.

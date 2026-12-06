@@ -11,6 +11,7 @@ import { ChatMessageMarvel } from "./module/documents/chat-message.mjs";
 // Fichas
 import { MarvelMultiverseCharacterSheet } from "./module/sheets/character-sheet.mjs";
 import { MarvelMultiverseNPCSheet } from "./module/sheets/npc-sheet.mjs";
+import { MarvelMultiverseHeadquartersSheet } from "./module/sheets/headquarters-sheet.mjs";
 import { MarvelMultiverseItemSheet } from "./module/sheets/item-sheet.mjs";
 // Apoio
 import { preloadHandlebarsTemplates } from "./module/helpers/templates.mjs";
@@ -21,6 +22,11 @@ import { registerFormHooks, registerFormSettings } from "./module/helpers/form-h
 import { registerRuleSettings, sharedKarmaEnabled, turnEndDamageEnabled } from "./module/helpers/settings.mjs";
 import { announceTurnStart, applyTurnEndDamage, clearStaleExhaustion } from "./module/helpers/vitals.mjs";
 import { cleanupManeuverEffects, registerTeamManeuverSocket } from "./module/helpers/team-maneuver-run.mjs";
+import { cleanupPlotEffects } from "./module/helpers/sinister-plot-effects.mjs";
+import { capGroupFocus, registerBigFightSetting } from "./module/helpers/big-fight-run.mjs";
+import { addNarratorToolsButton, openNarratorTools } from "./module/helpers/narrator-tools-app.mjs";
+import { autoOpenBuilder, registerBuilderSettings } from "./module/helpers/builder-session.mjs";
+import { openLevelUp } from "./module/helpers/levelup-app.mjs";
 import { statusEffectDefs } from "./module/helpers/rules.mjs";
 import { MARVEL_MULTIVERSE } from "./module/config.mjs";
 // Modelos de dados e dados
@@ -35,11 +41,13 @@ globalThis.MarvelMultiverse = {
   MarvelMultiverseItem,
   rollItemMacro,
   importContent,
+  openNarratorTools,
   config: MARVEL_MULTIVERSE,
   dice,
   models,
   MarvelMultiverseCharacterSheet,
   MarvelMultiverseNPCSheet,
+  MarvelMultiverseHeadquartersSheet,
   MarvelMultiverseItemSheet,
   ChatMessageMarvel,
 };
@@ -66,6 +74,7 @@ Hooks.once("init", () => {
   CONFIG.Actor.dataModels = {
     character: models.MarvelMultiverseCharacter,
     npc: models.MarvelMultiverseNPC,
+    headquarters: models.MarvelMultiverseHeadquarters,
   };
   CONFIG.ChatMessage.documentClass = ChatMessageMarvel;
   CONFIG.Item.documentClass = MarvelMultiverseItem;
@@ -98,6 +107,8 @@ Hooks.once("init", () => {
 
   // Regras da mesa (multiplicador de Saúde/Foco, recuperação, dano no fim do turno) e condições.
   registerRuleSettings();
+  registerBigFightSetting();
+  registerBuilderSettings();
   _configureConditions();
 
   // Fichas: tira as do núcleo e registra as do sistema.
@@ -112,6 +123,11 @@ Hooks.once("init", () => {
     types: ["npc"],
     makeDefault: true,
     label: "MARVEL_MULTIVERSE.SheetLabels.NPC",
+  });
+  registerDocumentSheet("Actor", SYSTEM_ID, MarvelMultiverseHeadquartersSheet, {
+    types: ["headquarters"],
+    makeDefault: true,
+    label: "MARVEL_MULTIVERSE.SheetLabels.Headquarters",
   });
   registerDocumentSheet("Item", SYSTEM_ID, MarvelMultiverseItemSheet, {
     makeDefault: true,
@@ -182,13 +198,21 @@ Hooks.once("ready", () => {
 /** Só o Narrador ativo mexe nos efeitos da manobra de equipe, para não repetir. */
 const isActiveGM = () => (game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM);
 
-// A manobra de equipe defensiva dura uma rodada: quando a rodada muda, o efeito da anterior sai; quando o combate acaba, todos saem.
+// Personagem novo: o Construtor de Personagem abre sozinho para quem o criou (a pessoa pode desligar nas opções do sistema).
+Hooks.on("createActor", (actor, options, userId) => autoOpenBuilder(actor, userId, openLevelUp));
+
+// Os efeitos das manobras de equipe duram a rodada ou a batalha: quando a rodada muda, os da anterior saem; quando o combate acaba, todos saem.
 Hooks.on("updateCombat", async (combat, changes) => {
   if (!("round" in (changes ?? {})) || !isActiveGM()) return;
   try {
     await cleanupManeuverEffects(combat);
   } catch (err) {
     console.warn(`${SYSTEM_ID} | efeitos da manobra de equipe`, err);
+  }
+  try {
+    await cleanupPlotEffects(combat);
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | efeitos da Trama Sinistra`, err);
   }
 });
 Hooks.on("deleteCombat", async (combat) => {
@@ -197,6 +221,11 @@ Hooks.on("deleteCombat", async (combat) => {
     await cleanupManeuverEffects(combat, { ended: true });
   } catch (err) {
     console.warn(`${SYSTEM_ID} | efeitos da manobra de equipe`, err);
+  }
+  try {
+    await cleanupPlotEffects(combat, { ended: true });
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | efeitos da Trama Sinistra`, err);
   }
 });
 
@@ -248,6 +277,21 @@ Hooks.on("deleteCombat", async (combat) => {
 // Botões de Edge, Trouble e Dano nos cartões de rolagem.
 Hooks.on("renderChatMessageHTML", (message, html) => {
   ChatMessageMarvel.onRenderChatMessageHTML(message, html);
+});
+
+// Botão "Ferramentas do Narrador" na aba Personagens (só o Narrador vê): Trama Sinistra, Capangas e Grande Luta.
+Hooks.on("renderActorDirectory", (app, html) => {
+  addNarratorToolsButton(app, html, rootOf);
+});
+
+// Grupo da Grande Luta: quando integrantes caem, o Foco do grupo não passa do que os que ficaram têm.
+Hooks.on("updateActor", async (actor, changes) => {
+  if (!changes?.system?.health || !actor?.flags?.mmrpg?.group || !isActiveGM()) return;
+  try {
+    await capGroupFocus(actor);
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | Foco do grupo da Grande Luta`, err);
+  }
 });
 
 // Botões "Importar conteúdo" e "Aplicar ícones padrão" na aba Itens (só o Narrador vê).

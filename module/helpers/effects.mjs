@@ -1,3 +1,7 @@
+import { plainText } from "./text.mjs";
+
+export { plainText };
+
 /**
  * Manage Active Effect instances through an Actor or Item Sheet via effect control buttons.
  * @param {MouseEvent} event      The left-click event on the effect control
@@ -66,4 +70,21 @@ export function prepareActiveEffectCategories(effects) {
     else categories.passive.effects.push(e);
   }
   return categories;
+}
+
+/**
+ * A descrição em texto simples de cada efeito da lista, pelo id do efeito. A lista da ficha mostra essa linha sob o nome, para
+ * a pessoa ver o que o efeito faz (por exemplo, o que uma manobra de equipe mudou) sem abrir o efeito.
+ * @param {object} categories   O que `prepareActiveEffectCategories` devolveu
+ * @returns {Record<string, string>}
+ */
+export function effectNotes(categories) {
+  const notes = {};
+  for (const category of Object.values(categories ?? {})) {
+    for (const effect of category.effects ?? []) {
+      const note = plainText(effect.description);
+      if (note) notes[effect.id] = note;
+    }
+  }
+  return notes;
 }

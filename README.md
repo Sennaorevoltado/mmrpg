@@ -28,6 +28,8 @@ Compatível com Foundry **v13 e v14**. As fichas usam a API de janelas antiga do
 - Clique no nome de um atributo para rolar o teste; clique em um poder, arma ou equipamento para mostrar o cartão no chat e, se o item tem um atributo de ataque, rolar. **Shift + clique** abre antes a janela **Rolar com opções** (bônus situacional e NA, veja "A rolagem d616").
 - **Construtor de Personagem**: personagens novos nascem com Rank, atributos, poderes, traços e tags **travados** na ficha, e tudo isso se escolhe num passo a passo de oito etapas, com o resumo do personagem ao lado (veja "Construtor de Personagem" abaixo). A conferência das regras acontece antes de gravar, e o botão **Conferência** do cabeçalho diz se a ficha está dentro delas.
 - Itens da ficha podem ser arrastados para a barra de macros.
+- **Sedes** (Expansão Avengers): a base da equipe é um tipo de personagem próprio, com traços, tags, equipe, intervalo e dano (veja "Sedes" abaixo).
+- **Ferramentas do Narrador** (Expansão Avengers, cap. 8): **Pontos de Trama Sinistra**, **Capangas** e **Grande Luta** numa janela que só o Narrador abre, e a ação **Desarmar** na ficha de todos (veja as seções abaixo).
 - **Visual escuro**: janela cinza-azulada, painéis com etiqueta vermelha inclinada, abas inclinadas, Rank em vermelho, Karma em amarelo e barras de Saúde (vermelha) e Foco (azul). Vale para as fichas de personagem, NPC, itens e para as janelas do Construtor de Personagem e da manobra de equipe. No cabeçalho ficam as **Ações rápidas**: abrir a manobra de equipe, recuperar Saúde, recuperar Foco, descansar e dormir.
 - **Acessibilidade**: todo campo tem nome para leitor de tela (clicar no rótulo foca o campo), as imagens têm texto alternativo, e as abas e os botões em forma de link (editar, apagar, rolar) entram na ordem do Tab e respondem a Enter e Espaço.
 
@@ -42,7 +44,7 @@ Personagens novos já nascem no modo automático (a caixa **Calcular Saúde, Foc
 - **Velocidades pelos poderes**: **Speed Run** (Corrida x Patamar; fora de combate x3, nível 2 x50), **Speed Swim**, **Flight** (Voo = Patamar x Corrida; fora de combate x3, nível 2 x50), **Jump 1 a 3**, **Wallcrawling**, **Webgliding**, **Webslinging**, **Levitation** e os itens **Glider** e **Swingline** mudam as velocidades da ficha sozinhos; o Voo, o Planar, o Balanço e a Levitação aparecem quando o poder está na ficha. Poderes que afetam velocidade não se acumulam (regra do livro), então tudo parte da Corrida normal. A Velocidade de Voo não muda com o tamanho. O número entre parênteses é a velocidade fora de combate.
 - **Velocidades editáveis**: clique em qualquer velocidade e digite o valor que quiser (um poder temporário, uma armadura pesada, uma regra da mesa). A ficha guarda só a diferença para o valor calculado, então o ajuste continua valendo se a Agilidade, o Patamar ou os poderes mudarem. Para voltar ao automático, apague o campo. Poderes que só valem enquanto estão ligados (como Stilt Steps) não entram na conta: use o campo.
 
-Aba **Combate**: botões de **dano**, **cura**, **gastar Foco** (limite de 5 x Rank por vez, nunca abaixo de 1) e **gastar Karma**; **Recuperação** (gasta 1 de Karma, teste de Resiliência ou Vigilância NA 10, recupera dado Marvel x Rank, em dobro no Fantástico; se o personagem está inconsciente ou desmoralizado, um aliado pode pagar o Karma, veja "Karma" abaixo), **descanso** por horas e **restaurar tudo**. Saúde abaixo de 1 liga **Inconsciente**, no negativo igual ao máximo liga **Morto**; Foco em 0 liga **Desmoralizado** e no negativo igual ao máximo liga **Abalado** (e desligam sozinhas ao recuperar). Poderes com custo de Foco gastam o Foco ao serem usados.
+Aba **Combate**: botões de **dano**, **cura**, **gastar Foco** (limite de 5 x Rank por vez, nunca abaixo de 1) e **gastar Karma**; **Recuperação** (gasta 1 de Karma, teste de Resiliência ou Vigilância NA 10, recupera dado Marvel x Rank, em dobro no Fantástico; se o personagem está inconsciente ou desmoralizado, um aliado pode pagar o Karma, veja "Karma" abaixo), **descanso** por horas e **restaurar tudo**. Saúde abaixo de 1 liga **Inconsciente**, no negativo igual ao máximo liga **Morto**; Foco em 0 liga **Desmoralizado** e no negativo igual ao máximo liga **Abalado** (e desligam sozinhas ao recuperar). Poderes com custo de Foco gastam o Foco ao serem usados. Em **Ações especiais** fica o botão **Desarmar** (veja "Desarmar" abaixo); na ficha de NPC ele aparece logo abaixo dos atributos.
 
 Aba **Condições**: as 20 condições do livro ligam e desligam como efeitos de status (também pelo ícone do token). **Em Chamas**, **Sangrando** e **Corroendo** tiram 5 de Saúde no fim do turno (só quem é Narrador aplica, no combate do Foundry). **Atordoado** segue a regra nova das expansões (veja "Regras que as expansões mudaram" abaixo), não a do Livro Básico. As seis condições novas das expansões (veja "Condições novas" abaixo) trazem o texto do livro e, as que pedem teste, um botão que rola o atributo certo contra a NA do livro.
 
@@ -63,7 +65,11 @@ O botão no cabeçalho da ficha (**Criar personagem**, **Completar construção*
 7. **Dados Pessoais**: gênero, tamanho, altura, peso, olhos, cabelo, equipes e base (os campos do livro; os mesmos da aba Biografia; o nome real fica no passo 1).
 8. **Revisão**: mostra tudo o que vai mudar e as concessões das origens. **Nada é gravado antes de Concluir.** Estourar pontos, escolhas de poder ou de traço trava o botão; sobrar pontos ou escolhas deixa concluir (o que sobrou fica para outro dia, é só abrir o Construtor de novo).
 
-Fechar a janela (pelo X, pelo Esc ou por **Cancelar**) com escolhas que ainda não foram aplicadas **pergunta antes de descartar**; quando a janela se redesenha (mudar de passo, escolher algo), o foco do teclado volta ao mesmo botão ou campo.
+**Passo a passo guiado**: cada passo abre com uma linha que diz o que falta nele ("Faltam 2 escolhas de poder", "Pontos de atributo acima do limite: 1", "Passo completo"). A lista de passos marca os completos e põe uma exclamação no passo que passou de um limite, mesmo quando você está em outro. O botão **Próximo** diz para onde vai ("Próximo: Ocupação"). Nas listas de origens, ocupações, traços e tags, cada item mostra o começo da descrição e o que ajuda a escolher (exemplos, Rank mínimo, limitação ou restrição); o ícone de informação ao lado mostra a descrição maior.
+
+**Rascunho**: fechar a janela pelo X ou pelo Esc com escolhas que ainda não foram aplicadas **guarda o rascunho** neste navegador (um por personagem, até 30 personagens), e a próxima abertura do Construtor continua de onde parou. Uma escolha guardada cujo item não existe mais (ou que a ficha já tem) sai, com um aviso. **Cancelar** pergunta antes de descartar e apaga o rascunho. Quando a janela se redesenha (mudar de passo, escolher algo), o foco do teclado volta ao mesmo botão ou campo.
+
+**Abrir ao criar**: criar um personagem novo (Rank 1, sem itens e com os atributos em 0) abre o Construtor sozinho para quem o criou. Desligue em Configurações do Jogo > **Abrir o Construtor ao criar um personagem** (cada usuário escolhe no próprio navegador).
 
 Ao concluir, o sistema grava o nome, o Rank, o conceito, os atributos e os dados pessoais, cria os itens na ficha (origem e ocupação trazem o que concedem, como ao soltar na ficha) e anota no **Histórico**.
 
@@ -104,10 +110,13 @@ Segue o Livro Básico (Combate, Manobras de equipe). O botão com o ícone de gr
 2. **Entrar**: cada jogador abre o cartão, escolhe um personagem dele em **Entrar com** e aperta **Entrar**. A janela mostra Rank, Foco, Karma e o que cada membro paga; o **X** tira um membro (o dono tira o próprio personagem, e quem chamou a equipe tira qualquer um).
 3. **Ativar**: com pelo menos 2 membros que consigam pagar e o nível dentro do que o **Rank médio** permite (1-2 nível 1, 3-4 nível 2, 5-6 nível 3), quem chamou a equipe (ou o Narrador) aperta **Ativar manobra**. Cada membro paga o Foco do nível (5, 10 ou 15); quem não consegue (Foco baixo demais ou acima de 5 x Rank) gasta **1 de Karma**; quem não consegue nenhum dos dois fica de fora e não recebe os benefícios. Se a cobrança falhar no meio (a ficha de um membro foi apagada, por exemplo), o que já foi cobrado **volta** (com uma linha no Histórico) e a manobra não ativa.
 
-Depois da ativação o chat mostra o efeito do nível:
+**O que muda em status**: a janela (desde o rascunho) e os cartões do chat mostram, para cada manobra (as nove padrão e as 45 por equipe), o que ela muda em quem participa e paga: uma etiqueta (Edge, Rolar de novo, Redução de Dano, Ação extra, Aliado...), para quem vale (cada membro que pagou, um membro, os oponentes ou a cena), quanto dura (a rodada, a batalha, cerca de uma hora, até o fim da aventura ou na hora) e o custo por membro. É o que justifica o Foco (ou o Karma) de cada um.
+
+Depois da ativação:
 
 - **Defensiva**: o sistema põe na ficha de quem pagou um efeito de uma rodada com **Redução de Dano de Saúde** 2, 4 ou 8. Ele não soma com outra Redução de Dano (vale a maior) e sai sozinho quando a rodada passa ou o combate acaba.
-- **Ofensiva e Reagrupar**: só o cartão do chat com o texto do efeito (vantagem, rolar de novo, Fantástico; desvantagem contra a equipe, recuperação, curar um caído). O sistema **não aplica** esses efeitos nas rolagens: o Narrador e os jogadores lembram.
+- **O que dura a rodada ou a batalha** e vale para os membros (ou contra quem age contra eles), como o Edge da ofensiva ou o Trouble contra a equipe do reagrupar, vira um **efeito na ficha** de cada membro que pagou, com a descrição, e sai quando a rodada passa ou o combate acaba. Esses efeitos descrevem: o sistema **não aplica** o Edge, o rolar de novo nem o Trouble nas rolagens (use os botões do cartão).
+- **O resto** (um aliado que entra na cena, fuga, recuperação, avanço...) fica só no cartão do chat: a mesa aplica.
 
 **Uma manobra por batalha**: quem pagou fica travado até o combate acabar (a trava mora no combate), e a janela mostra "Já usou nesta batalha". Sem combate ativo a manobra ainda funciona, mas a trava e o fim do efeito não funcionam sozinhos (o cartão avisa).
 
@@ -160,6 +169,54 @@ Segue a Expansão Avengers. O tipo de item **Item icônico** guarda a **origem**
 - **Origem e traço grátis:** a origem do item ocupa um lugar de origem se o personagem ainda não tem a mesma, uma versão específica dela ou (no caso de Special Training) qualquer outra; o traço **Tech Reliance** ou **Magic Item Reliance** vem de graça e não gasta escolha de traço.
 - **Na ficha:** a aba **Equipamento** tem a lista **Itens icônicos** com o valor, o custo e a posse de cada um. Clicar no nome mostra o item no chat. Um **equipamento** do conteúdo importado que traz origem, poderes e restrições no formato do livro ganha o botão de varinha **Converter em item icônico** (o equipamento sai da ficha e o item icônico entra; os que só dizem "Veja X" usam os poderes do item citado). Fora de uma ficha a conversão não apaga o original.
 - O poder antigo **Iconic Item: nome** de um item que já está na ficha como item icônico não é contado duas vezes.
+
+### Sedes
+
+Segue a Expansão Avengers. O tipo de personagem **Sede** tem ficha própria, com quatro abas: **Traços e tags**, **Equipe**, **Intervalo** e **Dano e notas**.
+
+- **Traços e tags**: os 18 traços do livro (Arsenal, Biblioteca, Cozinha, Enfermaria, Medidas de Segurança...) e as 18 tags (Aconchegante, Localização Secreta, Móvel...). Cabem **3 traços por Rank da equipe**; as Medidas de Segurança podem ser escolhidas até 3 vezes, e cada vez conta um traço. As tags não têm limite, mas as que o livro proíbe juntas ficam bloqueadas na lista. Cada traço e cada tag aceitam uma anotação (para um traço único que o livro não traz, escolha o mais parecido e descreva a diferença).
+- **Sedes do livro**: um clique aplica uma das seis sedes da expansão (Avengers Academy, Avengers Mansion, Avengers Tower, Champions Mobile Bunker, Helicarrier e West Coast Avengers Compound). Troca os traços, as tags, o financiamento e o Rank da equipe (que fica anotado); a equipe, o dano e os textos continuam.
+- **Equipe**: arraste personagens para a ficha ou escolha na lista. O **Rank da equipe** é a média dos Ranks dos membros (só os 6 maiores contam), arredondada para cima; dá para anotar outro. A aba guarda o financiamento (tipo e quem paga) e avisa quando nenhum membro tem a tag Rich, Patron ou Powerful (a sede vira ocupação irregular).
+- **Intervalo**: o Narrador começa o intervalo na ficha da sede. Cada membro escolhe **uma** atividade de um traço que a sede tem e paga **1 de Karma**; o dono do personagem escolhe (para isso, dê aos jogadores permissão de **Observador** na sede) e o Narrador pode escolher por qualquer membro. O ganho vai para a ficha do personagem, como efeito, e dura até o próximo intervalo:
+  - **Edge grátis** nos primeiros testes de um atributo na próxima missão (Cozinha, Biblioteca, Estande de Tiro, Sala de Recreação, Sala de Situação; o Centro de Treinamento, nos ataques). Quantos testes sai de 1d6; o cartão da rolagem lembra do Edge (aplique no botão) e o contador cai a cada teste;
+  - **cura de descanso e de sono em dobro**: Saúde pela Enfermaria e Foco pelo Consultório de Terapia;
+  - **reforço das Medidas de Segurança**: +2 no TN por personagem que reforça;
+  - as outras atividades ficam como nota no cartão do chat.
+
+  Com prisioneiros nas celas e ninguém vigiando, o cartão avisa do teste de fuga (TN 20). O Narrador encerra o intervalo.
+- **Medidas de Segurança**: o TN para vencê-las é 15 na primeira escolha, +2 a cada escolha a mais e +2 por personagem que reforçou no intervalo, no máximo 25.
+- **Dano**: conta em rodadas de batalha com super-poderes. A sede fica seriamente danificada com uma rodada por traço e é destruída com o dobro; reparar leva uma semana por rodada. Sede destruída não faz intervalo.
+- **Conferência**: a ficha avisa o que foge do livro: traços acima do permitido, tags que não convivem, Localização Isolada sem Doca, Garagem, Hangar ou Teleporte, sede Móvel (o Narrador monta o perfil de veículo dela), prisioneiros sem Celas de Contenção e falta de financiamento.
+
+### Desarmar
+
+Segue a regra das expansões (Spider-Verse e Avengers), que substitui a de atacar um objeto que outro personagem segura. O botão **Desarmar** (aba **Combate**, em **Ações especiais**, e na ficha de NPC) abre uma janela com o atributo do ataque (**Melee** ou **Agility**) e cinco perguntas: se você já agarrou o alvo (o Trouble some), se outro personagem o agarrou (mais um Trouble), se o item é icônico (não se destrói), se é uma arma montada ou se está preso ao corpo do alvo (nesses dois casos a ação não vale e o sistema avisa sem rolar).
+
+O cartão da rolagem lembra quantos Troubles usar (nos botões do cartão) e, com o alvo marcado (tecla T), diz o que acontece em cada um: errou, o alvo larga o item numa casa vizinha ou, no **Fantástico**, o item é destruído; no Fantástico corpo a corpo você pode pegá-lo em vez de destruí-lo; um item icônico só cai. Sem alvo marcado, o cartão diz o que acontece se acertar. Pegar e preparar de novo um item largado pede uma ação. O Desarmar não tem botão de dano.
+
+### Ferramentas do Narrador
+
+Segue a Expansão Avengers (cap. 8). O botão **Ferramentas do Narrador**, no topo da aba **Personagens**, só aparece para o Narrador e abre uma janela com três abas.
+
+**Trama Sinistra**: vilões (personagens com a tag **Villainous**) ganham até **1 ponto por Rank**. A aba lista os vilões, mostra os pontos com os botões − e +, **Encher (1 por Rank)** e o nome da **equipe de vilões**: vilões com o mesmo nome de equipe juntam os pontos (há uma caixa para gastar só os do próprio vilão). Um vilão inconsciente não gasta nem deixa a equipe gastar. A ficha de NPC (e a de personagem com a tag) tem o mesmo painel, que só o Narrador vê, com o botão **Gastar pontos…**; um NPC sem a tag mostra o botão **Marcar como vilão**. Os efeitos da tabela do livro, com o custo:
+
+- **Trouble no oponente** (1): o herói escolhido fica com um efeito de uma rodada e as rolagens dele lembram do Trouble no cartão (sem herói escolhido, o cartão só avisa);
+- **Edge em todas as ações** (2): efeito de uma rodada no vilão; as rolagens dele lembram do Edge;
+- **Reação extra** e **Ação padrão extra** (2 cada): só o cartão do chat; o Narrador age;
+- **Recuperação grátis** (2): teste de recuperação sem pagar Karma e a condição escolhida desliga;
+- **Dado Marvel vira M** (3): a próxima rolagem do vilão já sai com o M (o cartão avisa); gasto durante um combate e não usado, o efeito sai quando o combate acaba;
+- **Saúde ou Foco cheios** (4) e **tudo de volta** (6: Saúde e Foco cheios e todas as condições desligadas).
+
+Cada gasto desconta os pontos (do vilão e, se faltar, dos colegas de equipe), aplica o efeito e manda um cartão com quem pagou e quanto sobra.
+
+**Capangas**: um formulário com nome, Rank (1 a 3), o Rank do chefe (o capanga fica abaixo dele), os atributos (o botão **Padrão do livro** põe todos iguais ao Rank e Logic 0) e os traços, poderes e tags, um por linha. O resumo confere na hora as regras do livro (atributos somando 5 × Rank, um traço e um poder por Rank) e mostra a Saúde e o Foco pelo multiplicador da mesa. **Criar capanga** faz o NPC; os traços, poderes e tags que existem no mundo com o mesmo nome entram completos, e os outros entram só com o nome, para completar na ficha.
+
+**Grande Luta**:
+
+- **Grupos**: escolha um NPC e quantos são iguais a ele; o sistema cria um personagem "Nome (xN)" com a Saúde e o Foco de todos somados e o token ligado à ficha (todos os tokens do grupo são o mesmo personagem). A aba mostra quantos ainda estão de pé (a Saúde do grupo dividida pela de um integrante) e quanto sobrou ao ferido; quando um integrante cai, o Foco do grupo baixa para o que os que ficaram têm.
+- **Iniciativa por lado**: marque os heróis e os adversários (os grupos e os NPCs com token na cena) e aperte **Começar**. Cada lado rola uma vez com o melhor modificador de iniciativa dele, o maior total começa (empate: os heróis) e não há rodada bônus. Depois, **Passar a vez**, **Trocar quem começa** e **Encerrar a luta**; cada passo vai para o chat.
+- **Ataque dos heróis**: digite o dano de um alvo (o do cartão de dano, com o token do grupo marcado, já com a Redução de Dano dele) e quantos alvos o ataque pode atingir. Um ou dois alvos valem como um só; mais de dois atingem o grupo até o máximo do ataque, 10 ou os que estão de pé.
+- **Vez do grupo**: escolha o atributo, o Foco que cada um paga e quantos atacam. O sistema cobra o Foco do grupo, reparte os ataques entre os heróis por igual (os que sobram vão para os de Rank mais alto; no mesmo Rank, sorteio) e rola **uma vez** com +1 para cada atacante a mais contra o herói mais visado. O cartão confere a Defesa de cada herói atacado, e o botão de dano vai para os heróis que a rolagem acertou (com um token marcado, vale o marcado).
 
 ## Conteúdo (poderes, traços, origens...)
 

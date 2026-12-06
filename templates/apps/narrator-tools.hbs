@@ -1,0 +1,245 @@
+{{!-- Ferramentas do Narrador: Trama Sinistra, Capangas e Grande Luta (Vingadores, capítulo 8) --}}
+<div class="mm-nt">
+  <nav class="mm-nt-tabs" role="tablist" aria-label="{{localize 'MARVEL_MULTIVERSE.NarratorTools.title'}}">
+    {{#each tabs as |tab|}}
+      <button type="button" role="tab" class="mm-nt-tab{{#if tab.active}} -active{{/if}}" data-action="tab" data-tab="{{tab.id}}" aria-selected="{{#if tab.active}}true{{else}}false{{/if}}"><i class="{{tab.icon}}"></i> {{tab.label}}</button>
+    {{/each}}
+  </nav>
+
+  <div class="mm-nt-scroll">
+  {{#if isPlot}}
+    <section class="mm-nt-panel mm-nt-plot">
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.intro"}}</p>
+      {{#if plot.selected}}
+        <div class="mm-nt-row">
+          <label for="mm-nt-villain">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.villain"}}</label>
+          <select id="mm-nt-villain" name="plot.villain">
+            {{#each plot.villains as |v|}}<option value="{{v.id}}" {{#if v.selected}}selected{{/if}}>{{v.label}}</option>{{/each}}
+          </select>
+          <button type="button" data-action="openSheet" data-actor-id="{{plot.selected.id}}"><i class="fa-solid fa-id-card"></i> {{localize "MARVEL_MULTIVERSE.NarratorTools.openSheet"}}</button>
+        </div>
+
+        <div class="mm-nt-box mm-nt-villain">
+          <div class="mm-nt-points">
+            <span class="mm-nt-label">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.points"}}</span>
+            <button type="button" class="mm-nt-step" data-action="plotStep" data-step="-1" aria-label="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepDown'}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepDown'}}" {{#unless plot.canDown}}disabled{{/unless}}><i class="fa-solid fa-minus"></i></button>
+            <span class="mm-nt-points-value"><strong>{{plot.selected.points}}</strong> / {{plot.selected.max}}</span>
+            <button type="button" class="mm-nt-step" data-action="plotStep" data-step="1" aria-label="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepUp'}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.stepUp'}}" {{#unless plot.canUp}}disabled{{/unless}}><i class="fa-solid fa-plus"></i></button>
+            <button type="button" data-action="plotFill" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.fillHint'}}" {{#unless plot.canUp}}disabled{{/unless}}><i class="fa-solid fa-fill-drip"></i> {{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.fill"}}</button>
+          </div>
+          <div class="mm-nt-row">
+            <label for="mm-nt-team">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.team"}}</label>
+            <input type="text" id="mm-nt-team" name="plot.team" value="{{plot.selected.team}}" placeholder="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Sheet.teamPlaceholder'}}"/>
+          </div>
+          <p class="mm-note">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.teamHint"}}</p>
+          {{#if plot.mates.length}}
+            <p class="mm-nt-mates">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.mates"}}: {{plot.matesText}}</p>
+            <label class="mm-check">
+              <input type="checkbox" name="plot.pooled" {{checked plot.pooled}}/>
+              <span>{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.pooled"}}</span>
+            </label>
+          {{/if}}
+          {{#unless plot.selected.able}}<p class="mm-note mm-nt-warn">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.down"}}</p>{{/unless}}
+          <p class="mm-nt-available">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.available"}}: <strong>{{plot.available}}</strong></p>
+        </div>
+
+        <div class="mm-nt-box mm-nt-choices">
+          <div class="mm-nt-row">
+            <label for="mm-nt-target">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.target"}}</label>
+            <select id="mm-nt-target" name="plot.target">
+              <option value="">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.targetNone"}}</option>
+              {{#each plot.targets as |t|}}<option value="{{t.id}}" {{#if t.selected}}selected{{/if}}>{{t.name}}</option>{{/each}}
+            </select>
+          </div>
+          <div class="mm-nt-row">
+            <label for="mm-nt-pool">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.pool"}}</label>
+            <select id="mm-nt-pool" name="plot.pool">
+              {{#each plot.pools as |p|}}<option value="{{p.key}}" {{#if p.selected}}selected{{/if}}>{{p.label}}</option>{{/each}}
+            </select>
+          </div>
+          <div class="mm-nt-row">
+            <label for="mm-nt-condition">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.condition"}}</label>
+            <select id="mm-nt-condition" name="plot.condition">
+              <option value="">{{#if plot.conditions.length}}{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.conditionNone"}}{{else}}{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.conditionEmpty"}}{{/if}}</option>
+              {{#each plot.conditions as |c|}}<option value="{{c.id}}" {{#if c.selected}}selected{{/if}}>{{c.label}}</option>{{/each}}
+            </select>
+          </div>
+        </div>
+
+        <ol class="mm-nt-effects">
+          {{#each plot.effects as |e|}}
+            <li class="mm-nt-effect{{#unless e.affordable}} -off{{/unless}}">
+              <span class="mm-nt-cost" data-tooltip="{{localize 'MARVEL_MULTIVERSE.SinisterPlot.Tool.cost'}}">{{e.cost}}</span>
+              <div class="mm-nt-effect-text">
+                <b>{{e.name}}</b>
+                <span>{{e.text}}</span>
+                {{#if e.uses}}<small>{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.usesLabel"}}: {{e.uses}}</small>{{/if}}
+              </div>
+              <button type="button" data-action="plotSpend" data-effect="{{e.id}}" {{#unless e.affordable}}disabled{{/unless}}>{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.spend"}}</button>
+            </li>
+          {{/each}}
+        </ol>
+      {{else}}
+        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.noVillains"}}</p>
+      {{/if}}
+
+      {{#if plot.hasCandidates}}
+        <div class="mm-nt-box">
+          <div class="mm-nt-row">
+            <label for="mm-nt-mark">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.mark"}}</label>
+            <select id="mm-nt-mark" name="plot.mark">
+              {{#each plot.candidates as |c|}}<option value="{{c.id}}">{{c.name}}</option>{{/each}}
+            </select>
+            <button type="button" data-action="plotTag"><i class="fa-solid fa-skull"></i> {{localize "MARVEL_MULTIVERSE.SinisterPlot.Sheet.addTag"}}</button>
+          </div>
+          <p class="mm-note">{{localize "MARVEL_MULTIVERSE.SinisterPlot.Tool.markHint"}}</p>
+        </div>
+      {{/if}}
+    </section>
+  {{/if}}
+
+  {{#if isHenchmen}}
+    <section class="mm-nt-panel mm-nt-hench">
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Henchmen.intro"}}</p>
+      <div class="mm-nt-grid">
+        <label for="mm-nt-hname">{{localize "MARVEL_MULTIVERSE.Henchmen.name"}}</label>
+        <input type="text" id="mm-nt-hname" name="hench.name" value="{{henchman.draft.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Henchmen.namePlaceholder'}}"/>
+        <label for="mm-nt-hrank">{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}}</label>
+        <select id="mm-nt-hrank" name="hench.rank">
+          {{#each henchman.rankOptions as |r|}}<option value="{{r.value}}" {{#if r.selected}}selected{{/if}}>{{r.value}}</option>{{/each}}
+        </select>
+        <label for="mm-nt-hboss">{{localize "MARVEL_MULTIVERSE.Henchmen.bossRank"}}</label>
+        <input type="number" id="mm-nt-hboss" name="hench.bossRank" value="{{henchman.draft.bossRank}}" min="0" max="6"/>
+      </div>
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Henchmen.rankHint"}}</p>
+
+      <fieldset class="mm-nt-abilities">
+        <legend>{{localize "MARVEL_MULTIVERSE.Henchmen.abilities"}}</legend>
+        {{#each henchman.abilities as |a|}}
+          <label class="mm-nt-ability" for="mm-nt-h-{{a.key}}"><span>{{a.label}}</span></label>
+          <input type="number" id="mm-nt-h-{{a.key}}" name="hench.abilities.{{a.key}}" value="{{a.value}}" min="-3" max="9"/>
+        {{/each}}
+        <button type="button" class="mm-nt-wide" data-action="henchDefaults" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Henchmen.defaultsHint'}}"><i class="fa-solid fa-rotate-left"></i> {{localize "MARVEL_MULTIVERSE.Henchmen.defaults"}}</button>
+      </fieldset>
+
+      <div class="mm-nt-lists">
+        <label for="mm-nt-htraits">{{localize "MARVEL_MULTIVERSE.Henchmen.traits"}}</label>
+        <textarea id="mm-nt-htraits" name="hench.traits" rows="2" placeholder="{{localize 'MARVEL_MULTIVERSE.Henchmen.listPlaceholder'}}">{{henchman.draft.traits}}</textarea>
+        <label for="mm-nt-hpowers">{{localize "MARVEL_MULTIVERSE.Henchmen.powers"}}</label>
+        <textarea id="mm-nt-hpowers" name="hench.powers" rows="2" placeholder="{{localize 'MARVEL_MULTIVERSE.Henchmen.listPlaceholder'}}">{{henchman.draft.powers}}</textarea>
+        <label for="mm-nt-htags">{{localize "MARVEL_MULTIVERSE.Henchmen.tags"}}</label>
+        <textarea id="mm-nt-htags" name="hench.tags" rows="2" placeholder="{{localize 'MARVEL_MULTIVERSE.Henchmen.listPlaceholder'}}">{{henchman.draft.tags}}</textarea>
+      </div>
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.Henchmen.listHint"}}</p>
+
+      <div class="mm-nt-box mm-nt-summary" aria-live="polite">{{{henchman.summaryHtml}}}</div>
+      <button type="button" class="mm-nt-primary" data-action="henchCreate"><i class="fa-solid fa-user-plus"></i> {{localize "MARVEL_MULTIVERSE.Henchmen.create"}}</button>
+    </section>
+  {{/if}}
+
+  {{#if isFight}}
+    <section class="mm-nt-panel mm-nt-fight">
+      <details class="mm-nt-rules">
+        <summary>{{localize "MARVEL_MULTIVERSE.BigFight.Rules.title"}}</summary>
+        <ul>{{#each fight.rules as |rule|}}<li>{{rule}}</li>{{/each}}</ul>
+      </details>
+
+      <div class="mm-nt-box mm-nt-status{{#if fight.active}} -active{{/if}}">
+        <p class="mm-nt-status-line"><i class="fa-solid fa-flag-checkered"></i> {{fight.status}}</p>
+        {{#if fight.initiative}}<p class="mm-note">{{fight.initiative}}</p>{{/if}}
+        {{#if fight.active}}
+          {{#if fight.fighting}}
+            <p class="mm-note">{{localize "MARVEL_MULTIVERSE.BigFight.Side.heroes"}}: {{fight.fighting.heroes}}</p>
+            <p class="mm-note">{{localize "MARVEL_MULTIVERSE.BigFight.Side.foes"}}: {{fight.fighting.foes}}</p>
+          {{/if}}
+          <div class="mm-nt-buttons">
+            <button type="button" data-action="fightNext"><i class="fa-solid fa-forward"></i> {{localize "MARVEL_MULTIVERSE.BigFight.next"}}</button>
+            <button type="button" data-action="fightSwap" data-tooltip="{{localize 'MARVEL_MULTIVERSE.BigFight.swapHint'}}"><i class="fa-solid fa-right-left"></i> {{localize "MARVEL_MULTIVERSE.BigFight.swap"}}</button>
+            <button type="button" data-action="fightEnd"><i class="fa-solid fa-flag"></i> {{localize "MARVEL_MULTIVERSE.BigFight.end"}}</button>
+          </div>
+        {{else}}
+          <fieldset class="mm-nt-sides">
+            <legend>{{localize "MARVEL_MULTIVERSE.BigFight.Side.heroes"}}</legend>
+            {{#each fight.heroes as |h|}}
+              <label class="mm-check"><input type="checkbox" name="fight.hero" value="{{h.id}}" {{checked h.checked}}/> <span>{{h.name}}</span></label>
+            {{else}}
+              <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.BigFight.noHeroes"}}</p>
+            {{/each}}
+          </fieldset>
+          <fieldset class="mm-nt-sides">
+            <legend>{{localize "MARVEL_MULTIVERSE.BigFight.Side.foes"}}</legend>
+            {{#each fight.foes as |f|}}
+              <label class="mm-check"><input type="checkbox" name="fight.foe" value="{{f.id}}" {{checked f.checked}}/> <span>{{f.name}}</span></label>
+            {{else}}
+              <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.BigFight.noFoes"}}</p>
+            {{/each}}
+          </fieldset>
+          <button type="button" class="mm-nt-primary" data-action="fightStart"><i class="fa-solid fa-dice"></i> {{localize "MARVEL_MULTIVERSE.BigFight.start"}}</button>
+        {{/if}}
+      </div>
+
+      <h3 class="mm-nt-heading">{{localize "MARVEL_MULTIVERSE.BigFight.Group.title"}}</h3>
+      {{#if fight.hasSources}}
+        <div class="mm-nt-box mm-nt-newgroup">
+          <div class="mm-nt-row">
+            <label for="mm-nt-source">{{localize "MARVEL_MULTIVERSE.BigFight.Group.source"}}</label>
+            <select id="mm-nt-source" name="fight.source">
+              {{#each fight.sources as |s|}}<option value="{{s.id}}" {{#if s.selected}}selected{{/if}}>{{s.name}}</option>{{/each}}
+            </select>
+          </div>
+          <div class="mm-nt-row">
+            <label for="mm-nt-count">{{localize "MARVEL_MULTIVERSE.BigFight.Group.count"}}</label>
+            <input type="number" id="mm-nt-count" name="fight.count" value="6" min="2" max="99"/>
+            <label for="mm-nt-gname">{{localize "MARVEL_MULTIVERSE.BigFight.Group.name"}}</label>
+            <input type="text" id="mm-nt-gname" name="fight.groupName" placeholder="{{localize 'MARVEL_MULTIVERSE.BigFight.Group.namePlaceholder'}}"/>
+          </div>
+          <button type="button" data-action="groupCreate"><i class="fa-solid fa-people-group"></i> {{localize "MARVEL_MULTIVERSE.BigFight.Group.create"}}</button>
+          <p class="mm-note">{{localize "MARVEL_MULTIVERSE.BigFight.Group.createHint"}}</p>
+        </div>
+      {{else}}
+        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.BigFight.Group.noSources"}}</p>
+      {{/if}}
+
+      {{#each fight.groups as |g|}}
+        <article class="mm-nt-box mm-nt-group{{#if g.down}} -down{{/if}}" data-group-id="{{g.id}}">
+          <header class="mm-nt-group-head">
+            <h4>{{g.name}}</h4>
+            <button type="button" data-action="openSheet" data-actor-id="{{g.id}}"><i class="fa-solid fa-id-card"></i> {{localize "MARVEL_MULTIVERSE.NarratorTools.openSheet"}}</button>
+          </header>
+          <p class="mm-nt-group-stats">
+            <span><i class="fa-solid fa-users"></i> {{g.membersText}}</span>
+            <span><i class="fa-solid fa-heart"></i> {{localize "MARVEL_MULTIVERSE.Resource.health"}} {{g.healthText}}</span>
+            <span><i class="fa-solid fa-brain"></i> {{localize "MARVEL_MULTIVERSE.Resource.focus"}} {{g.focusText}}</span>
+          </p>
+          <p class="mm-note">{{g.eachText}}{{#if g.partialText}} · {{g.partialText}}{{/if}}</p>
+          {{#unless g.down}}
+            <div class="mm-nt-group-actions">
+              <div class="mm-nt-act">
+                <h5>{{localize "MARVEL_MULTIVERSE.BigFight.Area.title"}}</h5>
+                <label for="mm-nt-dmg-{{g.id}}">{{localize "MARVEL_MULTIVERSE.BigFight.Area.damage"}}</label>
+                <input type="number" id="mm-nt-dmg-{{g.id}}" name="area.damage" min="0"/>
+                <label for="mm-nt-tgt-{{g.id}}">{{localize "MARVEL_MULTIVERSE.BigFight.Area.targets"}}</label>
+                <input type="number" id="mm-nt-tgt-{{g.id}}" name="area.targets" min="1" max="99" value="1"/>
+                <button type="button" data-action="groupArea"><i class="fa-solid fa-burst"></i> {{localize "MARVEL_MULTIVERSE.BigFight.Area.apply"}}</button>
+              </div>
+              <div class="mm-nt-act">
+                <h5>{{localize "MARVEL_MULTIVERSE.BigFight.Attack.title"}}</h5>
+                <label for="mm-nt-abl-{{g.id}}">{{localize "MARVEL_MULTIVERSE.BigFight.Attack.ability"}}</label>
+                <select id="mm-nt-abl-{{g.id}}" name="attack.ability">
+                  {{#each @root.fight.abilities as |a|}}<option value="{{a.key}}">{{a.label}}</option>{{/each}}
+                </select>
+                <label for="mm-nt-cost-{{g.id}}">{{localize "MARVEL_MULTIVERSE.BigFight.Attack.cost"}}</label>
+                <input type="number" id="mm-nt-cost-{{g.id}}" name="attack.cost" min="0" value="0"/>
+                <label for="mm-nt-atk-{{g.id}}">{{localize "MARVEL_MULTIVERSE.BigFight.Attack.attackers"}}</label>
+                <input type="number" id="mm-nt-atk-{{g.id}}" name="attack.attackers" min="1" max="{{g.members}}" value="{{g.members}}"/>
+                <button type="button" data-action="groupAttack"><i class="fa-solid fa-hand-fist"></i> {{localize "MARVEL_MULTIVERSE.BigFight.Attack.roll"}}</button>
+              </div>
+            </div>
+          {{/unless}}
+        </article>
+      {{/each}}
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.BigFight.Attack.hint"}}</p>
+    </section>
+  {{/if}}
+  </div>
+</div>

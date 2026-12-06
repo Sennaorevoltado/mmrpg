@@ -1,0 +1,323 @@
+<form class="{{cssClass}} {{actor.type}} mm-hq flexcol" autocomplete="off">
+  {{!-- Cabeçalho: retrato, nome, lugar e os três números que importam (Rank da equipe, traços e dano) --}}
+  <header class="sheet-header mm-hq-header">
+    <div class="mm-hq-portrait">
+      <img src="{{actor.img}}" data-edit="img" title="{{actor.name}}" alt="{{actor.name}}"/>
+    </div>
+    <div class="mm-hq-title">
+      <div class="mm-styled-field">
+        <label class="mm-styled-label -align-left" for="name"><span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.name"}}</span></label>
+        <div class="mm-styled-input">
+          <input id="name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.name'}}"/>
+        </div>
+      </div>
+      <div class="mm-styled-field">
+        <label class="mm-styled-label -align-left" for="system.location"><span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.location"}}</span></label>
+        <div class="mm-styled-input">
+          <input id="system.location" name="system.location" type="text" value="{{system.location}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.locationHint'}}"/>
+        </div>
+      </div>
+      <div class="mm-hq-stats">
+        <div class="mm-hq-stat" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.rankHint'}}">
+          <span class="mm-label">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rank"}}</span>
+          <b class="mm-hq-big">{{hq.rank.value}}</b>
+          <small>{{#if hq.rank.isManual}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rankManual"}}{{else}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rankAutoShort"}}{{/if}}</small>
+        </div>
+        <div class="mm-hq-stat -capacity -{{hq.capacity.tone}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.capacityHint'}}">
+          <span class="mm-label">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.traits"}}</span>
+          <b class="mm-hq-big">{{hq.capacity.used}} / {{hq.capacity.total}}</b>
+          <span class="mm-bar"><i style="width: {{hq.capacity.pct}}%"></i></span>
+        </div>
+        <div class="mm-hq-stat -status -{{hq.status.id}}" data-tooltip="{{hq.status.text}}">
+          <span class="mm-label">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.condition"}}</span>
+          <b class="mm-hq-big">{{hq.status.label}}</b>
+          <small>{{hq.damage.rounds}} / {{hq.damage.destroyed}}</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {{!-- Abas --}}
+  <nav class="sheet-tabs tabs mm-tabs -many" data-group="primary">
+    <div class="sheet-tabs-wrapper">
+      <a class="item" data-tab="traits">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.tabTraits"}}</a>
+      <a class="item" data-tab="team">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.tabTeam"}}</a>
+      <a class="item" data-tab="downtime">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.tabDowntime"}}</a>
+      <a class="item" data-tab="notes">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.tabNotes"}}</a>
+    </div>
+  </nav>
+
+  <section class="sheet-body">
+    {{!-- ================= Traços e tags ================= --}}
+    <div class="tab" data-group="primary" data-tab="traits">
+      {{!-- O que o livro diz que está errado ou merece atenção --}}
+      {{#if hq.problems.errors.length}}
+        <ul class="mm-hq-problems -error" role="alert">
+          {{#each hq.problems.errors as |problem|}}<li><i class="fas fa-circle-xmark"></i> {{problem.text}}</li>{{/each}}
+        </ul>
+      {{/if}}
+      {{#if hq.problems.warnings.length}}
+        <ul class="mm-hq-problems -warn">
+          {{#each hq.problems.warnings as |problem|}}<li><i class="fas fa-triangle-exclamation"></i> {{problem.text}}</li>{{/each}}
+        </ul>
+      {{/if}}
+
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.traitsTitle"}}</h3>
+        <div class="mm-styled-container-body">
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.traitsNote"}}</p>
+          {{#if hq.hasTraits}}
+            <ul class="mm-hq-list">
+              {{#each hq.traits as |trait|}}
+                <li class="mm-hq-item" data-trait="{{trait.id}}">
+                  <div class="mm-hq-item-main">
+                    <b class="mm-hq-item-name">{{trait.name}}{{#if trait.multi}} <span class="mm-hq-times">×{{trait.count}}</span>{{/if}}</b>
+                    {{#if trait.english}}<small class="mm-hq-english">{{trait.english}}</small>{{/if}}
+                    {{#if trait.security}}<span class="mm-hq-tn" data-tooltip="{{trait.security.tip}}">TN {{trait.security.now}}</span>{{/if}}
+                  </div>
+                  <p class="mm-hq-item-text">{{trait.text}}</p>
+                  {{#each trait.activities as |activity|}}
+                    <p class="mm-hq-item-activity"><span class="mm-chip -kind-{{activity.kind}}">{{activity.kindLabel}}</span> {{activity.text}}</p>
+                  {{/each}}
+                  <div class="mm-hq-item-tools">
+                    <input type="text" class="mm-hq-note-input" data-hq-trait-note="{{trait.id}}" value="{{trait.note}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.noteHint'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.note'}}: {{trait.name}}"/>
+                    {{#if trait.multi}}
+                      <button type="button" class="mm-hq-count" data-hq-action="trait-less" data-id="{{trait.id}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.less'}}: {{trait.name}}"><i class="fas fa-minus"></i></button>
+                      <button type="button" class="mm-hq-count" data-hq-action="trait-more" data-id="{{trait.id}}" {{#unless trait.canAdd}}disabled{{/unless}} aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.more'}}: {{trait.name}}"><i class="fas fa-plus"></i></button>
+                    {{/if}}
+                    <button type="button" class="mm-hq-remove" data-hq-action="trait-remove" data-id="{{trait.id}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.remove'}}: {{trait.name}}"><i class="fas fa-trash"></i></button>
+                  </div>
+                </li>
+              {{/each}}
+            </ul>
+          {{else}}
+            <p class="mm-hq-empty">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.noTraits"}}</p>
+          {{/if}}
+          <div class="mm-hq-add">
+            <select class="mm-hq-select" data-hq-select="trait" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.addTrait'}}">
+              {{#each hq.traitChoices as |choice|}}
+                <option value="{{choice.id}}" {{#if choice.disabled}}disabled{{/if}}>{{choice.name}} ({{choice.english}}){{#if choice.reason}} - {{choice.reason}}{{/if}}</option>
+              {{/each}}
+            </select>
+            <button type="button" data-hq-action="trait-add"><i class="fas fa-plus"></i> {{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.addTrait"}}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.tagsTitle"}}</h3>
+        <div class="mm-styled-container-body">
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.tagsNote"}}</p>
+          {{#if hq.hasTags}}
+            <ul class="mm-hq-list">
+              {{#each hq.tags as |tag|}}
+                <li class="mm-hq-item {{#if tag.clash}}-clash{{/if}}" data-tag="{{tag.id}}">
+                  <div class="mm-hq-item-main">
+                    <b class="mm-hq-item-name">{{tag.name}}</b>
+                    {{#if tag.english}}<small class="mm-hq-english">{{tag.english}}</small>{{/if}}
+                  </div>
+                  <p class="mm-hq-item-text">{{tag.text}}</p>
+                  <div class="mm-hq-item-tools">
+                    {{#if tag.hasNote}}
+                      <input type="text" class="mm-hq-note-input" data-hq-tag-note="{{tag.id}}" value="{{tag.note}}" placeholder="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.noteHint'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.note'}}: {{tag.name}}"/>
+                    {{/if}}
+                    <button type="button" class="mm-hq-remove" data-hq-action="tag-remove" data-id="{{tag.id}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.remove'}}: {{tag.name}}"><i class="fas fa-trash"></i></button>
+                  </div>
+                </li>
+              {{/each}}
+            </ul>
+          {{else}}
+            <p class="mm-hq-empty">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.noTags"}}</p>
+          {{/if}}
+          <div class="mm-hq-add">
+            <select class="mm-hq-select" data-hq-select="tag" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.addTag'}}">
+              {{#each hq.tagChoices as |choice|}}
+                <option value="{{choice.id}}" {{#if choice.disabled}}disabled{{/if}}>{{choice.name}} ({{choice.english}}){{#if choice.reason}} - {{choice.reason}}{{/if}}</option>
+              {{/each}}
+            </select>
+            <button type="button" data-hq-action="tag-add"><i class="fas fa-plus"></i> {{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.addTag"}}</button>
+          </div>
+        </div>
+      </div>
+
+      {{!-- As seis sedes do livro --}}
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.profilesTitle"}}</h3>
+        <div class="mm-styled-container-body">
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.profilesNote"}}</p>
+          <div class="mm-hq-add">
+            <select class="mm-hq-select" data-hq-select="profile" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.profilesTitle'}}">
+              {{#each hq.profiles as |profile|}}
+                <option value="{{profile.id}}">{{profile.name}} - {{profile.summary}}</option>
+              {{/each}}
+            </select>
+            <button type="button" data-hq-action="profile-apply"><i class="fas fa-building"></i> {{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.profileApply"}}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{!-- ================= Equipe ================= --}}
+    <div class="tab" data-group="primary" data-tab="team">
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.membersTitle"}}</h3>
+        <div class="mm-styled-container-body">
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.membersNote"}}</p>
+          {{#if hq.hasMembers}}
+            <ul class="mm-hq-list -members">
+              {{#each hq.members as |member|}}
+                <li class="mm-hq-member {{#if member.missing}}-missing{{/if}}" data-member="{{member.uuid}}">
+                  <img src="{{member.img}}" alt="" width="32" height="32"/>
+                  <span class="mm-hq-member-name">{{member.name}}</span>
+                  {{#unless member.missing}}<span class="mm-hq-member-rank">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rankShort"}} {{member.rank}}</span>{{else}}<span class="mm-hq-member-rank">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.missing"}}</span>{{/unless}}
+                  <button type="button" class="mm-hq-remove" data-hq-action="member-remove" data-id="{{member.uuid}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.remove'}}: {{member.name}}"><i class="fas fa-user-minus"></i></button>
+                </li>
+              {{/each}}
+            </ul>
+          {{else}}
+            <p class="mm-hq-empty">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.noMembers"}}</p>
+          {{/if}}
+          <div class="mm-hq-add">
+            <select class="mm-hq-select" data-hq-select="member" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.addMember'}}">
+              {{#each hq.memberChoices as |choice|}}
+                <option value="{{choice.uuid}}">{{choice.name}} ({{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rankShort"}} {{choice.rank}})</option>
+              {{/each}}
+            </select>
+            <button type="button" data-hq-action="member-add"><i class="fas fa-user-plus"></i> {{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.addMember"}}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rulesTitle"}}</h3>
+        <div class="mm-styled-container-body mm-hq-fields">
+          <div class="mm-styled-field">
+            <label class="mm-styled-label -align-left" for="system.rank"><span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rank"}}</span></label>
+            <div class="mm-styled-input">
+              <select id="system.rank" name="system.rank" data-dtype="Number">
+                {{#each hq.rank.options as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}
+              </select>
+            </div>
+          </div>
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.rankHelp"}}</p>
+          <label class="mm-hq-check"><input type="checkbox" name="system.squatting" {{checked system.squatting}}/> <span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.squatting"}}</span></label>
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.squattingHelp"}}</p>
+          {{#if hq.funding.show}}
+            <div class="mm-styled-field">
+              <label class="mm-styled-label -align-left" for="system.funding.kind"><span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.fundingKind"}}</span></label>
+              <div class="mm-styled-input">
+                <select id="system.funding.kind" name="system.funding.kind">
+                  {{#each hq.funding.kinds as |option|}}<option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>{{/each}}
+                </select>
+              </div>
+            </div>
+            <div class="mm-styled-field">
+              <label class="mm-styled-label -align-left" for="system.funding.source"><span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.fundingSource"}}</span></label>
+              <div class="mm-styled-input">
+                <input id="system.funding.source" name="system.funding.source" type="text" value="{{system.funding.source}}"/>
+              </div>
+            </div>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+
+    {{!-- ================= Intervalo ================= --}}
+    <div class="tab" data-group="primary" data-tab="downtime">
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeTitle"}}</h3>
+        <div class="mm-styled-container-body">
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeNote"}}</p>
+          <div class="mm-hq-downtime-state {{#if hq.downtime.open}}-open{{/if}}">
+            <b>{{#if hq.downtime.open}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeOpen"}}{{else}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeClosed"}}{{/if}}</b>
+            {{#if hq.isGM}}
+              <button type="button" data-hq-action="downtime-start" {{#unless hq.downtime.canStart}}disabled{{/unless}}><i class="fas fa-bed"></i> {{#if hq.downtime.open}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeRestart"}}{{else}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeStart"}}{{/if}}</button>
+              <button type="button" data-hq-action="downtime-end" {{#unless hq.downtime.canEnd}}disabled{{/unless}}><i class="fas fa-flag-checkered"></i> {{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.downtimeEnd"}}</button>
+            {{/if}}
+          </div>
+          {{#if hq.downtime.destroyed}}<p class="mm-hq-problems -error">{{localize "MARVEL_MULTIVERSE.Headquarters.Warn.destroyed"}}</p>{{/if}}
+
+          {{#if hq.hasMembers}}
+            <ul class="mm-hq-list -members">
+              {{#each hq.members as |member|}}
+                {{#unless member.missing}}
+                  <li class="mm-hq-member" data-member="{{member.uuid}}">
+                    <img src="{{member.img}}" alt="" width="32" height="32"/>
+                    <span class="mm-hq-member-name">{{member.name}} <small>{{localize "MARVEL_MULTIVERSE.Resource.karma"}} {{member.karma}}</small></span>
+                    {{#if member.activity}}
+                      <span class="mm-hq-member-activity {{#unless member.activity.current}}-old{{/unless}}"><span class="mm-chip -kind-{{member.activity.kind}}">{{member.activity.kindLabel}}</span> {{member.activity.name}}{{#if member.activity.total}} ({{member.activity.left}}/{{member.activity.total}}){{/if}}</span>
+                    {{else}}
+                      <span class="mm-hq-member-activity -none">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.noActivity"}}</span>
+                    {{/if}}
+                    {{#if member.canChoose}}
+                      <select class="mm-hq-select" data-hq-choose="{{member.uuid}}" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.chooseActivity'}}: {{member.name}}">
+                        {{#each @root.hq.downtime.activities as |activity|}}<option value="{{activity.id}}">{{activity.name}}</option>{{/each}}
+                      </select>
+                      <button type="button" data-hq-action="choose" data-id="{{member.uuid}}"><i class="fas fa-check"></i> {{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.choose"}}</button>
+                    {{/if}}
+                  </li>
+                {{/unless}}
+              {{/each}}
+            </ul>
+          {{else}}
+            <p class="mm-hq-empty">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.noMembers"}}</p>
+          {{/if}}
+          {{#if hq.downtime.none}}<p class="mm-hq-empty">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.noActivities"}}</p>{{/if}}
+        </div>
+      </div>
+
+      {{#if hq.downtime.security.length}}
+        <div class="mm-styled-container">
+          <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.securityTitle"}}</h3>
+          <div class="mm-styled-container-body">
+            <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.securityNote"}}</p>
+            <ul class="mm-hq-list">
+              {{#each hq.downtime.security as |row|}}
+                <li class="mm-hq-item -row" data-security="{{row.id}}">
+                  <b class="mm-hq-item-name">{{row.name}} <span class="mm-hq-times">×{{row.count}}</span></b>
+                  <span class="mm-hq-tn">TN {{row.now}}</span>
+                  <small>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.securityBase"}} {{row.base}} / +{{row.boosts}}</small>
+                </li>
+              {{/each}}
+            </ul>
+          </div>
+        </div>
+      {{/if}}
+
+      {{#if hq.downtime.prisoners.show}}
+        <p class="mm-hq-problems {{#if hq.downtime.prisoners.monitored}}-ok{{else}}-warn{{/if}}">
+          {{#if hq.downtime.prisoners.monitored}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.prisonersWatched"}}{{else}}{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.prisonersUnwatched"}}{{/if}}
+        </p>
+      {{/if}}
+      <label class="mm-hq-check"><input type="checkbox" name="system.prisoners" {{checked system.prisoners}}/> <span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.prisoners"}}</span></label>
+    </div>
+
+    {{!-- ================= Dano e notas ================= --}}
+    <div class="tab" data-group="primary" data-tab="notes">
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.damageTitle"}}</h3>
+        <div class="mm-styled-container-body">
+          <p class="mm-hq-note">{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.damageNote"}}</p>
+          <div class="mm-hq-damage">
+            <button type="button" class="mm-hq-count" data-hq-action="damage-less" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.damageLess'}}"><i class="fas fa-minus"></i></button>
+            <div class="mm-styled-field">
+              <label class="mm-styled-label -align-left" for="system.damage"><span>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.damageRounds"}}</span></label>
+              <div class="mm-styled-input">
+                <input id="system.damage" name="system.damage" type="number" min="0" value="{{system.damage}}" data-dtype="Number"/>
+              </div>
+            </div>
+            <button type="button" class="mm-hq-count" data-hq-action="damage-more" aria-label="{{localize 'MARVEL_MULTIVERSE.Headquarters.Sheet.damageMore'}}"><i class="fas fa-plus"></i></button>
+          </div>
+          <span class="mm-bar mm-hq-damage-bar -{{hq.damage.status}}"><i style="width: {{hq.damage.pct}}%"></i></span>
+          <p class="mm-hq-damage-line">{{hq.damage.line}}</p>
+        </div>
+      </div>
+      <div class="mm-styled-container">
+        <h3>{{localize "MARVEL_MULTIVERSE.Headquarters.Sheet.descriptionTitle"}}</h3>
+        <div class="mm-input">
+          {{editor system.description target="system.description" button=false engine="prosemirror" collaborate=false editable=editable}}
+        </div>
+      </div>
+    </div>
+  </section>
+</form>

@@ -6,7 +6,7 @@ import {
   adjustAbility,
   draftChanges,
   hasChanges,
-  newDraft,
+  sanitizeDraft,
   setAbility,
   setConcept,
   setExtraPoints,
@@ -21,6 +21,7 @@ import {
 } from "./levelup.mjs";
 import { applyDraft, notifyApplied } from "./levelup-apply.mjs";
 import { buildWizardView, captureState, loadWorld } from "./levelup-view.mjs";
+import { clearSavedDraft, loadSavedDraft, saveDraft } from "./builder-session.mjs";
 
 const TEMPLATE = "systems/mmrpg/templates/actor/levelup.hbs";
 
@@ -46,7 +47,7 @@ export function focusSelectorOf(element) {
   return element.classList?.contains?.("mm-lu-cap") ? "select.mm-lu-cap" : null;
 }
 
-/** Pergunta se pode descartar as escolhas que ainda não foram para a ficha. Sem o DialogV2, deixa fechar. */
+/** Pergunta se pode descartar o rascunho (as escolhas que ainda não foram para a ficha). Sem o DialogV2, deixa descartar. */
 async function confirmDiscard(actor) {
   const DialogV2 = foundry.applications?.api?.DialogV2;
   if (typeof DialogV2?.confirm !== "function") return true;
@@ -88,14 +89,22 @@ function defineWizard() {
 
     static PARTS = { body: { template: TEMPLATE, scrollable: [".mm-lu-scroll", ".mm-lu-sum-scroll"] } };
 
-    constructor(actor, { step = "concept", ...options } = {}) {
+    constructor(actor, { step, ...options } = {}) {
       super({ id: `mmrpg-levelup-${actor.id}`, ...options });
       this.actor = actor;
       this.state = captureState(actor);
       this.world = loadWorld();
-      this.draft = newDraft(this.state);
-      this.step = WIZARD_STEPS.includes(step) ? step : "concept";
+      // O rascunho que ficou guardado da última vez (se ainda tem escolhas) volta, no passo em que a pessoa parou.
+      const saved = loadSavedDraft(actor.id);
+      const back = sanitizeDraft(this.state, this.world, saved?.draft);
+      const resumed = back.restored && hasChanges(draftChanges(this.state, this.world, back.draft));
+      this.draft = back.draft;
+      this.session = { restored: resumed, dropped: resumed ? back.dropped : 0 };
+      if (saved && !resumed) clearSavedDraft(actor.id);
+      // Um passo pedido de fora (por exemplo, o botão "completar" da ficha) vale mais do que o passo em que a pessoa parou.
+      this.step = WIZARD_STEPS.includes(step) ? step : resumed && WIZARD_STEPS.includes(saved?.step) ? saved.step : "concept";
       this.busy = false;
+      this.discarded = false;
       /** Filtros das listas (busca, conjunto, "só disponíveis"), por lista: sobrevivem a cada redesenho da janela. */
       this.filters = {};
     }
@@ -105,7 +114,20 @@ function defineWizard() {
     }
 
     async _prepareContext() {
-      return buildWizardView({ state: this.state, world: this.world, draft: this.draft, step: this.step });
+      const view = buildWizardView({ state: this.state, world: this.world, draft: this.draft, step: this.step, session: this.session });
+      // O aviso "rascunho retomado" aparece uma vez só: na primeira vez que a janela se desenha.
+      this.session = { restored: false, dropped: 0 };
+      return view;
+    }
+
+    /**
+     * Guarda o rascunho neste navegador (ou apaga o guardado, se ele voltou a ser igual à ficha). É o que faz o Construtor
+     * retomar de onde parou depois de fechar a janela, recarregar o Foundry ou cair a conexão.
+     */
+    async _persist() {
+      if (this.discarded) return;
+      if (this.hasUnsavedChanges) await saveDraft(this.actor.id, { draft: this.draft, step: this.step });
+      else await clearSavedDraft(this.actor.id);
     }
 
     /** O rascunho tem escolhas que ainda não foram para a ficha? */
@@ -114,12 +136,16 @@ function defineWizard() {
     }
 
     /**
-     * Fechar (pelo X, pela tecla Esc ou pelo Cancelar) com escolhas ainda não aplicadas pede confirmação: um clique sem
-     * querer não joga fora minutos de trabalho. Concluir fecha sem perguntar (`force`).
+     * Fechar pelo X ou pela tecla Esc guarda o rascunho (nada se perde: a próxima abertura continua de onde parou).
+     * Quem quer jogar o rascunho fora usa o Cancelar, que pergunta antes. Concluir e Cancelar fecham com `force`.
      * @override
      */
     async close(options = {}) {
-      if (!options.force && !this.busy && this.hasUnsavedChanges && !(await confirmDiscard(this.actor))) return this;
+      if (!options.force && !this.busy) {
+        const keep = this.hasUnsavedChanges;
+        await this._persist();
+        if (keep) ui.notifications.info(game.i18n.localize("MARVEL_MULTIVERSE.LevelUp.draftSaved"));
+      }
       return super.close(options);
     }
 
@@ -148,6 +174,8 @@ function defineWizard() {
         };
         input.addEventListener("input", save);
         input.addEventListener("change", save);
+        // Ao sair do campo o rascunho vai para o navegador (recarregar o Foundry não fecha a janela, então não passa por `close`).
+        input.addEventListener("change", () => this._persist());
       }
       for (const input of root.querySelectorAll("[data-personal]")) {
         const isList = input.tagName === "SELECT";
@@ -160,6 +188,7 @@ function defineWizard() {
         input.addEventListener("change", () => {
           save();
           if (isList) this.render();
+          else this._persist();
         });
       }
       for (const select of root.querySelectorAll("select.mm-lu-cap")) {
@@ -170,6 +199,7 @@ function defineWizard() {
       }
       this._bindFilters(root);
       this._restoreFocus(root);
+      this._persist();
     }
 
     /** Devolve o foco ao controle que o tinha antes do redesenho (sem rolar a lista). */
@@ -292,8 +322,12 @@ function defineWizard() {
       }).render(true);
     }
 
-    static onCancel() {
-      this.close();
+    /** Cancelar: descarta o rascunho (com confirmação, se há escolhas) e fecha. */
+    static async onCancel() {
+      if (this.hasUnsavedChanges && !(await confirmDiscard(this.actor))) return;
+      this.discarded = true;
+      await clearSavedDraft(this.actor.id);
+      await this.close({ force: true });
     }
 
     static async onFinish() {
@@ -302,6 +336,8 @@ function defineWizard() {
       try {
         const result = await applyDraft(this.actor, this.state, this.world, this.draft);
         notifyApplied(result);
+        this.discarded = true;
+        await clearSavedDraft(this.actor.id);
         await this.close({ force: true });
       } catch (error) {
         console.error("mmrpg | falha ao concluir o construtor", error);

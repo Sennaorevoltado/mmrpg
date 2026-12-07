@@ -33,16 +33,19 @@ export function registerBuilderSettings() {
     scope: "client",
     config: true,
     type: Boolean,
-    default: true,
+    default: false,
   });
 }
 
-/** Abrir o Construtor sozinho ao criar um personagem? (padrão: sim) */
+/**
+ * Abrir o Construtor sozinho ao criar um personagem? Padrão: não. Como no vídeo de referência, ele abre pelo
+ * menu ⋮ da ficha ("Construtor de Personagem"); quem quiser liga a configuração.
+ */
 export function autoOpenEnabled() {
   try {
-    return game.settings.get(SCOPE, AUTO_OPEN_SETTING) !== false;
+    return game.settings.get(SCOPE, AUTO_OPEN_SETTING) === true;
   } catch (err) {
-    return true;
+    return false;
   }
 }
 

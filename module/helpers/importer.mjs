@@ -23,6 +23,19 @@ const BATCH_SIZE = 100;
 /** Quantos personagens (cada um com os seus itens) vão por vez. */
 const ACTOR_BATCH_SIZE = 20;
 
+/** Pasta do armazenamento do Foundry onde ficam as imagens que vêm no arquivo (retratos das fichas prontas). */
+export const ASSET_ROOT = "mmrpg-fichas-prontas";
+
+/** Compêndio (do mundo) das fichas prontas. */
+export const ACTOR_PACK = "mmrpg-fichas-prontas";
+
+/** Nome de imagem aceito no arquivo: pastas e nome simples, sem "..", e só formatos de imagem. */
+const ASSET_KEY = /^[a-z0-9][a-z0-9_-]*(?:\/[a-z0-9][a-z0-9_-]*)*\.(?:webp|png|jpe?g)$/i;
+const ASSET_DATA = /^data:image\/(?:webp|png|jpeg);base64,[a-z0-9+/=]+$/i;
+
+/** Quantas imagens sobem ao mesmo tempo. */
+const UPLOAD_PARALLEL = 4;
+
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
 
@@ -108,7 +121,97 @@ export function parseContent(text) {
     error.i18n = "MARVEL_MULTIVERSE.Import.Empty";
     throw error;
   }
-  return { items, actors, skipped };
+
+  // Imagens que vêm dentro do arquivo (`assets`: nome → data URL) e as cores das pastas do compêndio.
+  const assets = {};
+  if (data.assets && typeof data.assets === "object" && !Array.isArray(data.assets)) {
+    for (const [key, value] of Object.entries(data.assets)) {
+      if (ASSET_KEY.test(key) && typeof value === "string" && ASSET_DATA.test(value)) assets[key] = value;
+      else skipped++;
+    }
+  }
+  const folderColors = {};
+  if (data.folderColors && typeof data.folderColors === "object" && !Array.isArray(data.folderColors)) {
+    for (const [name, color] of Object.entries(data.folderColors)) {
+      if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) folderColors[name] = color;
+    }
+  }
+  return { items, actors, skipped, assets, folderColors };
+}
+
+/** Um data URL (`data:image/webp;base64,...`) como arquivo para enviar ao Foundry. */
+export function dataUrlToFile(url, name) {
+  const [head, payload] = String(url).split(",", 2);
+  const type = /^data:([^;]+)/.exec(head)?.[1] ?? "application/octet-stream";
+  const binary = atob(payload ?? "");
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new File([bytes], name, { type });
+}
+
+/**
+ * Envia as imagens do arquivo para o armazenamento do Foundry, em `mmrpg-fichas-prontas/...`. A que já está lá
+ * não é enviada de novo. Precisa da permissão de enviar arquivos (o Narrador tem).
+ * @param {Record<string, string>} assets   nome → data URL
+ * @returns {Promise<{paths: Map<string, string>, uploaded: number, existing: number, failed: number}>}
+ */
+export async function uploadAssets(assets) {
+  const keys = Object.keys(assets ?? {});
+  const result = { paths: new Map(), uploaded: 0, existing: 0, failed: 0 };
+  if (!keys.length) return result;
+  const Picker = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker?.implementation ?? globalThis.FilePicker;
+  if (typeof Picker?.upload !== "function") {
+    result.failed = keys.length;
+    return result;
+  }
+  const dirs = new Map();
+  const ensureDir = (dir) => {
+    if (!dirs.has(dir)) {
+      dirs.set(
+        dir,
+        (async () => {
+          const parent = dir.includes("/") ? dir.slice(0, dir.lastIndexOf("/")) : null;
+          if (parent) await ensureDir(parent);
+          try {
+            const found = await Picker.browse("data", dir);
+            return new Set((found?.files ?? []).map((f) => decodeURIComponent(String(f).split("/").pop())));
+          } catch (err) {
+            try {
+              await Picker.createDirectory("data", dir);
+            } catch (err2) {
+              // Já existe (ou outro cliente criou agora): segue.
+            }
+            return new Set();
+          }
+        })(),
+      );
+    }
+    return dirs.get(dir);
+  };
+  const send = async (key) => {
+    const full = `${ASSET_ROOT}/${key}`;
+    const dir = full.slice(0, full.lastIndexOf("/"));
+    const name = full.slice(full.lastIndexOf("/") + 1);
+    try {
+      const files = await ensureDir(dir);
+      if (files.has(name)) {
+        result.existing++;
+      } else {
+        const sent = await Picker.upload("data", dir, dataUrlToFile(assets[key], name), {}, { notify: false });
+        if (!sent || sent.status === "error") throw new Error(sent?.message ?? "upload");
+        files.add(name);
+        result.uploaded++;
+      }
+      result.paths.set(key, full);
+    } catch (err) {
+      result.failed++;
+      console.warn(`mmrpg | não foi possível enviar a imagem ${full}`, err);
+    }
+  };
+  for (let start = 0; start < keys.length; start += UPLOAD_PARALLEL) {
+    await Promise.all(keys.slice(start, start + UPLOAD_PARALLEL).map(send));
+  }
+  return result;
 }
 
 /** Campos de um item do mundo que vão para a cópia dentro do personagem (sem id, pasta, ordem nem permissões). */
@@ -145,21 +248,56 @@ export function actorItems(list, index) {
 }
 
 /**
- * Cria os personagens do arquivo (fichas prontas), em pastas na aba Personagens. Um personagem com o mesmo nome na
- * mesma pasta não é criado de novo. Os itens de cada um saem dos itens do mundo (importe o conteúdo antes).
- * @param {Array<object>} actors   Personagens já conferidos por `parseContent`
- * @returns {Promise<{created: number, skipped: number, missing: number}>}
+ * O compêndio do mundo das fichas prontas ("Fichas prontas"), criado na primeira vez, destrancado e posto na pasta
+ * de compêndios do conteúdo ("MMRPG Content"). Null se esta versão do Foundry não deixa criar compêndios.
  */
-export async function importActors(actors) {
-  const root = localize("MARVEL_MULTIVERSE.Import.ActorRoot");
+export async function actorPack() {
+  const Compendiums = foundry.documents?.collections?.CompendiumCollection ?? globalThis.CompendiumCollection;
+  if (!game.packs || typeof Compendiums?.createCompendium !== "function") return null;
+  let pack = game.packs.get(`world.${ACTOR_PACK}`);
+  pack ??= await Compendiums.createCompendium({ type: "Actor", label: localize("MARVEL_MULTIVERSE.Import.ActorRoot"), name: ACTOR_PACK, package: "world" });
+  if (pack.locked) await pack.configure({ locked: false });
+  const name = localize("MARVEL_MULTIVERSE.Import.PackFolder");
+  let folder = game.folders.find((f) => f.type === "Compendium" && f.name === name && !parentIdOf(f));
+  folder ??= await Folder.create({ name, type: "Compendium", color: "#b3121f" });
+  const current = pack.folder?.id ?? (typeof pack.folder === "string" ? pack.folder : null);
+  if (current !== folder.id) {
+    if (typeof pack.setFolder === "function") await pack.setFolder(folder);
+    else await pack.configure({ folder: folder.id });
+  }
+  return pack;
+}
+
+/**
+ * Cria os personagens do arquivo (fichas prontas) no compêndio "Fichas prontas", com as pastas do arquivo (livro,
+ * Heróis/Vilões) e as cores delas. Sem compêndio (Foundry antigo), vão para a pasta "Fichas prontas" da aba
+ * Personagens. Um personagem com o mesmo nome na mesma pasta não é criado de novo. Os itens de cada um saem dos
+ * itens do mundo (importe o conteúdo antes); a imagem que veio no arquivo vira o retrato e o token.
+ * @param {Array<object>} actors   Personagens já conferidos por `parseContent`
+ * @param {object} [options]
+ * @param {Map<string, string>} [options.images]          nome da imagem no arquivo → caminho enviado
+ * @param {Iterable<string>} [options.assets]              nomes das imagens que vieram no arquivo (enviadas ou não)
+ * @param {Record<string, string>} [options.folderColors]  nome da pasta → cor
+ * @returns {Promise<{created: number, skipped: number, missing: number, pack: string|null}>}
+ */
+export async function importActors(actors, { images = new Map(), assets = [], folderColors = {} } = {}) {
+  const assetKeys = new Set(assets);
+  const pack = await actorPack();
+  const where = pack ? { pack: pack.collection } : {};
+  const folderList = () => (pack ? pack.folders : game.folders);
+  const root = pack ? [] : [localize("MARVEL_MULTIVERSE.Import.ActorRoot")];
+
   const folderIds = new Map();
   const ensureFolder = async (path) => {
+    if (!path.length) return null;
     const key = path.join("/");
     if (folderIds.has(key)) return folderIds.get(key);
     const parentId = path.length > 1 ? await ensureFolder(path.slice(0, -1)) : null;
     const name = path[path.length - 1];
-    let folder = game.folders.find((f) => f.type === "Actor" && f.name === name && parentIdOf(f) === parentId);
-    folder ??= await Folder.create({ name, type: "Actor", folder: parentId });
+    let folder = [...folderList()].find((f) => f.type === "Actor" && f.name === name && parentIdOf(f) === parentId);
+    const data = { name, type: "Actor", folder: parentId };
+    if (folderColors[name]) data.color = folderColors[name];
+    folder ??= await Folder.create(data, where);
     folderIds.set(key, folder.id);
     return folder.id;
   };
@@ -169,15 +307,16 @@ export async function importActors(actors) {
     const key = `${item.type}\u0000${item.name.toLowerCase()}`;
     if (!index.has(key)) index.set(key, item);
   }
-  const existing = new Set([...(game.actors ?? [])].map((a) => `${a.name}\u0000${a.folder?.id ?? ""}`));
+  const have = pack ? [...((await pack.getIndex({ fields: ["folder"] })) ?? [])] : [...(game.actors ?? [])];
+  const existing = new Set(have.map((a) => `${a.name}\u0000${a.folder?.id ?? a.folder ?? ""}`));
 
   const toCreate = [];
   let skipped = 0;
   const missing = new Set();
   for (const entry of actors) {
-    const path = [root, ...String(entry.folder ?? "").split("/").map((p) => p.trim()).filter(Boolean)];
+    const path = [...root, ...String(entry.folder ?? "").split("/").map((p) => p.trim()).filter(Boolean)];
     const folderId = await ensureFolder(path);
-    const key = `${entry.name}\u0000${folderId}`;
+    const key = `${entry.name}\u0000${folderId ?? ""}`;
     if (existing.has(key)) {
       skipped++;
       continue;
@@ -186,18 +325,23 @@ export async function importActors(actors) {
     const { data, missing: lost } = actorItems(entry.items, index);
     for (const m of lost) missing.add(m);
     const actor = { name: entry.name, type: entry.type, folder: folderId, system: entry.system, items: data };
-    if (!isUnsetImage(entry.img)) actor.img = entry.img;
+    // Imagem do arquivo: o caminho enviado; se ela não subiu, fica a imagem padrão (nunca o nome solto do arquivo).
+    const img = images.get(entry.img) ?? (assetKeys.has(entry.img) ? null : entry.img);
+    if (!isUnsetImage(img) && !/^data:/i.test(img)) {
+      actor.img = img;
+      actor.prototypeToken = { name: entry.name, texture: { src: img } };
+    }
     toCreate.push(actor);
   }
 
   let created = 0;
   for (let start = 0; start < toCreate.length; start += ACTOR_BATCH_SIZE) {
     const batch = toCreate.slice(start, start + ACTOR_BATCH_SIZE);
-    const docs = await Actor.createDocuments(batch);
+    const docs = await Actor.createDocuments(batch, where);
     created += docs.length;
   }
   if (missing.size) console.info("mmrpg | itens que o mundo não tem (criados só com o nome):", [...missing].sort());
-  return { created, skipped, missing: missing.size };
+  return { created, skipped, missing: missing.size, pack: pack?.collection ?? null };
 }
 
 /**
@@ -361,11 +505,20 @@ export async function importContent({ file = null } = {}) {
     const result = parsed.items.length ? await importItems(parsed.items) : { created: 0, updated: 0, skipped: 0 };
     result.skipped += parsed.skipped;
     if (parsed.items.length || !parsed.actors.length) ui.notifications.info(format("MARVEL_MULTIVERSE.Import.Done", result));
+    let images = new Map();
+    const assetCount = Object.keys(parsed.assets ?? {}).length;
+    if (assetCount) {
+      ui.notifications.info(format("MARVEL_MULTIVERSE.Import.Uploading", { count: assetCount }));
+      const sent = await uploadAssets(parsed.assets);
+      images = sent.paths;
+      result.images = { uploaded: sent.uploaded, existing: sent.existing, failed: sent.failed };
+      if (sent.failed) ui.notifications.warn(format("MARVEL_MULTIVERSE.Import.ImagesFailed", { count: sent.failed, folder: ASSET_ROOT }));
+    }
     if (parsed.actors.length) {
       // Os personagens vêm depois dos itens: as fichas copiam os itens que o mundo acabou de ganhar.
-      const people = await importActors(parsed.actors);
+      const people = await importActors(parsed.actors, { images, assets: Object.keys(parsed.assets ?? {}), folderColors: parsed.folderColors });
       result.actors = people;
-      ui.notifications.info(format("MARVEL_MULTIVERSE.Import.DoneActors", people));
+      ui.notifications.info(format(people.pack ? "MARVEL_MULTIVERSE.Import.DoneActorsPack" : "MARVEL_MULTIVERSE.Import.DoneActors", people));
       if (people.missing) ui.notifications.warn(format("MARVEL_MULTIVERSE.Import.MissingItems", people));
     }
     return result;

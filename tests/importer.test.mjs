@@ -456,7 +456,7 @@ test("o conteúdo privado do grupo é aceito pelo sistema", { skip: !hasReal && 
 /*  Fichas prontas (personagens)                */
 /* -------------------------------------------- */
 
-const { importActors, actorItems, ACTOR_TYPES } = await import("../module/helpers/importer.mjs");
+const { importActors, actorItems, uploadAssets, ACTOR_TYPES } = await import("../module/helpers/importer.mjs");
 
 const hero = (extra = {}) => ({
   type: "character",
@@ -475,6 +475,19 @@ const hero = (extra = {}) => ({
 function resetActors() {
   reset();
   game.actors.clear();
+  game.packs.clear();
+  const store = foundry.applications.apps.FilePicker.implementation.storage;
+  store.dirs = new Set([""]);
+  store.files.clear();
+  store.failUpload = false;
+}
+
+/** O compêndio das fichas e o caminho de pastas (dentro dele) de um personagem. */
+const fichasPack = () => game.packs.get("world.mmrpg-fichas-prontas");
+function folderChain(doc) {
+  const chain = [];
+  for (let f = doc.folder; f; f = f.folder) chain.unshift(f.name);
+  return chain;
 }
 
 test("arquivo com personagens: só personagens também vale, e cada personagem e item é conferido", () => {
@@ -500,22 +513,26 @@ test("arquivo com personagens: só personagens também vale, e cada personagem e
   assert.throws(() => parseContent(JSON.stringify({ format: CONTENT_FORMAT, actors: [] })), (err) => err.i18n === "MARVEL_MULTIVERSE.Import.Empty");
 });
 
-test("importar fichas prontas: pastas na aba Personagens, itens copiados do mundo (com nota e elemento) e sem duplicar", async () => {
+test("importar fichas prontas: vão para o compêndio Fichas prontas (pasta MMRPG Content), com as pastas coloridas do livro, itens copiados do mundo e sem duplicar", async () => {
   resetActors();
   const make = async (type, name, system) => Item.create({ type, name, system });
   await make("power", "Mighty 3", { powerSet: "Basic", effect: "Dano com Melee +3." });
   await make("trait", "Connections", { description: "Conhece gente." });
   await make("power", "Elemental Blast", { powerSet: "Elemental Control", effect: "Rajada." });
 
-  const result = await importActors([hero()]);
-  assert.deepEqual(result, { created: 1, skipped: 0, missing: 1 });
-  const actor = game.actors.find((a) => a.name === "Abomination (Emil Blonsky)");
+  const result = await importActors([hero()], { folderColors: { "Livro Básico": "#b3121f" } });
+  assert.deepEqual(result, { created: 1, skipped: 0, missing: 1, pack: "world.mmrpg-fichas-prontas" });
+  const pack = fichasPack();
+  assert.ok(pack, "o compêndio foi criado");
+  assert.equal(pack.documentName, "Actor");
+  assert.equal(pack.title, "Fichas prontas");
+  assert.equal(pack.folder?.name, "MMRPG Content", "na pasta de compêndios do conteúdo, como no vídeo");
+  assert.equal(pack.folder?.type, "Compendium");
+  assert.equal(game.actors.size, 0, "nada na aba Personagens");
+  const actor = pack.docs.find((a) => a.name === "Abomination (Emil Blonsky)");
   assert.ok(actor);
-  // Pastas: Fichas prontas / Livro Básico / Vilões.
-  const chain = [];
-  for (let f = actor.folder; f; f = f.folder) chain.unshift(f.name);
-  assert.deepEqual(chain, ["Fichas prontas", "Livro Básico", "Vilões"]);
-  assert.ok(game.folders.contents.every((f) => f.type === "Actor"));
+  assert.deepEqual(folderChain(actor), ["Livro Básico", "Vilões"], "pastas do livro dentro do compêndio");
+  assert.equal(actor.folder.folder.color, "#b3121f", "a pasta do livro tem a cor do arquivo");
   assert.equal(actor.system.attributes.rank.value, 5);
   assert.equal(actor.system.abilities.mle.value, 8);
   assert.equal(actor.system.freeEdit, true, "ficha pronta não trava no Construtor");
@@ -527,9 +544,83 @@ test("importar fichas prontas: pastas na aba Personagens, itens copiados do mund
   assert.ok(byName("Tag Que Não Existe"), "o que o mundo não tem vira item só com o nome");
   assert.equal(game.items.contents.length, 3, "os itens do mundo não mudam");
 
+  pack.locked = true;
   const again = await importActors([hero()]);
-  assert.deepEqual(again, { created: 0, skipped: 1, missing: 0 }, "na mesma pasta, não cria de novo");
-  assert.equal(game.actors.filter((a) => a.name === "Abomination (Emil Blonsky)").length, 1);
+  assert.deepEqual(again, { created: 0, skipped: 1, missing: 0, pack: "world.mmrpg-fichas-prontas" }, "na mesma pasta, não cria de novo");
+  assert.equal(pack.locked, false, "o compêndio trancado é destrancado para receber as fichas");
+  assert.equal(pack.docs.filter((a) => a.name === "Abomination (Emil Blonsky)").length, 1);
+  assert.equal(game.folders.filter((f) => f.type === "Compendium").length, 1, "a pasta MMRPG Content não se repete");
+});
+
+test("sem compêndios (Foundry antigo), as fichas vão para a pasta Fichas prontas da aba Personagens", async () => {
+  resetActors();
+  await Item.create({ type: "power", name: "Mighty 3", system: {} });
+  const packs = game.packs;
+  delete game.packs;
+  try {
+    const result = await importActors([hero()]);
+    assert.equal(result.pack, null);
+    assert.equal(result.created, 1);
+    const actor = game.actors.find((a) => a.name === "Abomination (Emil Blonsky)");
+    assert.deepEqual(folderChain(actor), ["Fichas prontas", "Livro Básico", "Vilões"]);
+  } finally {
+    game.packs = packs;
+  }
+});
+
+test("imagens no arquivo: conferidas, enviadas para mmrpg-fichas-prontas e usadas no retrato e no token", async () => {
+  resetActors();
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  const parsed = parseContent(
+    JSON.stringify({
+      format: CONTENT_FORMAT,
+      version: 3,
+      assets: {
+        "core/abomination.png": png,
+        "../fora.png": png,
+        "core/script.js": png,
+        "core/nao-e-imagem.webp": "data:text/html;base64,PGI+",
+      },
+      folderColors: { "Livro Básico": "#b3121f", Ruim: "vermelho" },
+      actors: [hero({ img: "core/abomination.png" })],
+    })
+  );
+  assert.deepEqual(Object.keys(parsed.assets), ["core/abomination.png"], "só nomes de imagem simples, sem subir pasta, e só data URL de imagem");
+  assert.equal(parsed.skipped, 3);
+  assert.deepEqual(parsed.folderColors, { "Livro Básico": "#b3121f" });
+
+  const sent = await uploadAssets(parsed.assets);
+  assert.deepEqual([sent.uploaded, sent.existing, sent.failed], [1, 0, 0]);
+  assert.equal(sent.paths.get("core/abomination.png"), "mmrpg-fichas-prontas/core/abomination.png");
+  const store = foundry.applications.apps.FilePicker.implementation.storage;
+  assert.ok(store.files.has("mmrpg-fichas-prontas/core/abomination.png"));
+  assert.equal(store.files.get("mmrpg-fichas-prontas/core/abomination.png").type, "image/png");
+  const twice = await uploadAssets(parsed.assets);
+  assert.deepEqual([twice.uploaded, twice.existing], [0, 1], "a imagem que já está lá não sobe de novo");
+
+  await importActors(parsed.actors, { images: sent.paths });
+  const actor = fichasPack().docs.contents[0];
+  assert.equal(actor.img, "mmrpg-fichas-prontas/core/abomination.png");
+  assert.equal(actor.prototypeToken.texture.src, "mmrpg-fichas-prontas/core/abomination.png", "o token usa o mesmo retrato");
+});
+
+test("imagem que não sobe não impede a ficha: fica a imagem padrão e o aviso diz quantas faltaram", async () => {
+  resetActors();
+  foundry.applications.apps.FilePicker.implementation.storage.failUpload = true;
+  const text = JSON.stringify({
+    format: CONTENT_FORMAT,
+    version: 3,
+    assets: { "core/abomination.png": "data:image/png;base64,iVBORw0KGgo=" },
+    actors: [hero({ img: "core/abomination.png" })],
+  });
+  const result = await importContent({ file: file(text, "fichas.json") });
+  assert.deepEqual(result.images, { uploaded: 0, existing: 0, failed: 1 });
+  const actor = fichasPack().docs.contents[0];
+  assert.ok(actor, "a ficha foi criada");
+  assert.notEqual(actor.img, "core/abomination.png", "não aponta para uma imagem que não existe");
+  assert.match(sys.notices.warn.join(" "), /1 imagens não foram enviadas/);
+  assert.match(sys.notices.info.join(" "), /Enviando 1 imagens/);
+  assert.deepEqual([...sys.missingKeys], []);
 });
 
 test("actorItems: nome exato primeiro, depois o item base; maiúsculas não importam", () => {
@@ -567,10 +658,10 @@ test("importar um arquivo com itens e personagens: os itens primeiro, e as ficha
   });
   const result = await importContent({ file: file(text, "fichas.json") });
   assert.equal(result.created, 4);
-  assert.deepEqual(result.actors, { created: 1, skipped: 0, missing: 0 });
-  assert.match(sys.dialogs.at(-1).content, /Importar 4 itens[^<]*<br><br>Criar 1 personagens de "fichas\.json"/);
-  assert.equal(game.actors.contents[0].items.find((i) => i.name === "Mighty 3").system.effect, "Forte.");
-  assert.match(sys.notices.info.at(-1), /Personagens: 1 criados, 0 já existiam/);
+  assert.deepEqual(result.actors, { created: 1, skipped: 0, missing: 0, pack: "world.mmrpg-fichas-prontas" });
+  assert.match(sys.dialogs.at(-1).content, /Importar 4 itens[^<]*<br><br>Criar 1 personagens de "fichas\.json" no compêndio "Fichas prontas"/);
+  assert.equal(fichasPack().docs.contents[0].items.find((i) => i.name === "Mighty 3").system.effect, "Forte.");
+  assert.match(sys.notices.info.at(-1), /Fichas prontas: 1 personagens criados no compêndio "Fichas prontas"/);
   assert.deepEqual([...sys.missingKeys], []);
 });
 

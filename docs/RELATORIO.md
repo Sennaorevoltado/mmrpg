@@ -418,3 +418,21 @@ Pedido: "não ta indo, a construção não esta como esta no video que mandei, n
 - **Construtor, passo Traços e tags**: com muitas escolhas, a faixa **Suas escolhas** quebra em duas ou mais linhas. A coluna do passo é flex com rolagem e deixava a faixa encolher até a altura mínima, então as escolhas da segunda linha ficavam por cima da busca e da lista. Agora nada encolhe nessa coluna (`.mm-lu-scroll > * { flex-shrink: 0 }`), e a busca e a lista descem. Vale para todos os passos com escolhas (origem, ocupação, poderes).
 - **Testes** (de 992 para 998, 997 passando e 1 pulado): `importer` ganhou 5 testes. Eles cobrem só personagens, itens e personagens juntos (itens antes), cópia pelo `from`, item que falta, pasta e repetição. O Foundry simulado ganhou `Actor.createDocuments`. `sheet-design` ganhou 1 teste para a coluna do Construtor.
 - Versão 1.16.0.
+
+## 27. Atualização 1.17.0: Construtor pelo menu ⋮ e fichas prontas no compêndio, com retratos
+
+**O que mudou:**
+
+- **Construtor como no vídeo de referência**: a barra da janela da ficha mostra só o menu **⋮** e o fechar. O menu traz o que o Foundry punha na barra (**Configurar ficha**, **Token protótipo**) e, no personagem, **Construtor de Personagem**, **Exportar** e **Importar** (`sheetMenuEntries`, `_toggleSheetMenu`). A lista abre embaixo do ⋮ e fecha com um clique fora ou numa entrada.
+- **Abrir ao criar** agora começa **desligado**: criar um personagem abre só a ficha, e o Construtor vem do menu. Quem quiser liga a configuração (cada um no seu navegador).
+- **Fichas prontas no compêndio**: `importActors` cria (na primeira vez) o compêndio do mundo **Fichas prontas** (`world.mmrpg-fichas-prontas`, tipo Actor). O compêndio fica na pasta de compêndios **MMRPG Content** e é destrancado se estiver trancado. As fichas vão para pastas dentro dele: livro (com a cor de `folderColors`) e depois Heróis/Vilões. Para não repetir, o importador confere pelo índice do compêndio (nome e pasta). Sem compêndios do mundo, continua indo para a pasta Fichas prontas da aba Personagens.
+- **Imagens no arquivo** (`assets`): só nomes simples com `.webp`, `.png` ou `.jpg`, sem `..`, e só data URL de imagem; o resto é recusado. O importador envia as imagens para `mmrpg-fichas-prontas/` pelo `FilePicker`, quatro por vez. Antes, confere a pasta e não reenvia a imagem que já está lá. O caminho enviado vira o `img` e o `prototypeToken.texture.src` da ficha. A imagem que não sobe não quebra a ficha: ela fica com a imagem padrão (nunca com o nome solto do arquivo), e um aviso diz quantas faltaram.
+- Textos novos: `Import.PackFolder`, `Import.Uploading`, `Import.ImagesFailed`, `Import.DoneActorsPack`, `LevelUp.menuEntry`. Mudaram `Import.ConfirmActors`, `Import.MissingItems` e a dica de **Abrir o Construtor ao criar um personagem**.
+- **Testes** (998 → 1002, 1001 passando e 1 pulado): o Foundry simulado ganhou compêndios do mundo (`CompendiumCollection`, pastas dentro do compêndio, índice, trava) e o armazenamento de arquivos (`FilePicker`: browse, createDirectory, upload). Os testes cobrem:
+  - as fichas no compêndio, com pastas coloridas e sem repetir;
+  - o caminho sem compêndios;
+  - a conferência e o envio das imagens (retrato e token);
+  - a falha de envio;
+  - o menu ⋮ da ficha;
+  - o novo padrão de **Abrir ao criar**.
+- Versão 1.17.0.

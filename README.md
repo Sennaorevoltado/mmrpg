@@ -21,7 +21,7 @@ Compatível com Foundry **v13 e v14**. As fichas usam a API de janelas antiga do
 - **Atributos** com os nomes em inglês, como no Marvel: Melee, Agility, Resilience, Vigilance, Ego e Logic (as iniciais formam MARVEL), com a Defesa (10 + valor) e o bônus de teste fora de combate calculados.
 - **Saúde, Foco, Karma e Corrida calculados** a partir dos atributos e do Rank (veja "Ficha automática" abaixo), com redução de dano, velocidade (corrida, escalada, natação, salto, voo etc.), iniciativa (Vigilância) e manobra de equipe.
 - **Multiplicador de dano** de cada atributo de ataque (igual ao Rank).
-- Abas de **Atributos**, **Combate**, **Condições**, **Formas**, **Equipamento**, **Biografia**, **Efeitos** e **Histórico**. Poderes, traços e tags ficam na aba Atributos; origem e ocupação, na Biografia. Criar e subir de Rank é no **Construtor de Personagem** (botão no cabeçalho).
+- Abas de **Atributos**, **Combate**, **Condições**, **Formas**, **Equipamento**, **Biografia**, **Efeitos** e **Histórico**. Poderes, traços e tags ficam na aba Atributos; origem e ocupação, na Biografia. Criar e subir de Rank é no **Construtor de Personagem** (menu **⋮** da barra da janela ou o botão do cabeçalho da ficha).
 - **Codinome e Nome real**: o cabeçalho tem os dois campos. O **Codinome** é o nome do personagem no Foundry (diretório, token, rolagens e chat); o **Nome real** fica só na ficha e no Construtor.
 - **Tamanho**: ao escolher o tamanho, a ficha cria o Efeito Ativo correspondente (Defesa, alcance, movimento, token).
 - **Origem e Ocupação**: escolha numa lista (passos 2 e 3 do Construtor) ou arraste para a ficha; ela cria os traços, tags e poderes que concede, sem gastar as suas escolhas de poderes e traços.
@@ -54,7 +54,7 @@ Pontos que o livro deixa em aberto estão em [docs/PENDENCIAS.md](docs/PENDENCIA
 
 ### Construtor de Personagem
 
-O botão no cabeçalho da ficha (**Criar personagem**, **Completar construção** ou **Subir de Rank**, conforme o estado) e o botão **Construtor** da barra da janela abrem uma janela com oito passos, que cobrem o que o Livro Básico pede na criação (Cap. 5: Rank, antecedentes, atributos, poderes e dados do personagem), mais o conceito e a revisão. O desenho segue o construtor dos vídeos de referência. À esquerda ficam os passos, cada um com o seu resumo embaixo (um ✓ quando está completo e um selo vermelho no que ainda falta escolher); no meio, o passo; à direita, o **resumo do personagem ao vivo**: o **orçamento** (pontos de atributo, traços extras e escolhas de poder, com quantas escolhas sobram), Saúde, Foco, Karma, Iniciativa, Corrida, Tamanho, a tabela de atributos e as listas de origem, ocupação, traços, tags e poderes, com ícones.
+Como no vídeo de referência, o Construtor abre pelo menu **⋮** da barra da janela da ficha: **Configurar ficha**, **Token protótipo**, **Construtor de Personagem**, **Exportar** e **Importar** (a barra mostra só o **⋮** e o fechar). O botão do cabeçalho da ficha (**Criar personagem**, **Completar construção** ou **Subir de Rank**, conforme o estado) também abre. É uma janela com oito passos, que cobrem o que o Livro Básico pede na criação (Cap. 5: Rank, antecedentes, atributos, poderes e dados do personagem), mais o conceito e a revisão. O desenho segue o construtor dos vídeos de referência. À esquerda ficam os passos, cada um com o seu resumo embaixo (um ✓ quando está completo e um selo vermelho no que ainda falta escolher); no meio, o passo; à direita, o **resumo do personagem ao vivo**: o **orçamento** (pontos de atributo, traços extras e escolhas de poder, com quantas escolhas sobram), Saúde, Foco, Karma, Iniciativa, Corrida, Tamanho, a tabela de atributos e as listas de origem, ocupação, traços, tags e poderes, com ícones.
 
 1. **Conceito e Rank**: **codinome** e **nome real** (o passo só fica completo com os dois), imagem, o **conceito em uma frase** (*high concept*) e o Rank de destino (do atual até o teto), com a tabela do livro em cada Rank (pontos de atributo, escolhas de poder, traços e teto de atributo). O **teto de Rank** (*rank cap*, padrão 6) limita até onde o personagem sobe.
 2. **Origem**: **Suas escolhas** no alto (com um X para tirar), a busca, o botão **Outra origem** e um cartão por origem, com os **traços, tags e poderes** que ela concede (não gastam escolhas) e o Rank mínimo. Cabe uma origem (clicar em outra troca a escolhida), mais uma por traço **Extraordinary Origin**: o botão **Outra origem** escolhe esse traço (ele gasta uma escolha de traço).
@@ -71,7 +71,7 @@ O botão no cabeçalho da ficha (**Criar personagem**, **Completar construção*
 
 **Rascunho**: fechar a janela pelo X ou pelo Esc com escolhas que ainda não foram aplicadas **guarda o rascunho** neste navegador (um por personagem, até 30 personagens), e a próxima abertura do Construtor continua de onde parou. Uma escolha guardada cujo item não existe mais (ou que a ficha já tem) sai, com um aviso. **Descartar rascunho** (no pé, quando há escolhas) pergunta antes de descartar e apaga o rascunho. Quando a janela se redesenha (mudar de passo, escolher algo), o foco do teclado volta ao mesmo botão ou campo.
 
-**Abrir ao criar**: criar um personagem novo (Rank 1, sem itens e com os atributos em 0) abre o Construtor sozinho para quem o criou. Desligue em Configurações do Jogo > **Abrir o Construtor ao criar um personagem** (cada usuário escolhe no próprio navegador).
+**Abrir ao criar**: desligado por padrão (criar um personagem só abre a ficha, e o Construtor vem do menu **⋮**). Quem quiser que ele abra sozinho ao criar um personagem novo (Rank 1, sem itens e com os atributos em 0) liga em Configurações do Jogo > **Abrir o Construtor ao criar um personagem** (cada usuário escolhe no próprio navegador).
 
 Ao concluir, o sistema grava o nome, o Rank, o conceito, os atributos e os dados pessoais, cria os itens na ficha (origem e ocupação trazem o que concedem, como ao soltar na ficha) e anota no **Histórico**.
 
@@ -254,26 +254,31 @@ Quem não for o Narrador não vê o botão. O arquivo é só uma lista de dados:
 
 #### Fichas prontas (personagens)
 
-O mesmo arquivo pode trazer **personagens** na lista `actors` (com ou sem `items`). O botão **Importar conteúdo** também aparece na aba **Personagens**. Os personagens vão para a pasta **Fichas prontas** (com as subpastas que o arquivo indicar, por exemplo `Core/Heróis`). Um personagem com o mesmo nome na mesma pasta não é criado de novo.
+O mesmo arquivo pode trazer **personagens** na lista `actors` (com ou sem `items`). O botão **Importar conteúdo** também aparece na aba **Personagens**. Os personagens vão para o compêndio **Fichas prontas** (aba **Compêndios**, pasta **MMRPG Content**), com as pastas que o arquivo indicar (por exemplo `Core/Heróis`) e as cores de `folderColors`. Para usar uma ficha, arraste-a do compêndio para a aba Personagens ou para a cena. Um personagem com o mesmo nome na mesma pasta não é criado de novo. Num Foundry sem compêndios do mundo, eles vão para a pasta **Fichas prontas** da aba Personagens.
 
-Cada personagem lista os itens que tem **pelo nome**. A ficha copia o item do mundo com o mesmo tipo e nome, com a descrição e as regras dele. Por isso, **importe antes o conteúdo** (poderes, traços, tags, origens, ocupações). Um nome com nota, como "Connections: Espionage", usa o item indicado em `from` ("Connections"). O que o mundo não tiver vira um item só com o nome, e o sistema avisa quantos foram. Para refazer com o conteúdo completo, apague a pasta **Fichas prontas** e importe de novo.
+**Imagens**: o arquivo pode trazer as imagens dentro dele (`assets`: nome → `data:image/webp;base64,...`, só `.webp`, `.png` ou `.jpg`). O importador envia cada uma para a pasta **mmrpg-fichas-prontas** dos arquivos do Foundry (a que já está lá não sobe de novo) e a usa no retrato e no token do personagem que a indica em `img`. Precisa da permissão de enviar arquivos (o Narrador tem). Uma imagem que não sobe deixa a ficha com a imagem padrão, com um aviso.
+
+Cada personagem lista os itens que tem **pelo nome**. A ficha copia o item do mundo com o mesmo tipo e nome, com a descrição e as regras dele. Por isso, **importe antes o conteúdo** (poderes, traços, tags, origens, ocupações). Um nome com nota, como "Connections: Espionage", usa o item indicado em `from` ("Connections"). O que o mundo não tiver vira um item só com o nome, e o sistema avisa quantos foram. Para refazer com o conteúdo completo, apague o compêndio **Fichas prontas** e importe de novo.
 
 ```json
 {
   "format": "mmrpg-content",
   "version": 3,
+  "folderColors": { "Core": "#b3121f" },
   "actors": [
     {
       "type": "character",
       "name": "Nome do personagem",
       "folder": "Core/Heróis",
+      "img": "core/nome-do-personagem.webp",
       "system": { "attributes": { "rank": { "value": 3 } }, "abilities": { "mle": { "value": 2 } }, "freeEdit": true },
       "items": [
         { "type": "power", "name": "Mighty 1" },
         { "type": "trait", "name": "Connections: Espionage", "from": "Connections" }
       ]
     }
-  ]
+  ],
+  "assets": { "core/nome-do-personagem.webp": "data:image/webp;base64,..." }
 }
 ```
 

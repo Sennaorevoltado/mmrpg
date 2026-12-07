@@ -70,16 +70,17 @@ test("as duas configurações do Construtor são do cliente: os rascunhos escond
   assert.equal(calls.autoOpenBuilder.data.scope, "client");
   assert.equal(calls.autoOpenBuilder.data.config, true);
   assert.equal(calls.autoOpenBuilder.data.type, Boolean);
-  assert.equal(calls.autoOpenBuilder.data.default, true);
+  assert.equal(calls.autoOpenBuilder.data.default, false, "como no vídeo de referência, o Construtor abre pelo menu ⋮ da ficha");
   assert.equal(game.i18n.localize(calls.autoOpenBuilder.data.name), "Abrir o Construtor ao criar um personagem");
+  assert.match(game.i18n.localize(calls.autoOpenBuilder.data.hint), /menu ⋮ da ficha/);
   assert.match(game.i18n.localize(calls.autoOpenBuilder.data.hint), /abre sozinho/);
   assert.equal(session.DRAFTS_SETTING, "builderDrafts");
   assert.equal(session.AUTO_OPEN_SETTING, "autoOpenBuilder");
 });
 
-test("abertura automática: ligada por padrão; desligar na configuração vale; leitura que falha não desliga", () => {
+test("abertura automática: desligada por padrão; ligar na configuração vale; leitura que falha não liga", () => {
   freshSettings();
-  assert.equal(session.autoOpenEnabled(), true);
+  assert.equal(session.autoOpenEnabled(), false);
   game.settings.values.autoOpenBuilder = false;
   assert.equal(session.autoOpenEnabled(), false);
   game.settings.values.autoOpenBuilder = true;
@@ -90,7 +91,7 @@ test("abertura automática: ligada por padrão; desligar na configuração vale;
     throw new Error("configuração ainda não registrada");
   };
   try {
-    assert.equal(session.autoOpenEnabled(), true, "se a leitura falha, segue o padrão");
+    assert.equal(session.autoOpenEnabled(), false, "se a leitura falha, segue o padrão");
     assert.equal(session.loadSavedDraft("a1"), null, "e a leitura de rascunhos também não quebra");
   } finally {
     game.settings.get = real;
@@ -248,6 +249,7 @@ test("se o navegador não deixa gravar, o aviso vai para o console e nada quebra
 
 test("abre sozinho só para o personagem novo e vazio, criado por esta pessoa, na ficha travada", () => {
   freshSettings();
+  game.settings.values.autoOpenBuilder = true; // quem ligou a configuração
   const mine = game.user.id;
   assert.equal(session.shouldAutoOpen(newActor(), mine), true, "personagem novo, de quem criou");
 
@@ -277,8 +279,17 @@ test("abre sozinho só para o personagem novo e vazio, criado por esta pessoa, n
   assert.equal(session.shouldAutoOpen(newActor(), mine), false);
 });
 
+test("por padrão, criar um personagem não abre o Construtor: ele abre pelo menu ⋮ da ficha", async () => {
+  freshSettings();
+  const opened = [];
+  assert.equal(session.shouldAutoOpen(newActor(), game.user.id), false);
+  assert.equal(await session.autoOpenBuilder(newActor(), game.user.id, async (actor) => opened.push(actor.id)), false);
+  assert.deepEqual(opened, []);
+});
+
 test("o gancho abre o Construtor do personagem novo uma vez e diz se abriu", async () => {
   freshSettings();
+  game.settings.values.autoOpenBuilder = true; // quem ligou a configuração
   const opened = [];
   const open = async (actor) => opened.push(actor.id);
   const actor = newActor();
@@ -293,6 +304,7 @@ test("o gancho abre o Construtor do personagem novo uma vez e diz se abriu", asy
 
 test("criar um personagem nunca falha por causa da janela: erro ao abrir só vira aviso no console", async () => {
   freshSettings();
+  game.settings.values.autoOpenBuilder = true; // quem ligou a configuração
   const warned = await collectWarnings(async () => {
     assert.equal(await session.autoOpenBuilder(newActor(), game.user.id, async () => { throw new Error("sem ApplicationV2"); }), false);
     assert.equal(await session.autoOpenBuilder(newActor(), game.user.id, () => { throw new Error("falha síncrona"); }), false);

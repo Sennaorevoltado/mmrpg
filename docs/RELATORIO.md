@@ -587,3 +587,5 @@ Pedido: verificar todas as fichas, procurar os erros e corrigir.
 - o Voo com o tamanho natural;
 - o efeito de tamanho na importação;
 - Escalada com Speed Run.
+
+**1.19.1**: o mesmo código da 1.19.0. A release `v1.19.0` foi criada antes de o código da 1.19.0 entrar na `main` e saiu com o código da 1.18.0. A 1.19.1 republica a versão certa, e quem instalou aquela release vê esta como atualização.

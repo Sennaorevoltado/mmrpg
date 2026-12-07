@@ -64,7 +64,8 @@ const norm = (text) => String(text ?? "").trim().toLowerCase();
  * @param {{type?: string, system?: {freeEdit?: boolean}}} actor
  */
 export function isBuildLocked(actor) {
-  return actor?.type === "character" && !actor?.system?.freeEdit;
+  // Rank X não se constrói (não tem números): nunca trava.
+  return actor?.type === "character" && !actor?.system?.freeEdit && !actor?.system?.rankX?.enabled;
 }
 
 /** Tipos de item que a trava protege (o que o Construtor cria). */

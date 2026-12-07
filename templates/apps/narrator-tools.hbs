@@ -137,6 +137,34 @@
     </section>
   {{/if}}
 
+  {{#if isRankX}}
+    <section class="mm-nt-panel mm-nt-rankx">
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.RankX.toolIntro"}}</p>
+      <div class="mm-nt-grid">
+        <label for="mm-nt-xname">{{localize "MARVEL_MULTIVERSE.RankX.toolName"}}</label>
+        <input type="text" id="mm-nt-xname" name="rankx.name" value="{{rankx.name}}" placeholder="{{localize 'MARVEL_MULTIVERSE.RankX.defaultName'}}"/>
+        <label for="mm-nt-xorigin">{{localize "MARVEL_MULTIVERSE.RankX.toolOrigin"}}</label>
+        <select id="mm-nt-xorigin" name="rankx.origin">
+          {{#each rankx.origins as |o|}}<option value="{{o.id}}" {{#if o.selected}}selected{{/if}}>{{o.name}}</option>{{/each}}
+          <option value="">{{localize "MARVEL_MULTIVERSE.RankX.toolNoOrigin"}}</option>
+        </select>
+      </div>
+      {{#unless rankx.hasOrigins}}<p class="mm-note">{{localize "MARVEL_MULTIVERSE.RankX.toolNoOrigins"}}</p>{{/unless}}
+      <p class="mm-note">{{localize "MARVEL_MULTIVERSE.RankX.rule"}}</p>
+      <button type="button" class="mm-nt-primary" data-action="rankxCreate"><i class="fa-solid fa-infinity"></i> {{localize "MARVEL_MULTIVERSE.RankX.toolCreate"}}</button>
+      <h4>{{localize "MARVEL_MULTIVERSE.RankX.toolList"}}</h4>
+      {{#if rankx.actors.length}}
+        <ul class="mm-nt-list">
+          {{#each rankx.actors as |a|}}
+            <li><img src="{{a.img}}" alt="" width="28" height="28"/> <span>{{a.name}}</span> <button type="button" data-action="openSheet" data-actor-id="{{a.id}}"><i class="fa-solid fa-id-card"></i> {{localize "MARVEL_MULTIVERSE.NarratorTools.openSheet"}}</button></li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="mm-note">{{localize "MARVEL_MULTIVERSE.RankX.toolEmpty"}}</p>
+      {{/if}}
+    </section>
+  {{/if}}
+
   {{#if isFight}}
     <section class="mm-nt-panel mm-nt-fight">
       <details class="mm-nt-rules">

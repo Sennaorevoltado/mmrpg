@@ -27,6 +27,7 @@ import { capGroupFocus, registerBigFightSetting } from "./module/helpers/big-fig
 import { addNarratorToolsButton, openNarratorTools } from "./module/helpers/narrator-tools-app.mjs";
 import { autoOpenBuilder, registerBuilderSettings } from "./module/helpers/builder-session.mjs";
 import { openLevelUp } from "./module/helpers/levelup-app.mjs";
+import { resetRankXRound } from "./module/helpers/rank-x.mjs";
 import { statusEffectDefs } from "./module/helpers/rules.mjs";
 import { MARVEL_MULTIVERSE } from "./module/config.mjs";
 // Modelos de dados e dados
@@ -213,6 +214,12 @@ Hooks.on("updateCombat", async (combat, changes) => {
     await cleanupPlotEffects(combat);
   } catch (err) {
     console.warn(`${SYSTEM_ID} | efeitos da Trama Sinistra`, err);
+  }
+  try {
+    // Rank X: o dano somado na rodada (Limited Omnipotence cai com 308) volta a zero na rodada nova.
+    await resetRankXRound(combat, changes);
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | dano da rodada do Rank X`, err);
   }
 });
 Hooks.on("deleteCombat", async (combat) => {

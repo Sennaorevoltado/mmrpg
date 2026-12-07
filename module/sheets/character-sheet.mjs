@@ -15,6 +15,7 @@ import { isBuildLocked, LOCKED_ITEM_TYPES } from "../helpers/levelup.mjs";
 import { captureState, levelUpLabelKey } from "../helpers/levelup-view.mjs";
 import { openLevelUp } from "../helpers/levelup-app.mjs";
 import { openTeamManeuver } from "../helpers/team-maneuver-app.mjs";
+import { isRankX, rankXView, setRankX, setRankXInfinite } from "../helpers/rank-x.mjs";
 import { rollDisarm } from "../helpers/disarm-run.mjs";
 import { openNarratorTools } from "../helpers/narrator-tools-app.mjs";
 import { addVillainTag, fillPlotPoints, plotPanel, setPlotPoints, villainOf } from "../helpers/sinister-plot-run.mjs";
@@ -146,6 +147,16 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     context.isGM = !!game.user?.isGM;
     context.plotPanel = plotPanel(this.actor);
 
+    // Rank X (Secret Wars): X no lugar do Rank, ∞ na Saúde e no Foco e o quadro dos atributos narrativos.
+    context.rankX = rankXView(this.actor);
+    context.rankXLists = context.rankX.enabled
+      ? [
+          { label: localize("MARVEL_MULTIVERSE.RankX.powers"), rows: context.rankX.powers, empty: localize("MARVEL_MULTIVERSE.RankX.emptyPowers") },
+          { label: localize("MARVEL_MULTIVERSE.RankX.limitations"), rows: context.rankX.limitations, empty: localize("MARVEL_MULTIVERSE.RankX.emptyLimitations") },
+          { label: localize("MARVEL_MULTIVERSE.RankX.items"), rows: context.rankX.items, empty: localize("MARVEL_MULTIVERSE.RankX.emptyItems") },
+        ]
+      : [];
+
     context.buildLocked = false;
     if (this.actor.type === "character") this._prepareAutomation(context);
 
@@ -225,6 +236,16 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
    */
   sheetMenuEntries(foundryButtons = []) {
     const entries = foundryButtons.map((b) => ({ ...b }));
+    // Rank X é só do Narrador: ele liga e desliga pelo menu (personagem ou NPC).
+    if (game.user?.isGM && ["character", "npc"].includes(this.actor.type)) {
+      const on = isRankX(this.actor);
+      entries.push({
+        label: localize(on ? "MARVEL_MULTIVERSE.RankX.menuOff" : "MARVEL_MULTIVERSE.RankX.menuOn"),
+        class: "mm-rank-x-toggle",
+        icon: on ? "fas fa-1" : "fas fa-infinity",
+        onclick: () => setRankX(this.actor, !on),
+      });
+    }
     if (!this.actor.isOwner || this.actor.type !== "character") return entries;
     return [
       ...entries,
@@ -559,6 +580,12 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     } else if ((el = pick(".mm-plot-open"))) {
       event.preventDefault();
       openNarratorTools({ tab: "plot", actor: this.actor });
+    } else if ((el = pick(".mm-rankx-set"))) {
+      event.preventDefault();
+      if (this.actor.isOwner) setRankXInfinite(this.actor, el.dataset.infinite === "1");
+    } else if ((el = pick(".mm-rankx-zero"))) {
+      event.preventDefault();
+      if (this.actor.isOwner) this.actor.update({ "system.rankX.roundDamage": 0 });
     } else if ((el = pick(".mm-free-edit"))) {
       event.preventDefault();
       if (this.actor.isOwner) this.actor.update({ "system.freeEdit": isBuildLocked(this.actor) });

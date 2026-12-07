@@ -19,6 +19,7 @@ export const TEMPLATE_PATHS = [
   "actor/parts/actor-special-actions.hbs",
   "actor/parts/actor-tags.hbs",
   "actor/parts/actor-traits.hbs",
+  "actor/parts/actor-rank-x.hbs",
   "actor/parts/actor-weapons.hbs",
   "actor/parts/levelup-rows.hbs",
   "actor/parts/levelup-choices.hbs",

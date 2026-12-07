@@ -7,6 +7,7 @@ import { changeDraftRank, createHenchman, henchmanDraft, henchmanSummaryHtml, he
 import { buildNarratorView, normalizeTab, villainIdFor } from "./narrator-tools-view.mjs";
 import { addVillainTag, fillPlotPoints, setPlotPoints, setPlotTeam, spendPlot, villainOf } from "./sinister-plot-run.mjs";
 import { toInt } from "./rules.mjs";
+import { createRankX } from "./rank-x.mjs";
 
 const TEMPLATE = "systems/mmrpg/templates/apps/narrator-tools.hbs";
 const NS = "MARVEL_MULTIVERSE.NarratorTools";
@@ -45,6 +46,7 @@ function defineApp() {
         groupCreate: NarratorToolsApp.onGroupCreate,
         groupArea: NarratorToolsApp.onGroupArea,
         groupAttack: NarratorToolsApp.onGroupAttack,
+        rankxCreate: NarratorToolsApp.onRankXCreate,
       },
     };
 
@@ -57,6 +59,7 @@ function defineApp() {
         plot: { villainId, pooled: true, pool: "health", condition: "", target: "" },
         henchman: henchmanDraft(),
         fight: { heroes: null, foes: null, source: "" },
+        rankx: { name: "", originId: "" },
       };
       this.busy = false;
       this._hooks = [];
@@ -170,6 +173,11 @@ function defineApp() {
         const hench = this.element.querySelector(".mm-nt-hench");
         if (hench) this.choices.henchman = readHenchmanForm(hench);
       }
+      if (this.choices.tab === "rankx") {
+        const box = this.element.querySelector(".mm-nt-rankx");
+        this.choices.rankx.name = box?.querySelector('input[name="rankx.name"]')?.value ?? this.choices.rankx.name;
+        this.choices.rankx.originId = box?.querySelector('select[name="rankx.origin"]')?.value ?? this.choices.rankx.originId;
+      }
       this.choices.tab = normalizeTab(target.dataset.ntTab);
       this.render();
     }
@@ -221,6 +229,21 @@ function defineApp() {
         const created = await createHenchman(draft);
         if (created) this.choices.henchman = henchmanDraft(draft.rank);
         return created;
+      });
+    }
+
+    /** Cria a ficha de Rank X do formulário, abre a ficha e limpa o nome. */
+    static onRankXCreate() {
+      const box = this.element.querySelector(".mm-nt-rankx");
+      const draft = this.choices.rankx;
+      draft.name = box?.querySelector('input[name="rankx.name"]')?.value ?? draft.name;
+      draft.originId = box?.querySelector('select[name="rankx.origin"]')?.value ?? draft.originId;
+      return this._run(async () => {
+        const actor = await createRankX(draft);
+        ui.notifications.info(game.i18n.format("MARVEL_MULTIVERSE.RankX.toolCreated", { name: actor.name }));
+        draft.name = "";
+        actor.sheet?.render(true);
+        return actor;
       });
     }
 

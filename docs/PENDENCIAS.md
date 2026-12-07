@@ -33,6 +33,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - importar o conteúdo pelo botão **Importar conteúdo** (é o caminho oficial; pacotes LevelDB não foram gerados).
 - **Fichas prontas** (v1.16.0): o botão **Importar conteúdo** na aba Personagens (gancho `renderActorDirectory`), a pasta **Fichas prontas** com as subpastas, a criação em lotes de centenas de personagens com os itens copiados do mundo, e as fichas abrindo com os números do arquivo (Rank, atributos, Saúde, Foco, Redução de Dano) e a **Edição livre** ligada.
 - **Menu ⋮ e compêndio das fichas** (v1.17.0): o menu ⋮ da barra da ficha na janela antiga (ApplicationV1) da v13/v14: posição da lista, entradas do Foundry e de módulos, fechar com clique fora. A criação do compêndio **Fichas prontas** na pasta **MMRPG Content**, as pastas coloridas dentro dele e o envio das ~500 imagens para `mmrpg-fichas-prontas/`, inclusive em servidor hospedado (permissão de enviar arquivos).
+- **Rank X** (v1.18.0): a ficha de Rank X no Foundry (X, ∞, quadro Rank X na ficha de NPC e na de personagem), os botões Falível/Infinito, o dano da rodada zerando na rodada nova, o aviso dos 308 com Limited Omnipotence, a rolagem no modo infinito e a aba Rank X das Ferramentas do Narrador.
 
 ## Regras com leitura assumida
 

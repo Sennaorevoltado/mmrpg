@@ -11,10 +11,14 @@
             </div>
             <div class="mm-rank-block">
               <label class="mm-label" for="system.attributes.rank.value"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}}</span></label>
+              {{#if rankX.enabled}}
+                <div class="mm-input mm-rankx-rank" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.rankHint'}}"><b>X</b></div>
+              {{else}}
               <div class="mm-input">
                 <input type="number" id="system.attributes.rank.value" name="system.attributes.rank.value" value="{{system.attributes.rank.value}}" data-dtype="Number" {{#if buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
                 {{#if (lt system.rankCap 6)}}<span class="mm-of" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RankCap'}}">/ {{system.rankCap}}</span>{{/if}}
               </div>
+              {{/if}}
             </div>
             <div class="mm-karma-block">
               <label class="mm-label" for="system.karma.value"><span>{{localize "MARVEL_MULTIVERSE.Resource.karma"}}</span></label>
@@ -78,6 +82,9 @@
                   <span class="mm-dr-value">{{#if (gt system.healthDamageReduction 0)}}-{{/if}}{{system.healthDamageReduction}}</span>
                 </div>
               </div>
+              {{#if rankX.enabled}}
+                <div class="mm-input mm-stat-values -infinite" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.unlimitedHint'}}"><span class="mm-infinite">∞</span></div>
+              {{else}}
               <div class="mm-input mm-stat-values">
                 <input type="number" id="system.health.value" name="system.health.value" value="{{system.health.value}}" data-dtype="Number"/>
                 {{#if system.autoResources}}
@@ -89,6 +96,7 @@
                 {{/if}}
               </div>
               <span class="mm-bar mm-stat-bar"><i style="width: {{pools.0.pct}}%"></i></span>
+              {{/if}}
             </div>
             <div class="mm-stat-block -focus">
               <div class="mm-stat-head">
@@ -98,6 +106,9 @@
                   <span class="mm-dr-value">{{#if (gt system.focusDamageReduction 0)}}-{{/if}}{{system.focusDamageReduction}}</span>
                 </div>
               </div>
+              {{#if rankX.enabled}}
+                <div class="mm-input mm-stat-values -infinite" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.unlimitedHint'}}"><span class="mm-infinite">∞</span></div>
+              {{else}}
               <div class="mm-input mm-stat-values">
                 <input type="number" id="system.focus.value" name="system.focus.value" value="{{system.focus.value}}" data-dtype="Number"/>
                 {{#if system.autoResources}}
@@ -109,6 +120,7 @@
                 {{/if}}
               </div>
               <span class="mm-bar mm-stat-bar"><i style="width: {{pools.1.pct}}%"></i></span>
+              {{/if}}
             </div>
             {{!-- Velocidade e Iniciativa --}}
             <div class="mm-stat-block -speed">
@@ -148,7 +160,7 @@
                 <li>
                   <div class="mm-ability-name rollable" data-ability="{{row.key}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollCheck'}}"><b class="mm-ability-letter">{{row.letter}}</b><strong class="mm-ability-label">{{row.label}}</strong><i class="fas fa-dice"></i></div>
                   <div>
-                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" aria-label="{{row.label}}" {{#if @root.buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}/>
+                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" aria-label="{{row.label}}" {{#if @root.buildLocked}}readonly class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.lockedNote'}}"{{/if}}{{#if @root.rankX.enabled}}disabled class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.RankX.abilityHint'}}"{{/if}}/>
                   </div>
                   <div>
                     <div>{{row.defense}}</div>
@@ -162,13 +174,15 @@
           </div>
         </div>
       </div>
-      {{!-- Construtor de Personagem: cria, sobe de Rank e faz as escolhas num passo a passo --}}
+      {{!-- Construtor de Personagem: cria, sobe de Rank e faz as escolhas num passo a passo (Rank X não se constrói) --}}
+      {{#unless rankX.enabled}}
       <div class="mm-lu-bar">
         <button type="button" class="mm-levelup-open" title="{{localize 'MARVEL_MULTIVERSE.LevelUp.buttonHint'}}"><i class="fas fa-user-plus"></i> {{levelUp.label}}</button>
         <button type="button" class="mm-levelup-check {{#if levelUp.checkOk}}-ok{{else}}-warn{{/if}}" data-tooltip="{{levelUp.checkTip}}"><i class="fas {{#if levelUp.checkOk}}fa-circle-check{{else}}fa-triangle-exclamation{{/if}}"></i> {{levelUp.checkText}}</button>
         <button type="button" class="mm-free-edit" title="{{levelUp.freeHint}}"><i class="fas {{levelUp.freeIcon}}"></i> {{levelUp.freeLabel}}</button>
         <span class="mm-lu-banner {{#unless buildLocked}}-free{{/unless}}">{{levelUp.note}}</span>
       </div>
+      {{/unless}}
     </div>
   </header>
 
@@ -190,6 +204,7 @@
   <section class="sheet-body">
     {{!-- Poderes, Traços e Tags --}}
     <div class="tab" data-group="primary" data-tab="abilities">
+      {{> "systems/mmrpg/templates/actor/parts/actor-rank-x.hbs"}}
       {{!-- Antecedentes: origem e ocupação (o que concedem está nos traços e tags ao lado) --}}
       <div class="flexrow -gap-sm -nowrap">
         <div class="mm-styled-container mm-powers-block">

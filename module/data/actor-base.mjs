@@ -10,6 +10,7 @@ import {
   toInt,
 } from "../helpers/rules.mjs";
 import { computeMovement, runWithoutSize } from "../helpers/movement.mjs";
+import { applyRankXNumbers } from "../helpers/rank-x.mjs";
 
 export default class MarvelMultiverseActorBase extends foundry.abstract
   .TypeDataModel {
@@ -239,6 +240,16 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
       points: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 }),
       team: new fields.StringField({ required: true, blank: true }),
     });
+    /**
+     * Rank X (Secret Wars): ficha sem números, só do Narrador. `infinite` desliga os números do modo falível;
+     * `roundDamage` soma o dano da rodada (Limited Omnipotence cai com 308); `behavior` é o comportamento padrão.
+     */
+    schema.rankX = new fields.SchemaField({
+      enabled: new fields.BooleanField({ required: true, initial: false }),
+      infinite: new fields.BooleanField({ required: true, initial: false }),
+      roundDamage: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 }),
+      behavior: new fields.StringField({ required: true, blank: true }),
+    });
 
     return schema;
   }
@@ -306,6 +317,9 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     });
 
     this.attributes.init.value += this.abilities.vig.value;
+
+    // Rank X falível: atributos 20, defesas 30, multiplicador x10 (por cima dos efeitos; as condições ainda valem).
+    applyRankXNumbers(this);
 
     // Condições ativas: Inconsciente derruba todas as defesas para 10.
     const effects = conditionEffects(owner?.statuses ?? []);

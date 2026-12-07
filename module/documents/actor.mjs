@@ -11,6 +11,7 @@ import { specialById } from "../helpers/team-maneuvers-catalog.mjs";
 import { consumeDowntimeEdge, edgeNote } from "../helpers/headquarters-effects.mjs";
 import { consumePlotMarvel, plotRollState } from "../helpers/sinister-plot-effects.mjs";
 import { forceMarvelM } from "./chat-message.mjs";
+import { isInfinite } from "../helpers/rank-x.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -96,6 +97,15 @@ export class MarvelMultiverseActor extends Actor {
     const config = CONFIG.MARVEL_MULTIVERSE;
     if (!(abilityKey in config.abilities)) {
       ui.notifications.warn(game.i18n.localize("MARVEL_MULTIVERSE.Warn.noAbility"));
+      return null;
+    }
+
+    // Rank X infinito: não há número para rolar; o Narrador decide o resultado.
+    if (isInfinite(this)) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        content: `<p>${game.i18n.format("MARVEL_MULTIVERSE.RankX.noRoll", { name: `<b>${Handlebars.escapeExpression(this.name)}</b>`, ability: Handlebars.escapeExpression(game.i18n.localize(config.abilities[abilityKey])) })}</p>`,
+      });
       return null;
     }
 

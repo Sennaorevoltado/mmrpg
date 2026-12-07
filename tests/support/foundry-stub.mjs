@@ -631,8 +631,22 @@ class Actor extends BaseDocument {
     game.actors.set(actor.id, actor);
     return actor;
   }
-  static async createDocuments(list) {
+  static async createDocuments(list, options = {}) {
     const created = [];
+    if (options.pack) {
+      // Compêndio: o personagem fica no pacote, não na aba Personagens.
+      const pack = game.packs.get(options.pack);
+      if (!pack) throw new Error(`compêndio ${options.pack} não existe`);
+      if (pack.locked) throw new Error(`compêndio ${options.pack} está trancado`);
+      for (const data of list) {
+        const actor = new CONFIG.Actor.documentClass(deepClone(data));
+        actor.pack = pack.collection;
+        actor.folder = data.folder ? (pack.folders.get(data.folder) ?? null) : null;
+        pack.docs.set(actor.id, actor);
+        created.push(actor);
+      }
+      return created;
+    }
     for (const data of list) created.push(await Actor.create(data));
     return created;
   }
@@ -677,16 +691,75 @@ class Item extends BaseDocument {
 
 class Folder {
   static documentName = "Folder";
-  constructor(data = {}) {
+  constructor(data = {}, options = {}) {
     this.id = randomID();
     this.name = data.name;
     this.type = data.type;
-    this.folder = data.folder ? (globalThis.game.folders.get(data.folder) ?? null) : null;
+    this.color = data.color ?? null;
+    const where = options.pack ? globalThis.game.packs.get(options.pack)?.folders : globalThis.game.folders;
+    this.folder = data.folder ? (where?.get(data.folder) ?? null) : null;
+    this.pack = options.pack ?? null;
   }
-  static async create(data) {
-    const folder = new Folder(data);
-    game.folders.set(folder.id, folder);
+  static async create(data, options = {}) {
+    const folder = new Folder(data, options);
+    if (options.pack) game.packs.get(options.pack).folders.set(folder.id, folder);
+    else game.folders.set(folder.id, folder);
     return folder;
+  }
+}
+
+/** Compêndio do mundo, o bastante para o importador: pastas, índice, trava e a pasta na aba Compêndios. */
+class CompendiumCollection {
+  constructor(metadata) {
+    this.metadata = { ...metadata, id: `world.${metadata.name}` };
+    this.collection = this.metadata.id;
+    this.documentName = metadata.type;
+    this.title = metadata.label;
+    this.folders = new Collection();
+    this.docs = new Collection();
+    this.locked = false;
+    this.folder = null;
+  }
+  static async createCompendium(metadata) {
+    if (game.packs.get(`world.${metadata.name}`)) throw new Error("já existe");
+    const pack = new CompendiumCollection(metadata);
+    game.packs.set(pack.collection, pack);
+    return pack;
+  }
+  async configure(changes = {}) {
+    if ("locked" in changes) this.locked = changes.locked;
+    if ("folder" in changes) this.folder = game.folders.get(changes.folder) ?? null;
+  }
+  async setFolder(folder) {
+    this.folder = folder ?? null;
+  }
+  async getIndex() {
+    return new Collection(this.docs.contents.map((d) => [d.id, { _id: d.id, name: d.name, folder: d.folder?.id ?? null }]));
+  }
+}
+
+/** Arquivos enviados ao armazenamento do Foundry ("data"), para conferir as imagens das fichas. */
+const storage = { dirs: new Set([""]), files: new Map(), failUpload: false };
+class FilePicker {
+  static storage = storage;
+  static async browse(source, target) {
+    if (!storage.dirs.has(target)) throw new Error(`pasta ${target} não existe`);
+    const files = [...storage.files.keys()].filter((f) => f.slice(0, f.lastIndexOf("/")) === target);
+    return { target, files, dirs: [...storage.dirs].filter((d) => d.slice(0, d.lastIndexOf("/")) === target && d !== target) };
+  }
+  static async createDirectory(source, target) {
+    const parent = target.includes("/") ? target.slice(0, target.lastIndexOf("/")) : "";
+    if (!storage.dirs.has(parent)) throw new Error(`pasta ${parent} não existe`);
+    if (storage.dirs.has(target)) throw new Error("EEXIST");
+    storage.dirs.add(target);
+    return target;
+  }
+  static async upload(source, path, file) {
+    if (storage.failUpload) return false;
+    if (!storage.dirs.has(path)) throw new Error(`pasta ${path} não existe`);
+    const full = `${path}/${file.name}`;
+    storage.files.set(full, { type: file.type, size: file.size });
+    return { status: "success", path: full };
   }
 }
 
@@ -953,12 +1026,12 @@ export function installFoundry({ lang = "pt-BR", generation = 14 } = {}) {
     abstract: { DataModel, TypeDataModel },
     data: { fields: { DataField, StringField, HTMLField, NumberField, BooleanField, ObjectField, SchemaField, ArrayField, EmbeddedDataField } },
     dice: { terms: { Die, PoolTerm, ParentheticalTerm } },
-    documents: { collections: { Actors: sheetCollection("Actor"), Items: sheetCollection("Item") } },
+    documents: { collections: { Actors: sheetCollection("Actor"), Items: sheetCollection("Item"), CompendiumCollection } },
     // No Foundry 14 as janelas antigas moram em foundry.appv1; na 13 também (com os globais como apelido).
     appv1: { sheets: { ActorSheet, ItemSheet } },
     applications: {
       handlebars: { renderTemplate, loadTemplates },
-      apps: { DocumentSheetConfig },
+      apps: { DocumentSheetConfig, FilePicker: { implementation: FilePicker } },
       api: { DialogV2: { confirm: async (options) => { dialogs.push(options); return dialogAnswer.value; } } },
     },
   };
@@ -976,6 +1049,7 @@ export function installFoundry({ lang = "pt-BR", generation = 14 } = {}) {
 
   g.game = {
     folders: new Collection(),
+    packs: new Collection(),
     release: { generation },
     system: { version: "test" },
     i18n,
@@ -1025,4 +1099,4 @@ export function installFoundry({ lang = "pt-BR", generation = 14 } = {}) {
   return { missingKeys, notices, registered, unregistered, generation, REGISTRY, dialogs, dialogAnswer };
 }
 
-export { Handlebars, Die, Roll, Actor, Item, Folder, ChatMessage, ActorSheet, ItemSheet, TypeDataModel, DataModel, ActiveEffect, Collection, deepClone };
+export { Handlebars, Die, Roll, Actor, Item, Folder, CompendiumCollection, FilePicker, ChatMessage, ActorSheet, ItemSheet, TypeDataModel, DataModel, ActiveEffect, Collection, deepClone };

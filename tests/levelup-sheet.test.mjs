@@ -1746,17 +1746,32 @@ test("dados pessoais: a história da ficha aparece como texto; com formatação,
   assert.deepEqual([...sys.missingKeys], []);
 });
 
-test("a barra da ficha tem o botão do Construtor (como o menu do construtor do vídeo), que abre a janela", async () => {
+test("a barra da ficha é o menu ⋮ e o fechar, como no vídeo; o menu tem o Construtor de Personagem, que abre a janela", async () => {
   seedWorld();
   const actor = brandNew();
   game.actors.set(actor.id, actor);
   const sheet = new MarvelMultiverseCharacterSheet(actor);
-  const buttons = sheet._getHeaderButtons();
-  const builder = buttons.find((b) => b.class === "mm-open-builder");
-  assert.ok(builder, "o botão está na barra");
-  assert.equal(builder.label, "Construtor");
+  const configure = { label: "Sheet", class: "configure-sheet", icon: "fas fa-cog", onclick: () => "ficha" };
+  const token = { label: "Prototype Token", class: "configure-token", icon: "fas fa-user-circle", onclick: () => "token" };
+  const close = { label: "Close", class: "close", icon: "fas fa-times", onclick: () => "fechar" };
+  const real = Object.getPrototypeOf(MarvelMultiverseCharacterSheet.prototype)._getHeaderButtons;
+  Object.getPrototypeOf(MarvelMultiverseCharacterSheet.prototype)._getHeaderButtons = () => [configure, token, close];
+  try {
+    const buttons = sheet._getHeaderButtons();
+    assert.deepEqual(buttons.map((b) => b.class), ["mm-sheet-menu", "close"], "só o ⋮ e o fechar na barra");
+    assert.equal(buttons[0].icon, "fas fa-ellipsis-vertical");
+  } finally {
+    Object.getPrototypeOf(MarvelMultiverseCharacterSheet.prototype)._getHeaderButtons = real;
+  }
+  const entries = sheet.sheetMenuEntries([configure, token]);
+  assert.deepEqual(
+    entries.map((e) => e.class),
+    ["configure-sheet", "configure-token", "mm-open-builder", "mm-export-json", "mm-import-json"],
+    "Configurar ficha, Token protótipo e depois o Construtor de Personagem, como no menu do vídeo",
+  );
+  const builder = entries.find((e) => e.class === "mm-open-builder");
+  assert.equal(builder.label, "Construtor de Personagem");
   assert.equal(builder.icon, "fas fa-user-plus");
-  assert.equal(buttons.indexOf(builder), 0, "o primeiro da barra");
   await withApplications(async () => {
     const win = await builder.onclick();
     assert.ok(win, "abre a janela");
@@ -1764,5 +1779,5 @@ test("a barra da ficha tem o botão do Construtor (como o menu do construtor do 
     await win.close({ force: true });
   });
   const npc = new CONFIG.Actor.documentClass({ name: "Capanga", type: "npc" });
-  assert.ok(!new sys.sheets.MarvelMultiverseNPCSheet(npc)._getHeaderButtons().some((b) => b.class === "mm-open-builder"), "NPC não tem Construtor");
+  assert.ok(!new sys.sheets.MarvelMultiverseNPCSheet(npc).sheetMenuEntries([configure]).some((b) => b.class === "mm-open-builder"), "NPC não tem Construtor");
 });

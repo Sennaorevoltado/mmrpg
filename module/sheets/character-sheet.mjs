@@ -199,13 +199,37 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     return true;
   }
 
-  /** Botões da barra da janela: o Construtor de Personagem e exportar e importar o personagem em JSON. */
+  /**
+   * Barra da janela como a do vídeo de referência: só o menu ⋮ e o fechar. O menu traz o que o Foundry põe na
+   * barra (Configurar ficha, Token protótipo...) e, no personagem, o Construtor de Personagem, exportar e importar.
+   */
   _getHeaderButtons() {
     const buttons = super._getHeaderButtons?.() ?? [];
-    if (!this.actor.isOwner || this.actor.type !== "character") return buttons;
+    const close = buttons.filter((b) => String(b.class ?? "").split(/\s+/).includes("close"));
+    const entries = this.sheetMenuEntries(buttons.filter((b) => !close.includes(b)));
+    if (!entries.length) return buttons;
     return [
       {
-        label: localize("MARVEL_MULTIVERSE.LevelUp.headerButton"),
+        label: "",
+        class: "mm-sheet-menu",
+        icon: "fas fa-ellipsis-vertical",
+        onclick: (event) => this._toggleSheetMenu(event, entries),
+      },
+      ...close,
+    ];
+  }
+
+  /**
+   * As entradas do menu ⋮: as do Foundry primeiro e, no personagem, o Construtor, exportar e importar.
+   * @param {Array<{label: string, class?: string, icon?: string, onclick: Function}>} foundryButtons
+   */
+  sheetMenuEntries(foundryButtons = []) {
+    const entries = foundryButtons.map((b) => ({ ...b }));
+    if (!this.actor.isOwner || this.actor.type !== "character") return entries;
+    return [
+      ...entries,
+      {
+        label: localize("MARVEL_MULTIVERSE.LevelUp.menuEntry"),
         class: "mm-open-builder",
         icon: "fas fa-user-plus",
         onclick: () => openLevelUp(this.actor),
@@ -222,8 +246,52 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
         icon: "fas fa-file-import",
         onclick: () => importCharacterFromFile(this.actor),
       },
-      ...buttons,
     ];
+  }
+
+  /** Abre (ou fecha) a lista do menu ⋮ logo abaixo do botão; um clique fora ou numa entrada fecha. */
+  _toggleSheetMenu(event, entries) {
+    event?.preventDefault?.();
+    const button = event?.currentTarget ?? event?.target?.closest?.(".mm-sheet-menu");
+    const app = button?.closest?.(".app, .application, .window-app");
+    if (!app || typeof document === "undefined") return;
+    const open = app.querySelector(".mm-sheet-menu-list");
+    if (open) {
+      open.remove();
+      return;
+    }
+    const list = document.createElement("menu");
+    list.className = "mm-sheet-menu-list";
+    for (const entry of entries) {
+      const li = document.createElement("li");
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = `mm-sheet-menu-item ${entry.class ?? ""}`.trim();
+      const icon = document.createElement("i");
+      icon.className = entry.icon ?? "fas fa-circle";
+      icon.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = localize(entry.label ?? "");
+      item.append(icon, label);
+      item.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        list.remove();
+        entry.onclick?.(ev);
+      });
+      li.append(item);
+      list.append(li);
+    }
+    const header = app.querySelector(".window-header") ?? app;
+    const top = button.offsetTop + button.offsetHeight + 4;
+    list.style.top = `${top}px`;
+    list.style.right = `${Math.max(4, header.offsetWidth - button.offsetLeft - button.offsetWidth)}px`;
+    app.append(list);
+    const outside = (ev) => {
+      if (list.contains(ev.target) || button.contains(ev.target)) return;
+      list.remove();
+      document.removeEventListener("pointerdown", outside, true);
+    };
+    document.addEventListener("pointerdown", outside, true);
   }
 
   /**

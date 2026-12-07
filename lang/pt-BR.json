@@ -598,9 +598,13 @@
         "iconic": "Itens icônicos"
       },
       "ActorRoot": "Fichas prontas",
-      "ConfirmActors": "Criar {count} personagens de \"{file}\" na aba Personagens? Um personagem que já existe na mesma pasta não é criado de novo. Os poderes, traços e tags de cada um são copiados dos itens do mundo: importe o conteúdo dos livros antes.",
+      "ConfirmActors": "Criar {count} personagens de \"{file}\" no compêndio \"Fichas prontas\" (aba Compêndios, pasta MMRPG Content)? Um personagem que já existe na mesma pasta não é criado de novo. Os poderes, traços e tags de cada um são copiados dos itens do mundo: importe o conteúdo dos livros antes. As imagens dos personagens vão para a pasta mmrpg-fichas-prontas dos arquivos do Foundry.",
       "DoneActors": "Personagens: {created} criados, {skipped} já existiam.",
-      "MissingItems": "{missing} itens das fichas não existem no mundo e foram criados só com o nome (a lista está no console, F12). Para trocá-los: importe o conteúdo dos livros, apague a pasta \"Fichas prontas\" e importe as fichas de novo."
+      "ImagesFailed": "{count} imagens não foram enviadas (falta de permissão para enviar arquivos ou de espaço). Essas fichas ficam com a imagem padrão; a pasta das imagens é {folder}.",
+      "Uploading": "Enviando {count} imagens das fichas para os arquivos do Foundry... pode levar um minuto.",
+      "PackFolder": "MMRPG Content",
+      "DoneActorsPack": "Fichas prontas: {created} personagens criados no compêndio \"Fichas prontas\" (aba Compêndios), {skipped} já existiam.",
+      "MissingItems": "{missing} itens das fichas não existem no mundo e foram criados só com o nome (a lista está no console, F12). Para trocá-los: importe o conteúdo dos livros, apague o compêndio \"Fichas prontas\" (ou a pasta de mesmo nome na aba Personagens) e importe as fichas de novo."
     },
     "Form": {
       "Kind": {
@@ -901,7 +905,7 @@
       },
       "autoOpenBuilder": {
         "name": "Abrir o Construtor ao criar um personagem",
-        "hint": "Quando você cria um personagem novo, o Construtor de Personagem abre sozinho. Vale só para você neste navegador."
+        "hint": "Desligado (padrão): o Construtor de Personagem abre pelo menu ⋮ da ficha. Ligado: ele também abre sozinho quando você cria um personagem novo. Vale só para você neste navegador."
       }
     },
     "Character": {
@@ -1191,7 +1195,8 @@
       "badgePending": "Falta escolher",
       "badgeOver": "Passou do limite",
       "richLocked": "Este texto tem formatação: edite-o na aba Biografia da ficha.",
-      "headerButton": "Construtor"
+      "headerButton": "Construtor",
+      "menuEntry": "Construtor de Personagem"
     },
     "Iconic": {
       "Origin": "Origem do item",

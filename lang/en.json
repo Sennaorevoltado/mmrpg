@@ -598,9 +598,13 @@
         "iconic": "Iconic items"
       },
       "ActorRoot": "Ready-made characters",
-      "ConfirmActors": "Create {count} characters from \"{file}\" in the Actors tab? A character that already exists in the same folder is not created again. Each one's powers, traits and tags are copied from the world's items: import the books' content first.",
+      "ConfirmActors": "Create {count} characters from \"{file}\" in the \"Ready-made characters\" compendium (Compendium tab, MMRPG Content folder)? A character that already exists in the same folder is not created again. Each one's powers, traits and tags are copied from the world's items: import the books' content first. The character images go to the mmrpg-fichas-prontas folder of Foundry's files.",
       "DoneActors": "Characters: {created} created, {skipped} already existed.",
-      "MissingItems": "{missing} items on the sheets do not exist in the world and were created with the name only (the list is in the console, F12). To replace them: import the books' content, delete the \"Ready-made characters\" folder and import the sheets again."
+      "ImagesFailed": "{count} images were not uploaded (no permission to upload files, or no space). Those characters keep the default image; the image folder is {folder}.",
+      "Uploading": "Uploading {count} character images to Foundry's files... this can take a minute.",
+      "PackFolder": "MMRPG Content",
+      "DoneActorsPack": "Ready-made characters: {created} created in the \"Ready-made characters\" compendium (Compendium tab), {skipped} already existed.",
+      "MissingItems": "{missing} items on the sheets do not exist in the world and were created with the name only (the list is in the console, F12). To replace them: import the books' content, delete the \"Ready-made characters\" compendium (or the folder with that name in the Actors tab) and import the sheets again."
     },
     "Form": {
       "Kind": {
@@ -901,7 +905,7 @@
       },
       "autoOpenBuilder": {
         "name": "Open the Builder when creating a character",
-        "hint": "When you create a new character, the Character Builder opens by itself. It only applies to you in this browser."
+        "hint": "Off (default): open the Character Builder from the sheet ⋮ menu. On: it also opens by itself when you create a new character. Only for you, in this browser."
       }
     },
     "Character": {
@@ -1191,7 +1195,8 @@
       "badgePending": "Still to choose",
       "badgeOver": "Over the limit",
       "richLocked": "This text has formatting: edit it on the sheet's Biography tab.",
-      "headerButton": "Builder"
+      "headerButton": "Builder",
+      "menuEntry": "Character Builder"
     },
     "Iconic": {
       "Origin": "Item origin",

@@ -11,6 +11,8 @@ import { downloadCharacter, importCharacterFromFile } from "../helpers/character
 import { battleMultiplier } from "../helpers/settings.mjs";
 import { conditionEffects, exhaustionLevel, focusSpendLimit } from "../helpers/rules.mjs";
 import { askNumber } from "../helpers/vitals.mjs";
+import { boostSummary, focusBoost } from "../helpers/focus-boost.mjs";
+import { sizeEffectData } from "../helpers/size-effect.mjs";
 import { isBuildLocked, LOCKED_ITEM_TYPES } from "../helpers/levelup.mjs";
 import { captureState, levelUpLabelKey } from "../helpers/levelup-view.mjs";
 import { openLevelUp } from "../helpers/levelup-app.mjs";
@@ -23,6 +25,7 @@ import { specialGroups as teamManeuverSpecialGroups } from "../helpers/team-mane
 import { specialById } from "../helpers/team-maneuvers-catalog.mjs";
 import {
   attackRows,
+  attackTab,
   buildSummary,
   conditionRows,
   conditionSummary,
@@ -158,6 +161,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       : [];
 
     context.buildLocked = false;
+    // Aba Ataques (e o quadro de ataques do NPC): ataques, dano, custo e o Foco extra.
+    context.attackTab = attackTab(this.actor);
     if (this.actor.type === "character") this._prepareAutomation(context);
 
     return context;
@@ -437,9 +442,13 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
       });
     }
 
-    // Campos que só servem à tela (a quantidade) não gravam nada na ficha.
-    for (const el of root.querySelectorAll(".mm-amount")) {
+    // Campos que só servem à tela (a quantidade, o Foco de um ataque) não gravam nada na ficha.
+    for (const el of root.querySelectorAll(".mm-amount, .mm-attack-focus")) {
       el.addEventListener("change", (event) => event.stopPropagation());
+    }
+    // Foco de um ataque: a linha mostra na hora o dano e o que o Foco faz.
+    for (const el of root.querySelectorAll(".mm-attack-focus")) {
+      el.addEventListener("input", () => this._onAttackFocusInput(el));
     }
 
     // Itens podem ser arrastados (para a barra de macros ou para outra ficha).
@@ -627,8 +636,57 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     } else if ((el = pick(".roll-initiative"))) {
       event.preventDefault();
       this.actor.rollInitiative({ createCombatants: true });
+    } else if ((el = pick(".mm-attack-use"))) {
+      this._onAttackUse(event, el);
     } else if ((el = pick(".rollable"))) {
       this._onRoll(event, el);
+    }
+  }
+
+  /**
+   * Foco digitado num ataque (ou noutro poder de Foco variável): atualiza o dano previsto e a frase do efeito.
+   * @param {HTMLInputElement} input
+   * @protected
+   */
+  _onAttackFocusInput(input) {
+    const row = input.closest(".mm-attack-row");
+    const item = this.actor.items.get(row?.dataset.itemId);
+    const boost = item ? focusBoost(item) : null;
+    if (!row || !boost) return;
+    const min = toInt(input.min);
+    const amount = Math.max(min, toInt(input.value));
+    const note = row.querySelector(".mm-attack-boost");
+    if (note) note.textContent = boostSummary(boost, amount);
+    const damage = row.querySelector(".mm-attack-damage");
+    if (damage && boost.kind === "damage") {
+      const base = toInt(damage.dataset.base) + Math.floor(amount / Math.max(1, toInt(boost.per)));
+      damage.textContent = `M × ${toInt(damage.dataset.mult)} + ${base}`;
+    }
+    row.classList.toggle("-over", toInt(input.value) > toInt(input.max));
+  }
+
+  /**
+   * Botão Atacar / Usar da aba Ataques: ataque básico (rola o atributo como ataque) ou o item, com o Foco escolhido.
+   * Shift + clique pergunta antes o bônus situacional e a NA, como nos outros lugares da ficha.
+   * @param {MouseEvent} event
+   * @param {HTMLElement} button
+   * @protected
+   */
+  async _onAttackUse(event, button) {
+    event.preventDefault();
+    const row = button.closest(".mm-attack-row");
+    if (!row) return;
+    const ask = !!event.shiftKey;
+    if (row.dataset.basic) return this.actor.rollAbility(row.dataset.basic, { damageType: "health", ask });
+    const item = this.actor.items.get(row.dataset.itemId);
+    if (!item) return;
+    const input = row.querySelector(".mm-attack-focus");
+    const focus = input ? Math.max(toInt(input.min), toInt(input.value)) : undefined;
+    button.disabled = true;
+    try {
+      await item.roll({ ask, focus });
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -667,11 +725,8 @@ export class MarvelMultiverseCharacterSheet extends ActorSheet {
     );
     if (old.length) await this.actor.deleteEmbeddedDocuments("ActiveEffect", old.map((e) => e.id));
 
-    const effect = effects[sizeKey];
-    if (!effect) return;
-    const data = foundry.utils.deepClone(effect);
-    data.name = localize(effect.name);
-    data.flags = { ...(data.flags ?? {}), mmrpg: { sizeEffect: sizeKey } };
+    const data = sizeEffectData(sizeKey);
+    if (!data) return;
     await ActiveEffect.create(data, { parent: this.actor });
   }
 

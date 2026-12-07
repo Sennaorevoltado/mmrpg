@@ -478,3 +478,112 @@ Segue o Secret Wars (cap. 9, Rank X): personagens sem números, só do Narrador.
   - as duas fichas;
   - a aba das Ferramentas.
 - Versão 1.18.0.
+
+## 29. Atualização 1.19.0: aba Ataques e Foco extra
+
+Pedido: uma parte da ficha como a do Demiplane, só com as ações de ataque, mostrando quanto cada uma gasta e, nos poderes que aceitam mais Foco, deixando gastar mais para melhorar o resultado.
+
+**O que mudou:**
+
+- **Aba Ataques** (`actor-attacks.hbs`, depois de Poderes): uma linha por ataque, com:
+  - o teste (bônus do atributo e a Defesa do alvo que ele precisa vencer);
+  - o dano (M × multiplicador + atributo; arma com o bônus de multiplicador dela) e se vai na Saúde ou no Foco;
+  - o tipo, a ação, o alcance e a marca de Edge ou Trouble do poder;
+  - o custo em Foco;
+  - o botão **Atacar** (Shift + clique pergunta o bônus e a NA, como no resto da ficha).
+  
+  Entram os dois ataques básicos (golpe desarmado, de Corpo a Corpo, e arremesso/à distância, de Agilidade), as armas e os poderes de ataque. A lista de ataques saiu da aba Combate. A ficha de NPC mostra o mesmo quadro (numa janela estreita, o teste, o dano e o Foco descem para uma segunda linha).
+- **Foco extra** (`focus-boost.mjs`): nos poderes de custo "X ou mais de Foco" em que mais Foco muda o resultado, a linha traz o campo do Foco, do mínimo do poder até 5 × Rank (Rank X falível: 100). Enquanto o jogador digita, a linha mostra o dano previsto e o que o Foco faz. As regras seguem o texto de cada poder:
+  - **ataques** (Elemental Blast, Supernova, Bolts of Balthakk, Focused Strike, Focused Fury, Furious Attacks, Smash e qualquer poder cujo texto diga "+1 no bônus de dano para cada 2 de Foco"): +1 no dano a cada 2 de Foco gastos;
+  - **Anger**: a cada 10 de Foco, +15 no dano de Corpo a Corpo e −2 em Lógica. Vira um efeito na ficha, que soma no dano de Corpo a Corpo e baixa a Defesa de Lógica. O −2 nos testes de Lógica fica escrito no efeito, para a ficha não gravar o valor alterado. Usar de novo troca o efeito;
+  - **Brace for Impact**: ignora 1 de dano à Saúde por ponto de Foco (o cartão diz quanto);
+  - **Do This All Day**: recupera 2 de Saúde por ponto de Foco (aplica sozinho);
+  - **Healing Hands** e **Soothing Touch**: o alvo recupera 1 de Saúde ou de Foco por ponto (o cartão diz quanto).
+  
+  Esses quatro e o Anger ficam num quadro à parte na aba, **Outros poderes de Foco variável**, com o botão **Usar**.
+- **Pagamento** (`payPowerFocus` em `vitals.mjs`): com o valor da ficha, não pergunta; abaixo do mínimo vale o mínimo, e o limite de 5 × Rank e o acréscimo do Exausto continuam valendo. Sem o valor (usar o poder pela lista de Poderes ou pela barra de macros), pergunta como antes. Itens antigos do mundo sem os campos novos usam o mínimo da tabela.
+- **Rolagem e dano**:
+  - o bônus vai na rolagem (`flags.mmrpg.roll.damageBonus` e `focusSpent`) e no texto do cartão ("Foco 20: +10 no dano");
+  - o cartão do poder mostra o Foco gasto e o efeito;
+  - o cartão de dano soma o bônus de Foco e o bônus de dano dos efeitos (novo campo `system.abilities.<atributo>.damageBonus`) e escreve a conta ("+ bônus 10", com a origem de cada bônus).
+- **Mighty, Accuracy, Discipline e Brilliance** (`powerAbilityBonus` em `rules.mjs`): o nível do poder agora soma no multiplicador de dano e nos testes fora de combate do atributo (Corpo a Corpo, Agilidade, Ego e Lógica). Antes ficava só no texto, e a ficha do Capitão América (Sam Wilson) mostrava Corpo a Corpo +5 fora de combate e dano M × 4, quando o livro dá +6 e M × 5.
+- **Conferência do Capitão América (Sam Wilson)** (Cataclysm of Kang, p. 181), contra o livro:
+  - batem Rank 4, Karma 4, Saúde 90 com Redução −4, Foco 120, atributos e Defesas, traços, tags e biografia;
+  - faltavam seis poderes do Shield Bearer, cortados na leitura da página: Brace for Impact, Do This All Day, Hurled Shield Bash, Hurled Shield Block, Hurled Shield Deflection e Shield Deflection;
+  - a leitura das colunas de poderes foi corrigida (pedaços de coluna a menos de 90 pt agora se juntam), e os quatro livros escaneados foram lidos de novo;
+  - com isso, 25 fichas ganharam poderes que estavam faltando (Black Ant, Hulk (Professor Hulk), Mister Negative, várias versões do Homem-Aranha e outras).
+- **Fichas prontas**: cada poder e arma do arquivo leva os campos de ataque e de Foco do compêndio (atributo, Defesa, tipo de dano, Edge, custo de Foco, custo variável). Assim a aba Ataques funciona mesmo quando os itens do mundo vieram de um compêndio antigo, sem esses campos.
+- **Testes** (1014 → 1027, 1026 passando e 1 pulado): `focus-boost.test.mjs` (13 testes) cobre:
+  - quais poderes melhoram com Foco e o que cada um faz;
+  - a faixa do Foco;
+  - o pagamento com e sem o valor da ficha;
+  - o bônus na rolagem e no cartão de dano;
+  - o Anger como efeito;
+  - a cura do Do This All Day;
+  - os dados da aba;
+  - as duas fichas;
+  - o botão Atacar;
+  - o Mighty e os outros três no multiplicador.
+- Versão 1.19.0 (com a conferência das fichas prontas, §30).
+
+## 30. Conferência das 499 fichas prontas
+
+Pedido: verificar todas as fichas, procurar os erros e corrigir.
+
+**Como foi conferido:**
+
+- **Números**: cada ficha foi importada no Foundry simulado e os valores que o sistema calcula foram comparados com os impressos no livro: atributos, Defesas, testes fora de combate, Saúde, Foco, Redução de Dano, Karma, Iniciativa e velocidades (estas, nos dois livros em PDF com texto).
+- **Multiplicadores de dano**: no Livro Básico, comparados com o quadro de Dano de cada ficha. 121 de 128 batem. Das 7 diferenças, 6 são o bônus da arma própria (escudo do Capitão América, garras dos Wolverines, Mjolnir dos Thors, bastão do Demolidor), que o livro soma no quadro e o sistema soma no ataque com a arma; a outra é a Emma Frost, com dois valores por causa da forma de diamante.
+- **Itens**: as páginas escaneadas foram lidas uma segunda vez, e os nomes de poderes, traços e tags que aparecem em lista e faltam na ficha foram conferidos na página.
+- **Páginas com diferença**: olhadas uma a uma (cerca de 70).
+
+**Erros encontrados e corrigidos no arquivo de fichas:**
+
+- **Poderes faltando**:
+  - Karnak (todos os 16 poderes);
+  - Hobgoblin (Banging Heads e Clobber);
+  - Rek-Rap, Growing Man e Gorgon (Jump 1);
+  - Spider-Man (Earth-6160) (Disguise);
+  - Ghost-Spider (Multiversal Travel);
+  - Supergiant (Mind Interrogation);
+  - Wasp (Grow 1);
+  - Silver Surfer e Crimson Surfer (Flight 2, da prancha).
+- **Poderes dos itens icônicos** (o quadro vermelho do Avengers e dos livros seguintes): agora entram na ficha. Exemplo: Kid Juggernaut ganha Mighty 3 e Sturdy 2 do Shard of the Crimson Gem; com isso o Corpo a Corpo fica ×6 e +8, como no livro.
+- **Traços e tags**: Tinkerer ganhou Villainous (e foi para Vilões); Captain Mar-Vell ganhou Extra Occupation.
+- **Origens e ocupação**: Hood (Magic: Sorcery), Tony Stark e Iron Man (Earth-1610) (High Tech: Battle Suit), Terrax (Outsider).
+- **Atributos**: Rocket Raccoon (Agilidade 5, não 6) e Wolfsbane (Corpo a Corpo 3, não 4). A leitura agora desconta o Mighty/Accuracy/... do teste fora de combate antes de comparar com o quadro.
+- **Karma**:
+  - o máximo ficava 0 nas fichas fora do automático;
+  - vilões com o "—" lido como 7 ficaram com Karma 0;
+  - fichas com Karma 0 impresso (Cole North, Inhuman Royal Guard, Logos, Ghost Rider (Robbie Reyes), Hulk) ficaram com 0.
+- **Iniciativa com Vantagem**: nos livros escaneados o "E" de "+3E" saía como outro dígito ("+32") e a Vantagem se perdia (91 fichas).
+- **Tamanho**: o traço Big, Small ou Unusual Size agora define o tamanho (Lizard, Venom (Earth-1048), Terminus, Symbiote Dragon e outros, 16 fichas).
+- **Corrida**: nas fichas fora do automático a Corrida ficava 5 seja qual fosse a Agilidade; agora é 5 + 1 a cada 5 de Agilidade. Isso também acerta o Voo, o Salto e o resto.
+
+**Corrigido no sistema:**
+
+- Mighty, Accuracy, Discipline e Brilliance no multiplicador e nos testes fora de combate (§29).
+- Spider-Sense, Brawling, Evasion, Integrity e Wisdom nas Defesas (`applyDefensePowers` em `rules.mjs`).
+- A importação cria o efeito de tamanho (`size-effect.mjs`, o mesmo da ficha).
+- Escalada, Natação e Salto básicos usam a Corrida com Speed Run.
+- O Voo de quem é normalmente Grande ou Pequeno segue o traço Unusual Size (`flightSizeAdjust` em `movement.mjs`).
+
+**Resultado**: das 485 fichas com números (as 14 de Rank X não têm), 432 batem em tudo com o livro. Nas outras 53:
+
+- **erros do próprio livro**, em que a ficha segue a regra:
+  - Defesas que não batem com o atributo: Black Panther (T'Challa), Captain Britain, Nemesis, Warpath, Ultron-5;
+  - poderes de Defesa que o livro não aplicou: Sabretooth, Sif, Tigra;
+  - Odin: Grande sem o −1;
+  - testes fora de combate um ponto acima: Hammerhead, Captain America of the Railways, Blindspot;
+  - Baron Khonshu: Iniciativa +8 com Vigilância 7;
+- **números de forma alternativa** (Emma Frost, M, The Stepford Cuckoos);
+- **armaduras desligadas**: Black Widow (Earth-1610), as do Iron Man, High Evolutionary, Teen Immortus, Whiplash;
+- **leituras ruins do OCR** em que a ficha está certa (conferidas na página);
+- **velocidades de poderes temporários** que o livro soma: Stilt Steps em Groot, Mister Fantastic, Ms. Marvel e Skrull; Body Sheet; Lockheed (Pequenino).
+
+**Testes**: 1029 (1028 passando e 1 pulado). Novos:
+
+- as Defesas com os poderes;
+- o Voo com o tamanho natural;
+- o efeito de tamanho na importação;
+- Escalada com Speed Run.

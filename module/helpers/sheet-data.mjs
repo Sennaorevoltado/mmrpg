@@ -8,12 +8,16 @@ import {
   conditionEffects,
   exhaustionLevel,
   EXHAUSTION_MAX,
+  focusSpendLimit,
   focusSurcharge,
   poolState,
   powerFocusCost,
   toInt,
   turnEndDamage,
+  weaponMultiplier,
 } from "./rules.mjs";
+import { boostRule, boostSummary, focusBoost, focusRange } from "./focus-boost.mjs";
+import { isRankX } from "./rank-x.mjs";
 import { hasWeird } from "./karma.mjs";
 import { itemImage } from "./item-icons.mjs";
 
@@ -179,6 +183,121 @@ export function attackRows(actor) {
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const signed = (n) => (toInt(n) >= 0 ? `+${toInt(n)}` : String(toInt(n)));
+
+/** O Foco extra de um poder, para a ficha: a faixa, o valor inicial e o que ele faz. */
+function boostView(actor, boost) {
+  const { min, max } = focusRange(actor, boost);
+  return { kind: boost.kind, per: boost.per, min, max, value: min, rule: boostRule(boost), summary: boostSummary(boost, min) };
+}
+
+/**
+ * A aba Ataques (como a de ações de ataque do Demiplane): os ataques básicos, as armas e os poderes de ataque, cada um
+ * com o teste (atributo contra qual Defesa), o dano (M x multiplicador + atributo), o alcance, a ação e o custo. Nos
+ * poderes em que mais Foco melhora o resultado, a linha traz o campo do Foco (do mínimo até 5 x Rank) e o que ele faz.
+ * Os outros poderes de Foco variável (Anger, Brace for Impact, Do This All Day, Healing Hands...) vêm à parte.
+ * @param {Actor} actor
+ */
+export function attackTab(actor) {
+  const config = CONFIG.MARVEL_MULTIVERSE;
+  const abilities = actor.system?.abilities ?? {};
+  const damageTypeLabel = (key) => localize(config.damageTypes[key in config.damageTypes ? key : "health"]);
+  const line = (abilityKey) => {
+    const a = abilities[abilityKey] ?? {};
+    return { value: toInt(a.value), mult: toInt(a.damageMultiplier), base: toInt(a.value) + toInt(a.damageBonus) };
+  };
+
+  const basic = ["mle", "agl"].map((key) => {
+    const a = line(key);
+    return {
+      id: "",
+      basic: key,
+      name: localize(key === "mle" ? "MARVEL_MULTIVERSE.AttackTab.basic.mle" : "MARVEL_MULTIVERSE.AttackTab.basic.agl"),
+      img: key === "mle" ? "icons/svg/combat.svg" : "icons/svg/target.svg",
+      typeLabel: localize("MARVEL_MULTIVERSE.AttackTab.basicType"),
+      ability: abilityName(key),
+      abilityValue: signed(a.value),
+      defense: abilityName(key),
+      mult: a.mult,
+      base: a.base,
+      damageType: damageTypeLabel("health"),
+      action: localize("MARVEL_MULTIVERSE.AttackTab.standard"),
+      range: localize(key === "mle" ? "MARVEL_MULTIVERSE.AttackKind.close" : "MARVEL_MULTIVERSE.AttackKind.ranged"),
+      cost: "",
+      edge: false,
+      trouble: false,
+      boost: null,
+    };
+  });
+
+  const items = [...(actor.items ?? [])];
+  const attacks = items
+    .filter((i) => (i.type === "weapon" || i.type === "power") && i.system.attack && i.system.ability in (config.abilities ?? {}))
+    .map((i) => {
+      const s = i.system;
+      const a = line(s.ability);
+      const isPower = i.type === "power";
+      const mult = i.type === "weapon" ? weaponMultiplier(a.mult, s.damageMultiplierBonus) : a.mult;
+      const defenseKey = isPower && s.attackTarget in config.abilities ? s.attackTarget : s.ability;
+      const boost = isPower ? focusBoost(i) : null;
+      const cost = isPower ? powerFocusCost(plain(i)) : { cost: 0, variable: false };
+      const range =
+        i.type === "weapon"
+          ? s.range
+            ? String(s.range)
+            : localize("MARVEL_MULTIVERSE.AttackKind.close")
+          : String(s.range || (s.attackKind in (config.attackKinds ?? {}) ? localize(config.attackKinds[s.attackKind]) : ""));
+      return {
+        id: i.id,
+        basic: "",
+        name: i.name,
+        img: itemImage(i),
+        typeLabel: localize(`TYPES.Item.${i.type}`),
+        ability: abilityName(s.ability),
+        abilityValue: signed(a.value),
+        defense: abilityName(defenseKey),
+        mult,
+        base: a.base,
+        damageType: damageTypeLabel(s.damageType),
+        action: String(s.action ?? ""),
+        range,
+        cost: cost.cost ? String(cost.cost) : "",
+        edge: s.attackEdgeMode === "edge",
+        trouble: s.attackEdgeMode === "trouble",
+        boost: boost?.kind === "damage" ? boostView(actor, boost) : null,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const focusPowers = items
+    .filter((i) => i.type === "power" && !(i.system.attack && i.system.ability))
+    .map((i) => ({ item: i, boost: focusBoost(i) }))
+    .filter(({ boost }) => boost && boost.kind !== "damage")
+    .map(({ item, boost }) => ({
+      id: item.id,
+      name: item.name,
+      img: itemImage(item),
+      action: String(item.system.action ?? ""),
+      trigger: String(item.system.trigger ?? ""),
+      boost: boostView(actor, boost),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const rankX = isRankX(actor);
+  const focus = actor.system?.focus ?? {};
+  return {
+    attacks: [...basic, ...attacks],
+    focusPowers,
+    focusLine: rankX
+      ? localize("MARVEL_MULTIVERSE.AttackTab.focusRankX")
+      : format("MARVEL_MULTIVERSE.AttackTab.focusLine", {
+          value: toInt(focus.value),
+          max: toInt(focus.max),
+          limit: focusSpendLimit(actor.system?.attributes?.rank?.value),
+        }),
+  };
 }
 
 /* -------------------------------------------- */

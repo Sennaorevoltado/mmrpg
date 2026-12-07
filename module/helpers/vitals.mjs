@@ -26,6 +26,7 @@ import { askRecoveryPayer } from "./karma-dialogs.mjs";
 import { restMultipliers } from "./headquarters-effects.mjs";
 import { recoveryAddsAbility, sharedKarmaEnabled } from "./settings.mjs";
 import { isInfinite, isRankX, RANK_X, rankXDamage } from "./rank-x.mjs";
+import { focusBoost } from "./focus-boost.mjs";
 import {
   hasWeird,
   karmaAfterAward,
@@ -457,17 +458,39 @@ export async function chargeBadKarma(actor, amount = 1) {
  * @param {Item} power
  * @returns {Promise<boolean>}  Verdadeiro se pode seguir (gastou, ou não custa Foco)
  */
-export async function payPowerCost(actor, power) {
-  const { cost, variable } = powerFocusCost(power.system);
-  if (!cost && !variable) return true;
-  let amount = cost;
+export async function payPowerCost(actor, power, options = {}) {
+  return (await payPowerFocus(actor, power, options)) !== false;
+}
+
+/**
+ * Como `payPowerCost`, mas devolve quanto Foco o poder recebeu (sem o acréscimo do Exausto), ou `false` se não
+ * pôde pagar. Num poder de custo variável, `amount` (vindo da aba Ataques) evita a pergunta; abaixo do mínimo,
+ * vale o mínimo.
+ * @param {Actor} actor
+ * @param {Item} power
+ * @param {object} [options]
+ * @param {number} [options.amount]   Foco escolhido na ficha
+ * @returns {Promise<number|false>}
+ */
+export async function payPowerFocus(actor, power, { amount: chosen } = {}) {
+  const { cost, variable: textVariable } = powerFocusCost(power.system);
+  const boost = focusBoost(power);
+  const min = boost ? Math.max(cost, boost.min) : cost;
+  const variable = textVariable || !!boost;
+  if (!min && !variable) return 0;
+  let amount = min;
   if (variable) {
-    const asked = await askNumber({ title: power.name, label: format("MARVEL_MULTIVERSE.Vitals.askFocus", { min: cost }), value: cost });
-    if (asked === null) return false;
-    amount = Math.max(cost, asked);
+    let n = Number(chosen);
+    if (chosen === undefined || chosen === null || chosen === "" || !Number.isFinite(n)) {
+      const asked = await askNumber({ title: power.name, label: format("MARVEL_MULTIVERSE.Vitals.askFocus", { min }), value: min });
+      if (asked === null) return false;
+      n = asked;
+    }
+    amount = Math.max(min, toInt(n));
   }
   // Exausto: +5 por nível no custo de todo poder que custa Foco (sem passar pelo limite de gasto por vez).
-  return spendFocus(actor, amount, { reason: power.name, extra: actorFocusSurcharge(actor) });
+  const ok = await spendFocus(actor, amount, { reason: power.name, extra: actorFocusSurcharge(actor) });
+  return ok ? amount : false;
 }
 
 /** Pergunta um número ao jogador. Resolve com o número ou null se cancelar. */

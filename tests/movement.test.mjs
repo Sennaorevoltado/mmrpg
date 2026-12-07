@@ -31,7 +31,7 @@ test("Speed Run 1: Corrida normal x Patamar, fora de combate x3; Speed Run 2: x5
   assert.equal(one.run.value, 18);
   assert.equal(one.run.factor, 3);
   assert.equal(one.run.source, "Speed Run");
-  assert.equal(one.climb.value, 3, "Escalada continua pela Corrida normal");
+  assert.equal(one.climb.value, 9, "Escalada é metade da Corrida com Speed Run (como nas fichas do livro: Gamora, Corrida 30, Escalada 15)");
 
   const two = computeMovement({ run: 6, rank: 3, powers: ["Speed Run 1", "Speed Run 2"] });
   assert.equal(two.run.value, 18);
@@ -149,7 +149,7 @@ test("o personagem com Speed Run 1 corre Patamar vezes mais; fora de combate x3"
   assert.equal(run.value, 18);
   assert.equal(run.noncom, 54);
   assert.equal(run.source, "Speed Run");
-  assert.equal(actor.system.movement.climb.value, 3, "Escalada continua metade da Corrida normal");
+  assert.equal(actor.system.movement.climb.value, 9, "Escalada é metade da Corrida, com o Speed Run");
 });
 
 test("Flight liga a linha de Voo na ficha e Wallcrawling sobe a Escalada", () => {
@@ -176,13 +176,16 @@ test("fichas antigas continuam iguais: sem poderes, o modo manual também tem Es
   for (const k of ["climb", "jump", "swim"]) assert.equal(actor.system.movement[k].value, 3, k);
 });
 
-test("o tamanho Huge muda a Corrida, mas não a Velocidade de Voo", () => {
+test("o tamanho Huge muda a Corrida; o Voo só ganha o ajuste de Grande (traço Unusual Size)", () => {
   const actor = hero([power("Flight 1")]);
   assert.equal(actor.system.movement.flight.value, 18);
   actor.effects.set("size", new ActiveEffect({ ...structuredClone(cfg.sizeEffects.huge), name: "Huge" }, { parent: actor }));
   actor.prepareData();
-  assert.ok(actor.system.movement.run.value > 6, "a Corrida cresce com o tamanho");
-  assert.equal(actor.system.movement.flight.value, 18, "o Voo não");
+  assert.ok(actor.system.movement.run.value > 7, "a Corrida cresce com o tamanho");
+  assert.equal(actor.system.movement.flight.value, 21, "o Voo usa a Corrida sem o tamanho, +1 como Grande (Patamar 3 x 7)");
+  actor.effects.set("size", new ActiveEffect({ ...structuredClone(cfg.sizeEffects.small), name: "Small" }, { parent: actor }));
+  actor.prepareData();
+  assert.equal(actor.system.movement.flight.value, 15, "Pequeno: Corrida 6 - 1, x 3");
 });
 
 test("ajuste manual: soma ao valor calculado e acompanha as mudanças de Agilidade e poderes", async () => {
@@ -217,9 +220,9 @@ test("digitar a velocidade na ficha grava só a diferença para o calculado; apa
   assert.equal(actor.system.movement.run.bonus, 0);
   assert.equal(actor.system.movement.run.value, 18);
 
-  await type("jump", "9", 3);
-  assert.equal(actor.system.movement.jump.value, 9);
-  await type("jump", "3", 3);
+  await type("jump", "12", 9);
+  assert.equal(actor.system.movement.jump.value, 12);
+  await type("jump", "9", 9);
   assert.equal(actor.system.movement.jump.bonus, 0, "digitar o valor calculado limpa o ajuste");
 
   await type("naoExiste", "9", 3);

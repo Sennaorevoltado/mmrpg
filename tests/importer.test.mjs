@@ -669,3 +669,20 @@ test("o botão Importar conteúdo também aparece na aba Personagens", () => {
   const hook = readFileSync(new URL("../mmrpg.mjs", import.meta.url), "utf8");
   assert.match(hook, /renderActorDirectory[\s\S]{0,200}addImportButton\(app, html\)/);
 });
+
+test("ficha pronta de tamanho Grande chega com o efeito de tamanho (Defesas -1, Corrida +1), como se o tamanho fosse escolhido na ficha", async () => {
+  resetActors();
+  await Item.create({ type: "power", name: "Mighty 3", system: {} });
+  const big = hero({ system: { ...hero().system, size: "big", abilities: { mle: { value: 8 }, agl: { value: 3 }, res: { value: 8 } } } });
+  const average = hero({ name: "Médio", system: { ...hero().system, size: "average" } });
+  await importActors([big, average]);
+  const pack = fichasPack();
+  const abom = pack.docs.find((a) => a.name === "Abomination (Emil Blonsky)");
+  const [effect] = abom.effects.contents;
+  assert.ok(effect, "o efeito de tamanho foi criado");
+  assert.equal(effect.flags.mmrpg.sizeEffect, "big", "com a marca que a ficha usa para trocar o tamanho depois");
+  abom.prepareData();
+  assert.equal(abom.system.abilities.mle.defense, 17, "Corpo a Corpo 8: 18 - 1 (como no livro)");
+  assert.equal(abom.system.abilities.agl.defense, 12, "Agilidade 3: 13 - 1");
+  assert.equal(pack.docs.find((a) => a.name === "Médio").effects.size, 0, "Médio não ganha efeito");
+});

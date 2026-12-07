@@ -318,6 +318,53 @@ export function conditionEffects(statuses) {
 /*  Poderes: nome numerado, pré-requisitos      */
 /* -------------------------------------------- */
 
+/** Poderes básicos que somam o nível no multiplicador de dano e nos testes fora de combate de um atributo. */
+export const ABILITY_BOOST_POWERS = Object.freeze({ mighty: "mle", accuracy: "agl", discipline: "ego", brilliance: "log" });
+
+/**
+ * O bônus de Mighty, Accuracy, Discipline e Brilliance por atributo ("Mighty 2" -> { mle: 2 }). Vale o maior nível
+ * de cada poder (os níveis não somam).
+ * @param {string[]} powerNames
+ * @returns {Record<string, number>}
+ */
+export function powerAbilityBonus(powerNames = []) {
+  const out = {};
+  for (const name of powerNames) {
+    const { base, level } = numberedName(name);
+    const key = ABILITY_BOOST_POWERS[String(base).toLowerCase()];
+    if (key && level > 0) out[key] = Math.max(out[key] ?? 0, level);
+  }
+  return out;
+}
+
+/**
+ * Poderes que mudam a Defesa como o livro a imprime na ficha:
+ *  - Spider-Sense: +2 na Defesa de Agilidade;
+ *  - Brawling: usa a Defesa de Corpo a Corpo contra ataques de Agilidade (a de Agilidade fica com a maior);
+ *  - Evasion: usa a Defesa de Agilidade contra ataques de Corpo a Corpo;
+ *  - Integrity: usa a Defesa de Lógica contra ataques de Ego;
+ *  - Wisdom: usa a Defesa de Ego contra ataques de Lógica.
+ * Muda `abilities` no lugar (as Defesas já com o atributo e os efeitos de tamanho).
+ * @param {Record<string, {defense: number}>} abilities
+ * @param {string[]} powerNames
+ */
+export function applyDefensePowers(abilities, powerNames = []) {
+  const has = new Set(powerNames.map((n) => String(n).trim().toLowerCase()));
+  if (!abilities) return;
+  if (has.has("spider-sense") && abilities.agl) abilities.agl.defense += 2;
+  const pairs = [];
+  if (has.has("brawling")) pairs.push(["agl", "mle"]);
+  if (has.has("evasion")) pairs.push(["mle", "agl"]);
+  if (has.has("integrity")) pairs.push(["ego", "log"]);
+  if (has.has("wisdom")) pairs.push(["log", "ego"]);
+  // Os valores de antes, para Brawling e Evasion juntos não dependerem da ordem.
+  const before = Object.fromEntries(Object.entries(abilities).map(([k, v]) => [k, v?.defense]));
+  for (const [target, other] of pairs) {
+    if (!abilities[target] || before[other] === undefined) continue;
+    abilities[target].defense = Math.max(abilities[target].defense, before[other]);
+  }
+}
+
 /** "Mighty 3" -> { base: "Mighty", level: 3 }; sem número, level 0. */
 export function numberedName(name) {
   const match = String(name ?? "").trim().match(/^(.*\S)\s+(\d+)$/);

@@ -152,23 +152,32 @@ export function forceMarvelM(roll) {
  * @param {Array<{uuid?:string, name:string, reduction:number}>} [input.targets]
  * @returns {string}
  */
-export function buildDamageCard({ attackerName, abilityName, abilityScore, typeName, damageType, marvelValue, fantastic, multiplier, targets = [] }) {
+export function buildDamageCard({ attackerName, abilityName, abilityScore, typeName, damageType, marvelValue, fantastic, multiplier, targets = [], bonuses = [] }) {
   const i18n = game.i18n;
   const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
   const rowsFor = targets.length ? targets : [{ uuid: "", name: "", reduction: 0 }];
+  // Bônus de dano (Foco gasto no ataque, efeito do Anger): somam ao atributo.
+  const extras = bonuses.filter((b) => toInt(b?.value) !== 0);
+  const bonus = extras.reduce((sum, b) => sum + toInt(b.value), 0);
 
   const rows = rowsFor.map(({ uuid, name, reduction }) => {
-    const { net, dmg } = computeDamage({ marvelValue, multiplier, reduction, abilityScore, fantastic });
+    const { net, dmg } = computeDamage({ marvelValue, multiplier, reduction, abilityScore: toInt(abilityScore) + bonus, fantastic });
     const base = fantastic ? dmg / 2 : dmg;
 
     const calc = [];
     if (net < 1) {
       calc.push(i18n.format("MARVEL_MULTIVERSE.Damage.calcBlocked", { reduction, net }));
     } else {
-      const key = reduction > 0 ? "calcReduced" : "calc";
+      const keys = bonus
+        ? ["MARVEL_MULTIVERSE.Damage.calcBonus", "MARVEL_MULTIVERSE.Damage.calcReducedBonus"]
+        : ["MARVEL_MULTIVERSE.Damage.calc", "MARVEL_MULTIVERSE.Damage.calcReduced"];
       calc.push(
-        i18n.format(`MARVEL_MULTIVERSE.Damage.${key}`, { die: marvelValue, net, multiplier, reduction, ability: abilityName, score: abilityScore, base })
+        i18n.format(keys[reduction > 0 ? 1 : 0], { die: marvelValue, net, multiplier, reduction, ability: abilityName, score: abilityScore, bonus, base })
       );
+      if (bonus) {
+        const list = extras.map((b) => `${toInt(b.value) > 0 ? "+" : ""}${toInt(b.value)} (${b.label})`).join(", ");
+        calc.push(i18n.format("MARVEL_MULTIVERSE.Damage.calcBonusFrom", { list }));
+      }
       if (fantastic) calc.push(i18n.format("MARVEL_MULTIVERSE.Damage.calcFantastic", { base, total: dmg }));
     }
 
@@ -660,6 +669,12 @@ export class ChatMessageMarvel extends ChatMessage {
       }));
 
     const abilityName = game.i18n.localize(config.abilities[abilityKey]);
+    // Bônus de dano: o Foco gasto a mais neste ataque e os efeitos da ficha (Anger, em Corpo a Corpo).
+    const bonuses = [];
+    if (toInt(info.damageBonus)) {
+      bonuses.push({ value: toInt(info.damageBonus), label: game.i18n.format("MARVEL_MULTIVERSE.FocusBoost.bonusLabel", { focus: toInt(info.focusSpent) }) });
+    }
+    if (toInt(ability.damageBonus)) bonuses.push({ value: toInt(ability.damageBonus), label: game.i18n.localize("MARVEL_MULTIVERSE.FocusBoost.effectLabel") });
     const content = buildDamageCard({
       attackerName: actor.name,
       abilityName,
@@ -670,6 +685,7 @@ export class ChatMessageMarvel extends ChatMessage {
       fantastic,
       multiplier,
       targets,
+      bonuses,
     });
 
     return ChatMessage.create({

@@ -8,6 +8,7 @@
  */
 import { confirmDialog, rootOf } from "./compat.mjs";
 import { defaultIconFor, isSystemIcon, isUnsetImage } from "./item-icons.mjs";
+import { sizeEffectData } from "./size-effect.mjs";
 
 export const CONTENT_FORMAT = "mmrpg-content";
 
@@ -325,6 +326,11 @@ export async function importActors(actors, { images = new Map(), assets = [], fo
     const { data, missing: lost } = actorItems(entry.items, index);
     for (const m of lost) missing.add(m);
     const actor = { name: entry.name, type: entry.type, folder: folderId, system: entry.system, items: data };
+    // Tamanho diferente do Médio: o personagem já chega com o efeito de tamanho (Defesas, alcance, Corrida), como
+    // se o tamanho tivesse sido escolhido na ficha.
+    const size = String(entry.system?.size ?? "");
+    const sizeEffect = size && size !== "average" ? sizeEffectData(size) : null;
+    if (sizeEffect) actor.effects = [sizeEffect];
     // Imagem do arquivo: o caminho enviado; se ela não subiu, fica a imagem padrão (nunca o nome solto do arquivo).
     const img = images.get(entry.img) ?? (assetKeys.has(entry.img) ? null : entry.img);
     if (!isUnsetImage(img) && !/^data:/i.test(img)) {

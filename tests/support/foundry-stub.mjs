@@ -408,7 +408,7 @@ class BaseDocument {
     this.sort = data.sort ?? 0;
     this.folder = data.folder ? (globalThis.game?.folders?.get?.(data.folder) ?? null) : null;
     this.flags = deepClone(data.flags ?? {});
-    this.prototypeToken = deepClone(data.prototypeToken ?? { width: 1, height: 1 });
+    this.prototypeToken = { width: 1, height: 1, ...deepClone(data.prototypeToken ?? {}) };
     this.effects = new Collection();
     const Model = CONFIG[this.constructor.documentName].dataModels[this.type];
     if (!Model) throw new Error(`Tipo de ${this.constructor.documentName} sem modelo de dados: ${this.type}`);

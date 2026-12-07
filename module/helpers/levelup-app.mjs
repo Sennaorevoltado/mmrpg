@@ -5,8 +5,7 @@
 import {
   addBackgroundSlot,
   adjustAbility,
-  draftChanges,
-  hasChanges,
+  hasUserChanges,
   sanitizeDraft,
   setAbility,
   setConcept,
@@ -99,8 +98,10 @@ function defineWizard() {
       // O rascunho que ficou guardado da última vez (se ainda tem escolhas) volta, no passo em que a pessoa parou.
       const saved = loadSavedDraft(actor.id);
       const back = sanitizeDraft(this.snapshot, this.world, saved?.draft);
-      const resumed = back.restored && hasChanges(draftChanges(this.snapshot, this.world, back.draft));
+      const resumed = back.restored && hasUserChanges(this.snapshot, this.world, back.draft);
       this.draft = back.draft;
+      // Aberto pela Conferência (passo Revisão) e sem rascunho guardado: confere o Rank de agora, sem subir de Rank sozinho.
+      if (!resumed && step === "review") this.draft = setTargetRank(this.snapshot, this.draft, this.snapshot.rank);
       this.session = { restored: resumed, dropped: resumed ? back.dropped : 0 };
       if (saved && !resumed) clearSavedDraft(actor.id);
       // Um passo pedido de fora (por exemplo, o botão "completar" da ficha) vale mais do que o passo em que a pessoa parou.
@@ -138,7 +139,7 @@ function defineWizard() {
 
     /** O rascunho tem escolhas que ainda não foram para a ficha? */
     get hasUnsavedChanges() {
-      return hasChanges(draftChanges(this.snapshot, this.world, this.draft));
+      return hasUserChanges(this.snapshot, this.world, this.draft);
     }
 
     /**

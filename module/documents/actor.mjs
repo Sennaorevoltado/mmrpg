@@ -2,7 +2,7 @@ import { bonusFormula, defenseKeyFor, formatSigned, parseDifficulty, parseModifi
 import { changeData } from "../helpers/compat.mjs";
 import { carryPoolValue, formChanges, toInt } from "../helpers/forms.mjs";
 import { GRANT_FIELDS, grantItemData } from "../helpers/grants.mjs";
-import { conditionEffects, focusMax, healthMax, karmaMax } from "../helpers/rules.mjs";
+import { conditionEffects, focusMax, healthMax, karmaMax, traitFocusBonus } from "../helpers/rules.mjs";
 import * as vitals from "../helpers/vitals.mjs";
 import { exportCharacter, importCharacter } from "../helpers/character-io.mjs";
 import { battleMultiplier } from "../helpers/settings.mjs";
@@ -321,7 +321,8 @@ export class MarvelMultiverseActor extends Actor {
     const mult = battleMultiplier();
     const update = {};
     if (!toInt(this.system.health.value)) update["system.health.value"] = healthMax(abilities.res.value, mult);
-    if (!toInt(this.system.focus.value)) update["system.focus.value"] = focusMax(abilities.vig.value, mult);
+    const traits = (this.items ?? []).filter((i) => i.type === "trait").map((i) => i.name);
+    if (!toInt(this.system.focus.value)) update["system.focus.value"] = focusMax(abilities.vig.value, mult) + traitFocusBonus(traits);
     if (!toInt(this.system.karma.value)) update["system.karma.value"] = karmaMax(rank, this.system.heroic);
     if (Object.keys(update).length) this.updateSource(update);
   }

@@ -10,6 +10,7 @@ import {
   powerAbilityBonus,
   runSpeed,
   toInt,
+  traitFocusBonus,
 } from "../helpers/rules.mjs";
 import { computeMovement, flightSizeAdjust, runWithoutSize } from "../helpers/movement.mjs";
 import { applyRankXNumbers } from "../helpers/rank-x.mjs";
@@ -273,7 +274,10 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
       rank: toInt(this.attributes.rank.value),
     };
     this.health.max = healthMax(this._auto.res, mult);
-    this.focus.max = focusMax(this._auto.vig, mult);
+    // Battle Ready: +30 de Foco (Livro Básico, cap. 6).
+    const traits = [];
+    for (const item of this.parent?.items ?? []) if (item.type === "trait") traits.push(item.name);
+    this.focus.max = focusMax(this._auto.vig, mult) + traitFocusBonus(traits);
     this.karma.max = karmaMax(this._auto.rank, this.heroic);
     this.movement.run.value = runSpeed(this._auto.agl);
   }

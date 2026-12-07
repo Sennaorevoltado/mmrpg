@@ -299,6 +299,11 @@ test("bônus temático: Rank menos conjuntos usados; básicos e narrativos não 
   assert.deepEqual(R.thematicBonus(2, ["Magic", "Telepathy", "Healing"]), { bonus: 0, sets: 3 });
   assert.deepEqual(R.thematicBonus(4, ["Basic", "Narrative"]), { bonus: 0, sets: 0 });
   assert.deepEqual(R.thematicBonus(4, ["Basic", "Magic"]), { bonus: 3, sets: 1 });
+  // Poder de dois conjuntos conta no que o personagem já usa (Brawn: Super-Strength e Tactics, com Crushing Grip e Jump 1).
+  const brawn = [["Martial Arts", "Super-Strength"], ["Super-Strength"], ["Spider-Powers", "Super-Strength"], ["Tactics"], "Basic"];
+  assert.deepEqual(R.thematicBonus(4, brawn), { bonus: 2, sets: 2 });
+  assert.deepEqual(R.thematicBonus(4, ["Martial Arts, Super-Strength", "Martial Arts, Tactics"]), { bonus: 3, sets: 1 }, "Martial Arts cobre os dois");
+  assert.deepEqual(R.powerSetsOf({ powerSet: "Martial Arts, Super-Strength" }), ["Martial Arts", "Super-Strength"]);
 });
 
 test("construção: cota de traços (1 por Rank; os de origem e ocupação não gastam)", () => {
@@ -440,8 +445,34 @@ test("construção: confere os pré-requisitos de cada poder", () => {
     tags: ["Heroic (Street)"],
   });
   const prereq = report.problems.filter((p) => p.code === "prereq" && p.power === "Mighty 3");
-  assert.deepEqual(prereq.map((p) => p.kind).sort(), ["power", "rank"]);
+  // Mighty 3 já traz o Mighty 2 (o número maior substitui os de baixo): só falta o Rank.
+  assert.deepEqual(prereq.map((p) => p.kind).sort(), ["rank"]);
   assert.equal(report.ok, false);
+
+  const missing = R.buildReport({
+    rank: 4,
+    abilities: abilities(),
+    powers: [power("Mighty 2", { prereqPowers: ["Mighty 1"] }), power("Mighty 3", { prereqPowers: ["Mighty 2"] }), power("Flight 2"), power("Combo", { prereqPowers: ["Flight 1", "Shield 1"] })],
+  });
+  const lacking = missing.problems.filter((p) => p.code === "prereq").map((p) => `${p.power}: ${p.value}`);
+  assert.deepEqual(lacking, ["Combo: Shield 1"], "Flight 2 cumpre o pré-requisito Flight 1; Shield 1 falta de verdade");
+});
+
+test("construção: poder numerado gasta uma escolha por nível, contando os níveis que a ficha não lista", () => {
+  assert.equal(R.impliedLevelPicks(["Shield 3"]), 2, "Shield 3 sozinho: Shield 1 e 2 também foram pegos");
+  assert.equal(R.impliedLevelPicks(["Shield 1", "Shield 3"]), 1, "com Shield 1 na lista, falta só o 2");
+  assert.equal(R.impliedLevelPicks(["Mighty 1", "Mighty 2"]), 0);
+  assert.equal(R.impliedLevelPicks(["Mighty 3", "Sturdy 4", "Smash", "Jump 1"]), 5);
+  assert.deepEqual([...R.impliedPowerNames(["Mighty 3", "Smash"])].sort(), ["mighty 1", "mighty 2", "mighty 3", "smash"]);
+
+  // Colossus (Livro Básico, Rank 4): Mighty 3, Sturdy 4 e mais 9 poderes fecham as 16 escolhas.
+  const others = ["Banging Heads", "Clobber", "Crushing Grip", "Ground-Shaking Stomp", "Immovable", "Jump 1", "Quick Toss", "Smash", "Unrelenting Smash"];
+  const report = R.buildReport({
+    rank: 4,
+    abilities: { mle: 6, agl: 2, res: 6, vig: 3, ego: 1, log: 2 },
+    powers: [power("Mighty 3", { powerSet: "Super-Strength" }), power("Sturdy 4", { powerSet: "Resistance" }), ...others.map((n) => power(n, { powerSet: "Super-Strength" }))],
+  });
+  assert.equal(report.powers.used, 16);
 });
 
 test("construção: tag e traço com nota entre parênteses valem pelo nome-base", () => {
@@ -487,4 +518,69 @@ test("histórico guarda só as linhas mais recentes", () => {
   assert.equal(history[0].text, "n5");
   assert.ok(history.every((h) => typeof h.ts === "number"));
   assert.deepEqual(R.pushHistory(undefined, { type: "note", text: "a" }).map((h) => h.text), ["a"]);
+});
+
+test("construção: poder exclusivo de item icônico não gasta escolha nem conta como conjunto", () => {
+  assert.equal(R.isIconicOnlyPower({ powerSet: "Itens Icônicos" }), true);
+  assert.equal(R.isIconicOnlyPower({ powerSet: "Iconic Items" }), true);
+  assert.equal(R.isIconicOnlyPower({ powerSet: "Shield Bearer" }), false);
+  // Captain America (Sam Wilson), Cataclysm of Kang p. 181: 18 escolhas no Rank 4 (16 + 2 de bônus por Shield Bearer e Telepathy).
+  const shield = ["Brace for Impact", "Do This All Day", "Hurled Shield Bash", "Hurled Shield Block", "Hurled Shield Deflection", "Rico-Shield", "Shield 3", "Shield Bash", "Shield Deflection"];
+  const report = R.buildReport({
+    rank: 4,
+    abilities: { mle: 5, agl: 5, res: 3, vig: 3, ego: 2, log: 2 },
+    powers: [
+      power("Iconic Weapon: Captain America's Shield"),
+      power("Inspiration"),
+      power("Flight 2"),
+      power("Mighty 1"),
+      ...shield.map((n) => power(n, { powerSet: "Shield Bearer" })),
+      power("Animal Bond (Redwing)", { powerSet: "Telepathy" }),
+      power("Animal Communication", { powerSet: "Telepathy" }),
+      power("Reduced Focus", { powerSet: "Itens Icônicos" }),
+      power("Stackable", { powerSet: "Itens Icônicos" }),
+    ],
+  });
+  assert.equal(report.powers.used, 18);
+  assert.equal(report.powers.allowed, 18);
+  assert.equal(report.powers.sets, 2);
+});
+
+test("construção: Surprising Power libera Rank e origem do poder que nomeia; 'Extraordinary Origin (2)' vale duas", () => {
+  const blast = power("Elemental Blast", { powerSet: "Elemental Control" });
+  const barrage = power("Elemental Barrage", { powerSet: "Elemental Control", minRank: 4, prereqPowers: ["Elemental Blast"] });
+  const supernova = power("Supernova", { powerSet: "Elemental Control", minRank: 4, prereqPowers: ["Elemental Blast"] });
+  const base = { rank: 3, abilities: abilities(), powers: [blast, barrage, supernova] };
+  const ranks = (traits) => R.buildReport({ ...base, traits }).problems.filter((p) => p.code === "prereq").map((p) => p.power);
+  assert.deepEqual(ranks([]), ["Elemental Barrage", "Supernova"]);
+  // Electro (Spider-Verse): "Surprising Power (2): Elemental Barrage, Supernova".
+  assert.deepEqual(ranks([{ name: "Surprising Power (2): Elemental Barrage, Supernova" }]), []);
+  assert.deepEqual(ranks([{ name: "Surprising Power (Elemental Barrage)" }]), ["Supernova"]);
+  // Valeria Richards (Secret Wars): "Surprising Power (2): Brilliance 3 and 4".
+  const valeria = R.surprisingPowerCheck([{ name: "Surprising Power (2): Brilliance 3 and 4" }]);
+  assert.equal(valeria("Brilliance 4"), true);
+  assert.equal(valeria("Brilliance 3"), true);
+  assert.equal(valeria("Brilliance 2"), false);
+  assert.equal(R.surprisingPowerCheck([{ name: "Surprising Power (Teleport Blink)" }])("Blink"), true);
+  // O poder de pré-requisito continua valendo.
+  const lacking = R.buildReport({ rank: 3, abilities: abilities(), powers: [barrage], traits: [{ name: "Surprising Power (Elemental Barrage)" }] });
+  assert.deepEqual(lacking.problems.filter((p) => p.code === "prereq").map((p) => p.value), ["Elemental Blast"]);
+
+  assert.equal(R.traitCopies("Extraordinary Origin (2)"), 2);
+  assert.equal(R.traitCopies("Big (Reach 2)"), 1);
+  assert.deepEqual(R.backgroundSlots([{ name: "Extraordinary Origin (2)" }, { name: "Extra Occupation" }]), { origins: 3, occupations: 2 });
+  const report = R.buildReport({ rank: 3, abilities: abilities(), traits: [{ name: "Extraordinary Origin (2)" }, { name: "Fearless" }], origins: ["A", "B", "C"] });
+  assert.equal(report.traits.used, 3);
+  assert.ok(!report.problems.some((p) => p.code === "originsOver"));
+});
+
+test("construção: Special Training aceita o poder do Surprising Power e o do item icônico", () => {
+  const report = R.buildReport({
+    rank: 2,
+    abilities: abilities(),
+    origins: ["Special Training"],
+    traits: [{ name: "Surprising Power (Clone Moves)" }],
+    powers: [power("Clone Moves", { powerSet: "Power Control" }), power("Iconic Item: Widow's Bite"), power("Raio", { powerSet: "Telekinesis" })],
+  });
+  assert.deepEqual(report.problems.filter((p) => p.code === "specialTraining").map((p) => p.power), ["Raio"]);
 });

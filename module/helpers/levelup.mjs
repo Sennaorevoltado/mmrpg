@@ -28,9 +28,11 @@ import {
   checkPrerequisites,
   clampRank,
   clampRankCap,
+  impliedPowerNames,
   MIN_ABILITY,
   powerSetOf,
   powerSlotsForRank,
+  settledSwaps,
   toInt,
 } from "./rules.mjs";
 
@@ -249,10 +251,7 @@ export function setSwaps(draft, kind, value) {
  * @returns {object}   O rascunho com `powerPointSwaps` e `powerTraitSwaps` acertados (o mesmo objeto, se nada mudou)
  */
 export function settleSwaps(state, world, draft) {
-  const report = previewReport(state, world, { ...draft, powerTraitSwaps: 0, powerPointSwaps: 0 });
-  const slots = powerSlotsForRank(draft.targetRank);
-  const points = Math.min(slots, Math.max(0, -report.points.left));
-  const traits = Math.min(slots - points, Math.max(0, report.traits.used - report.traits.allowed));
+  const { powerPointSwaps: points, powerTraitSwaps: traits } = settledSwaps(previewInput(state, world, draft));
   if (points === toInt(draft.powerPointSwaps) && traits === toInt(draft.powerTraitSwaps)) return draft;
   return { ...draft, powerPointSwaps: points, powerTraitSwaps: traits };
 }
@@ -368,7 +367,11 @@ function stateInput(state) {
 export function previewInput(state, world, draft) {
   const chosenOrigins = (draft.origins ?? []).map((id) => byId(world.origins, id)).filter(Boolean);
   const chosenOccupations = (draft.occupations ?? []).map((id) => byId(world.occupations, id)).filter(Boolean);
-  const granted = [...chosenOrigins, ...chosenOccupations].map(grantedNames);
+  const granted = [
+    ...chosenOrigins.map((item) => ({ ...grantedNames(item), from: "origin" })),
+    ...chosenOccupations.map((item) => ({ ...grantedNames(item), from: "occupation" })),
+  ];
+  const worldPower = (name) => (world.powers ?? []).find((power) => norm(power.name) === norm(name));
 
   const powers = [...state.powers];
   const traits = [...state.traits];
@@ -379,9 +382,16 @@ export function previewInput(state, world, draft) {
 
   for (const origin of chosenOrigins) if (!have(origins, origin.name)) origins.push(origin.name);
   for (const occupation of chosenOccupations) if (!have(occupations, occupation.name)) occupations.push(occupation.name);
-  // O que a origem dá não gasta escolha; o que a ocupação dá também não.
+  // Traços e tags da origem e da ocupação não gastam escolha. Os poderes que a origem lista gastam (Livro Básico, p. 51:
+  // "the powers listed here do not come for free. When creating a character, these powers must be picked first").
   for (const g of granted) {
-    for (const name of g.powers) if (!have(powers, name)) powers.push({ name, system: {}, granted: true });
+    for (const name of g.powers) {
+      if (have(powers, name)) continue;
+      // Só o conjunto (para o bônus temático): os pré-requisitos dos poderes da origem não se conferem, a origem já os dá.
+      const found = worldPower(name)?.system ?? {};
+      const system = { powerSet: found.powerSet ?? "", narrative: !!found.narrative };
+      powers.push({ name, system, granted: g.from === "occupation", background: true });
+    }
     for (const name of g.traits) if (!have(traits, name)) traits.push({ name, granted: true });
     for (const name of g.tags) if (!have(tags, name)) tags.push(name);
   }
@@ -539,8 +549,9 @@ function haveFor(input, exceptName = "") {
  */
 export function powerRows(state, world, draft) {
   const input = previewInput(state, world, draft);
-  const owned = new Set([...state.powers.map((p) => norm(p.name))]);
-  const grantedPowers = new Set(input.powers.filter((p) => p.granted).map((p) => norm(p.name)));
+  // Quem tem um nível maior de um poder numerado já tem os de baixo (Mighty 3 traz Mighty 1 e 2).
+  const owned = impliedPowerNames(state.powers.map((p) => p.name));
+  const grantedPowers = new Set(input.powers.filter((p) => p.granted || p.background).map((p) => norm(p.name)));
   const picked = new Set(draft.powers);
 
   return world.powers.map((power) => {
@@ -627,6 +638,17 @@ export function draftChanges(state, world, draft) {
       { powers: [], traits: [], tags: [] }
     ),
   };
+}
+
+/**
+ * A pessoa mudou alguma coisa no rascunho? O Rank que o Construtor sugere sozinho ao abrir (o seguinte, quando a construção
+ * está completa) não conta: abrir e fechar a janela sem mexer em nada não guarda rascunho.
+ */
+export function hasUserChanges(state, world, draft) {
+  const changes = draftChanges(state, world, draft);
+  if (!hasChanges(changes)) return false;
+  const onlyRank = !hasChanges({ ...changes, rankTo: changes.rankFrom });
+  return !(onlyRank && draft.targetRank === newDraft(state).targetRank);
 }
 
 /** Há algo a mudar (Rank, atributo, escolha ou dado pessoal)? */

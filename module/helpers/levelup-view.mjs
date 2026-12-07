@@ -40,11 +40,12 @@ import {
   powerSlotsForRank,
   runSpeed,
   toInt,
+  traitFocusBonus,
   traitSlotsForRank,
 } from "./rules.mjs";
 import { defaultIconFor, itemImage } from "./item-icons.mjs";
 import { battleMultiplier } from "./settings.mjs";
-import { iconicOf, isGranted, plain, problemText } from "./sheet-data.mjs";
+import { buildItems, iconicOf, plain, problemText } from "./sheet-data.mjs";
 import { isSimpleRichText, plainText, richToText } from "./text.mjs";
 
 const localize = (key) => game.i18n.localize(key);
@@ -71,8 +72,9 @@ export function captureState(actor) {
     rankCap: clampRankCap(system.rankCap, toInt(src?.attributes?.rank?.value ?? system.attributes.rank.value)),
     heroic: system.heroic !== false,
     abilities,
-    powers: items.filter((i) => i.type === "power").map((i) => ({ name: i.name, system: plain(i), granted: isGranted(i) })),
-    traits: items.filter((i) => i.type === "trait").map((i) => ({ name: i.name, granted: isGranted(i) })),
+    // Saúde e Foco máximos de agora: com o cálculo automático desligado (fichas do livro), o Construtor parte deles.
+    pools: { auto: system.autoResources !== false, health: toInt(system.health?.max), focus: toInt(system.focus?.max) },
+    ...buildItems(items),
     tags: names("tag"),
     origins: names("origin"),
     occupations: names("occupation"),
@@ -85,6 +87,24 @@ export function captureState(actor) {
     personalLocked: Object.fromEntries(RICH_PERSONAL_FIELDS.map((key) => [key, !isSimpleRichText(system[key])])),
     /** Ícone de cada item que a ficha já tem (para a revisão), pelo tipo e nome. */
     icons: Object.fromEntries(items.map((i) => [`${i.type}:${norm(i.name)}`, itemImage(i)])),
+  };
+}
+
+/**
+ * Saúde e Foco máximos com o rascunho: Resiliência e Vigilância × multiplicador, mais 30 de Foco com Battle Ready.
+ * Com o cálculo automático desligado (as fichas do livro), parte do máximo que a ficha tem e soma só o que o rascunho muda.
+ * @returns {{health: number, focus: number}}
+ */
+export function poolPreview(state, input, draft, multiplier) {
+  const names = (list) => (list ?? []).map((entry) => entry?.name ?? entry);
+  const health = (res) => healthMax(res, multiplier);
+  const focus = (vig, traits) => focusMax(vig, multiplier) + traitFocusBonus(names(traits));
+  const next = { health: health(draft.abilities.res), focus: focus(draft.abilities.vig, input.traits) };
+  const pools = state.pools;
+  if (!pools || pools.auto) return next;
+  return {
+    health: pools.health + next.health - health(state.abilities.res),
+    focus: pools.focus + next.focus - focus(state.abilities.vig, state.traits),
   };
 }
 
@@ -245,9 +265,10 @@ export function buildWizardView({ state, world, draft, step, session = {}, ui = 
   const multiplier = battleMultiplier();
   const sizeKey = draft.personal?.size || "average";
   const sizeLabel = config.sizes[sizeKey] ? localize(config.sizes[sizeKey].label) : sizeKey;
+  const pools = poolPreview(state, input, draft, multiplier);
   const scores = [
-    { key: "health", label: localize("MARVEL_MULTIVERSE.Resource.health"), value: healthMax(score("res"), multiplier), tone: "health" },
-    { key: "focus", label: localize("MARVEL_MULTIVERSE.Resource.focus"), value: focusMax(score("vig"), multiplier), tone: "focus" },
+    { key: "health", label: localize("MARVEL_MULTIVERSE.Resource.health"), value: pools.health, tone: "health" },
+    { key: "focus", label: localize("MARVEL_MULTIVERSE.Resource.focus"), value: pools.focus, tone: "focus" },
     { key: "karma", label: localize("MARVEL_MULTIVERSE.Resource.karma"), value: karmaMax(rank, state.heroic), tone: "karma" },
     { key: "initiative", label: localize("MARVEL_MULTIVERSE.Sheet.Initiative"), value: `${score("vig") >= 0 ? "+" : "−"}${Math.abs(score("vig"))}`, tone: "" },
     { key: "speed", label: localize("MARVEL_MULTIVERSE.LevelUp.runSpeed"), value: runSpeed(score("agl")), tone: "" },

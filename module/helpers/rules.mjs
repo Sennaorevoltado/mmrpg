@@ -78,6 +78,25 @@ export function focusMax(vigilance, multiplier = BATTLE_MULTIPLIER) {
   return Math.max(MIN_POOL, toInt(vigilance) * toInt(multiplier, BATTLE_MULTIPLIER));
 }
 
+/** Foco que o traço Battle Ready soma (Livro Básico, cap. 6: "Add +30 Focus"). */
+export const BATTLE_READY_FOCUS = 30;
+
+/**
+ * Foco extra dos traços: +30 com Battle Ready (uma cópia só conta uma vez; aceita nota entre parênteses).
+ * @param {Iterable<string|{name?: string}>} traits   Nomes dos traços (ou itens com `name`)
+ * @returns {number}
+ */
+export function traitFocusBonus(traits = []) {
+  for (const entry of traits ?? []) {
+    const name = norm(String(entry?.name ?? entry ?? "").replace(/\s*\(.*\)\s*$/, ""));
+    if (BATTLE_READY_NAMES.has(name)) return BATTLE_READY_FOCUS;
+  }
+  return 0;
+}
+
+/** Nomes do traço Battle Ready (o do livro e os de tradução que o mundo pode usar). */
+const BATTLE_READY_NAMES = new Set(["battle ready", "pronto para a batalha", "pronto para batalha", "pronto para o combate"]);
+
 /** Karma máximo: igual ao Rank para heróis (tag Heroic); os outros começam sem Karma. */
 export function karmaMax(rank, heroic = true) {
   return heroic ? clampRank(rank) : 0;
@@ -373,6 +392,52 @@ export function numberedName(name) {
 
 const norm = (text) => String(text ?? "").trim().toLowerCase();
 
+/**
+ * Os nomes dos poderes mais os níveis de baixo que um poder numerado traz: quem tem "Mighty 3" tem também
+ * Mighty 1 e Mighty 2 (o livro: o número maior substitui os de baixo, e para tê-lo é preciso ter pego os anteriores).
+ * As fichas do livro só listam o nível mais alto.
+ * @param {Iterable<string>} names
+ * @returns {Set<string>}   Nomes em minúsculas
+ */
+export function impliedPowerNames(names = []) {
+  const out = new Set();
+  for (const name of names ?? []) {
+    // A nota entre parênteses não faz parte do nome: "Elemental Blast (Energy)" cumpre "Elemental Blast".
+    const plainName = withoutNote(name);
+    out.add(norm(name));
+    out.add(norm(plainName));
+    const { base, level } = numberedName(plainName);
+    for (let n = 1; n < level; n++) out.add(norm(`${base} ${n}`));
+  }
+  return out;
+}
+
+/** "Elemental Protection 2 (20 points to shatter)" -> "Elemental Protection 2". */
+const withoutNote = (name) => String(name ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim();
+
+/**
+ * Escolhas de poder que os níveis de baixo implícitos gastam: "Shield 3" sozinho vale 3 escolhas (Shield 1, 2 e 3);
+ * com "Shield 1" também na lista, vale mais 1 (a ficha já conta os dois itens). O livro: "taking a power requires
+ * taking the one before it in sequence".
+ * @param {Iterable<string>} names   Poderes que gastam escolha
+ * @returns {number}
+ */
+export function impliedLevelPicks(names = []) {
+  const byBase = new Map();
+  for (const name of names ?? []) {
+    const { base, level } = numberedName(withoutNote(name));
+    if (level < 1) continue;
+    const key = norm(base);
+    const entry = byBase.get(key) ?? { top: 0, levels: new Set() };
+    entry.top = Math.max(entry.top, level);
+    entry.levels.add(level);
+    byBase.set(key, entry);
+  }
+  let extra = 0;
+  for (const { top, levels } of byBase.values()) extra += top - levels.size;
+  return Math.max(0, extra);
+}
+
 /** Conjuntos que a origem Special Training pode usar (sem outra origem). */
 export const SPECIAL_TRAINING_SETS = Object.freeze(["Martial Arts", "Melee Weapons", "Ranged Weapons", "Shield Bearer", "Tactics", "Basic"]);
 
@@ -380,6 +445,26 @@ export const SPECIAL_TRAINING_SETS = Object.freeze(["Martial Arts", "Melee Weapo
 export function powerSetOf(power) {
   const raw = String(power?.powerSet ?? "").split(",")[0].trim();
   return raw || "Basic";
+}
+
+/** Conjunto dos poderes que só itens icônicos têm (Expansão Avengers: Stackable, Reduced Focus, Uru, Swingline...). */
+const ICONIC_ONLY_SETS = new Set(["itens icônicos", "itens iconicos", "iconic items", "iconic item"]);
+
+/**
+ * Poder exclusivo de item icônico? É uma propriedade do item (que o personagem paga com o Valor de Poder do item), não uma
+ * escolha de poder do personagem, e não conta como conjunto no bônus temático.
+ */
+export function isIconicOnlyPower(power) {
+  return powerSetsOf(power).some((set) => ICONIC_ONLY_SETS.has(norm(set)));
+}
+
+/** Todos os conjuntos de um poder ("Martial Arts, Super-Strength" -> ["Martial Arts", "Super-Strength"]); sem conjunto, ["Basic"]. */
+export function powerSetsOf(power) {
+  const list = String(power?.powerSet ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return list.length ? list : ["Basic"];
 }
 
 /** Os tipos de pré-requisito que `checkPrerequisites` aponta como faltando (cada um tem o seu texto em `Build.Kind.*`). */
@@ -400,7 +485,8 @@ export const PREREQ_KINDS = Object.freeze(["rank", "power", "powerAny", "tag", "
 export function checkPrerequisites(power, have) {
   const missing = [];
   const lower = (list) => new Set([...(list ?? [])].map(norm));
-  const powers = lower(have.powers);
+  // Um nível maior cumpre o pré-requisito do menor (Flight 2 cumpre "Flight 1").
+  const powers = impliedPowerNames(have.powers);
   const tags = lower(have.tags);
   const traits = lower(have.traits);
   const origins = lower(have.origins);
@@ -418,7 +504,7 @@ export function checkPrerequisites(power, have) {
   for (const name of power.prereqOrigins ?? []) if (!origins.has(norm(name))) missing.push({ kind: "origin", value: name });
 
   // Sequências numeradas: o nível anterior é exigido mesmo sem estar escrito.
-  const { base, level } = numberedName(power.name ?? "");
+  const { base, level } = numberedName(withoutNote(power.name ?? ""));
   if (level > 1 && !powers.has(norm(`${base} ${level - 1}`))) {
     const written = (power.prereqPowers ?? []).some((n) => norm(n) === norm(`${base} ${level - 1}`));
     if (!written) missing.push({ kind: "power", value: `${base} ${level - 1}` });
@@ -430,11 +516,33 @@ export function checkPrerequisites(power, have) {
 /**
  * Bônus temático: quem usa menos conjuntos do que o Rank ganha (Rank - conjuntos) poderes extras.
  * Poderes básicos e narrativos não contam como conjunto. PENDENTE: confirmar o caso de zero conjuntos.
+ *
+ * Um poder que está em mais de um conjunto ("Crushing Grip": Martial Arts e Super-Strength) conta no conjunto que o
+ * personagem já usa: vale o menor número de conjuntos que cobre todos os poderes (o Brawn do livro usa só Super-Strength
+ * e Tactics, mesmo com Crushing Grip e Jump 1 na lista).
+ * @param {number} rank
+ * @param {Array<string|string[]>} setNames   Um item por poder: o conjunto, "A, B" ou a lista dos conjuntos dele
  */
 export function thematicBonus(rank, setNames) {
-  const sets = new Set([...setNames].filter((s) => s && s !== "Basic" && s !== "Narrative"));
-  if (!sets.size) return { bonus: 0, sets: 0 };
-  return { bonus: Math.max(0, clampRank(rank) - sets.size), sets: sets.size };
+  const free = (s) => !s || s === "Basic" || s === "Narrative";
+  const options = [];
+  for (const entry of setNames ?? []) {
+    const list = (Array.isArray(entry) ? entry : String(entry ?? "").split(",")).map((s) => String(s).trim());
+    if (!list.length || list.some(free)) continue;
+    options.push([...new Set(list)]);
+  }
+  // Os de um conjunto só são obrigatórios; os outros entram no conjunto que cobre mais deles (guloso).
+  const used = new Set(options.filter((o) => o.length === 1).map((o) => o[0]));
+  let left = options.filter((o) => !o.some((s) => used.has(s)));
+  while (left.length) {
+    const count = new Map();
+    for (const o of left) for (const s of o) count.set(s, (count.get(s) ?? 0) + 1);
+    const best = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+    used.add(best);
+    left = left.filter((o) => !o.includes(best));
+  }
+  if (!used.size) return { bonus: 0, sets: 0 };
+  return { bonus: Math.max(0, clampRank(rank) - used.size), sets: used.size };
 }
 
 /**
@@ -446,8 +554,59 @@ export function thematicBonus(rank, setNames) {
  */
 export function backgroundSlots(traits = []) {
   const base = (entry) => norm(String(entry?.name ?? entry ?? "").replace(/\s*\(.*\)\s*$/, ""));
-  const count = (name) => traits.filter((t) => base(t) === name).length;
+  const count = (name) => traits.filter((t) => base(t) === name).reduce((sum, t) => sum + traitCopies(t), 0);
   return { origins: 1 + count("extraordinary origin"), occupations: 1 + count("extra occupation") };
+}
+
+/**
+ * Quantas cópias de um traço o item representa: o livro escreve "Extraordinary Origin (2)" e
+ * "Surprising Power (2): Brilliance 3 and 4" para o traço tomado duas vezes. Sem o número, 1.
+ * @param {string|{name?: string}} entry
+ */
+export function traitCopies(entry) {
+  const match = String(entry?.name ?? entry ?? "").match(/\((\d)\)/);
+  const n = match ? Number(match[1]) : 1;
+  return n >= 2 && n <= 9 ? n : 1;
+}
+
+/**
+ * Diz se um poder foi escolhido com o traço Surprising Power (o nome do poder, sem a nota, aparece no texto do traço).
+ * @param {Array<{name?: string}|string>} traits
+ * @returns {(powerName: string) => boolean}
+ */
+export function surprisingPowerCheck(traits = []) {
+  const texts = surprisingPowerTexts(traits);
+  return (powerName) => {
+    const plainName = norm(String(powerName ?? "").replace(/\s*\([^()]*\)\s*$/, ""));
+    if (!plainName) return false;
+    const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(`(^|[^a-z0-9])${escape(plainName)}($|[^a-z0-9])`);
+    if (texts.some((text) => pattern.test(text))) return true;
+    // "Surprising Power (2): Brilliance 3 and 4": o nível do poder numerado na lista depois do nome.
+    const { base, level } = numberedName(plainName);
+    if (level < 1) return false;
+    const list = new RegExp(`(^|[^a-z0-9])${escape(norm(base))}\\s+(\\d+(?:\\s*(?:,|and|e|&)\\s*\\d+)*)`);
+    return texts.some((text) => {
+      const match = text.match(list);
+      return !!match && match[2].split(/\D+/).map(Number).includes(level);
+    });
+  };
+}
+
+/**
+ * Os poderes que o traço Surprising Power libera, pelo texto dele: "Surprising Power (Clone Moves)",
+ * "Surprising Power (2): Brilliance 3 and 4", "Surprising Power (2) (Lightning Actions, Molecular Destabilization)".
+ * @param {Array<{name?: string}|string>} traits
+ * @returns {string[]}   Os textos (minúsculos) que vêm depois do nome do traço
+ */
+export function surprisingPowerTexts(traits = []) {
+  const out = [];
+  for (const entry of traits ?? []) {
+    const name = String(entry?.name ?? entry ?? "");
+    const match = name.match(/^\s*surprising power\b(.*)$/i);
+    if (match && match[1].trim()) out.push(norm(match[1]));
+  }
+  return out;
 }
 
 /** Teto de Rank do personagem (o livro: "rank cap"): do Rank atual ao máximo do jogo; sem valor (vazio, nulo, texto), o máximo. */
@@ -515,17 +674,19 @@ export function buildReport({ rank, abilities, powers = [], traits = [], tags = 
   // Poderes: cota (com bônus temático e as trocas por traço e por ponto).
   const traitSwaps = Math.max(0, toInt(powerTraitSwaps));
   const owned = iconicBuild({ items: iconic, powers: powers.map((p) => p.name), origins, traits: traits.map((t) => t.name) });
-  const chosen = powers.filter((p) => !p.granted && !p.system?.narrative && !owned.represented.has(norm(p.name)));
-  const { bonus, sets } = thematicBonus(r, chosen.map((p) => powerSetOf(p.system)));
+  const chosen = powers.filter((p) => !p.granted && !p.system?.narrative && !isIconicOnlyPower(p.system) && !owned.represented.has(norm(p.name)));
+  const { bonus, sets } = thematicBonus(r, chosen.map((p) => powerSetsOf(p.system)));
   const powerAllowed = powerSlotsForRank(r) + bonus - traitSwaps - pointSwaps;
-  const powerUsed = chosen.length + owned.picks;
+  // Poder numerado gasta uma escolha por nível: os níveis de baixo que a ficha não lista contam também.
+  const powerUsed = chosen.length + impliedLevelPicks(chosen.map((p) => p.name)) + owned.picks;
   if (powerUsed > powerAllowed) add("error", "powersOver", { used: powerUsed, allowed: powerAllowed });
 
   // Traços: cota (os da origem e da ocupação não gastam).
   const traitAllowed = traitSlotsForRank(r) + traitSwaps;
   const baseName = (t) => norm(String(t?.name ?? "").replace(/\s*\(.*\)\s*$/, ""));
   const freeTraits = new Set(owned.freeTraits.map(norm));
-  const traitUsed = traits.filter((t) => !t.granted && !freeTraits.has(baseName(t))).length;
+  // "Extraordinary Origin (2)" é o traço tomado duas vezes: gasta duas escolhas.
+  const traitUsed = traits.filter((t) => !t.granted && !freeTraits.has(baseName(t))).reduce((sum, t) => sum + traitCopies(t), 0);
   if (traitUsed > traitAllowed) add("error", "traitsOver", { used: traitUsed, allowed: traitAllowed });
 
   // Origens e ocupações: uma de cada, mais as que os traços Extraordinary Origin e Extra Occupation dão.
@@ -547,25 +708,33 @@ export function buildReport({ rank, abilities, powers = [], traits = [], tags = 
     traits: traits.map((t) => t.name),
     origins: [...origins],
   };
+  // Surprising Power (Livro Básico, cap. 6): o poder escolhido "can ignore rank and origin requirements"; os poderes de
+  // pré-requisito continuam valendo.
+  const freed = surprisingPowerCheck(traits);
   const traitBases = new Set([...have.traits, ...have.traits.map((t) => t.replace(/\s*\(.*\)\s*$/, ""))]);
   have.traits = [...traitBases];
   have.tags = [...new Set([...have.tags, ...have.tags.map((t) => t.replace(/\s*\(.*\)\s*$/, ""))])];
   for (const power of powers) {
-    if (power.system?.narrative) continue;
+    // Poder que veio de fora (forma, item icônico, ocupação) ou da lista da origem: quem dá já dispensa os pré-requisitos.
+    if (power.system?.narrative || power.granted || power.background) continue;
     const result = checkPrerequisites({ ...power.system, name: power.name }, have);
-    for (const m of result.missing) add("error", "prereq", { power: power.name, kind: m.kind, value: m.value });
+    const waived = freed(power.name) ? new Set(["rank", "origin"]) : new Set();
+    for (const m of result.missing) if (!waived.has(m.kind)) add("error", "prereq", { power: power.name, kind: m.kind, value: m.value });
     for (const text of result.manual) add("warn", "prereqManual", { power: power.name, value: text });
   }
 
   // Special Training sem outra origem: só certos conjuntos.
   const originSet = new Set(origins.map(norm));
   if (originSet.has("special training") && originSet.size === 1) {
+    // Surprising Power libera um poder de fora (Livro Básico: "a character who wants to take a power they normally
+    // wouldn't be able to pick because of their origin can do so with the Surprising Power trait"); o poder que representa
+    // um item icônico também fica de fora, porque o item traz a própria origem.
     for (const power of chosen) {
-      const set = powerSetOf(power.system);
-      const allowedBasic = set === "Basic" && power.system?.specialTraining;
-      if (!(SPECIAL_TRAINING_SETS.includes(set) && (set !== "Basic" || allowedBasic))) {
-        add("warn", "specialTraining", { power: power.name, set });
-      }
+      if (/^\s*iconic (item|weapon)\s*:/i.test(power.name) || freed(power.name)) continue;
+      // Vale se algum dos conjuntos do poder é permitido (Banging Heads é de Martial Arts e de Super-Strength).
+      const sets = powerSetsOf(power.system);
+      const fits = sets.some((set) => SPECIAL_TRAINING_SETS.includes(set) && (set !== "Basic" || power.system?.specialTraining));
+      if (!fits) add("warn", "specialTraining", { power: power.name, set: sets.join(", ") });
     }
   }
 
@@ -581,6 +750,21 @@ export function buildReport({ rank, abilities, powers = [], traits = [], tags = 
     problems,
     ok: !problems.some((p) => p.level === "error"),
   };
+}
+
+/**
+ * As escolhas de poder que pagam o que passou do orçamento (o livro, Cap. 7: uma escolha de poder vira um ponto de atributo ou
+ * um traço): os pontos de atributo além do orçamento e os traços além da cota usam as escolhas de poder, uma por uma, até o
+ * total de escolhas do Rank. É a mesma conta do Construtor, para a ficha e ele nunca discordarem.
+ * @param {object} input   O que `buildReport` lê
+ * @returns {{powerPointSwaps: number, powerTraitSwaps: number}}
+ */
+export function settledSwaps(input) {
+  const report = buildReport({ ...input, powerTraitSwaps: 0, powerPointSwaps: 0 });
+  const slots = powerSlotsForRank(input.rank);
+  const points = Math.min(slots, Math.max(0, -report.points.left));
+  const traits = Math.min(slots - points, Math.max(0, report.traits.used - report.traits.allowed));
+  return { powerPointSwaps: points, powerTraitSwaps: traits };
 }
 
 /* -------------------------------------------- */

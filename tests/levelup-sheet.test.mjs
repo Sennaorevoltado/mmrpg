@@ -17,6 +17,7 @@ const view = await import("../module/helpers/levelup-view.mjs");
 const apply = await import("../module/helpers/levelup-apply.mjs");
 const app = await import("../module/helpers/levelup-app.mjs");
 const session = await import("../module/helpers/builder-session.mjs");
+const R = await import("../module/helpers/rules.mjs");
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
 
@@ -759,7 +760,7 @@ test("a lista de passos marca como feito o que já está completo e mostra um re
   assert.equal(by.powers.done, false, "faltam escolhas de poder");
   assert.equal(by.review.done, false, "a revisão nunca fica 'feita': ela é o fim");
   assert.equal(by.abilities.sub, "5 / 5");
-  assert.equal(by.powers.sub, "0 / 4");
+  assert.equal(by.powers.sub, "1 / 4", "o poder que a origem lista gasta escolha");
   assert.equal(by.origin.sub, "Mutação");
   assert.equal(by.concept.sub, "Rank 1");
 });
@@ -1780,4 +1781,100 @@ test("a barra da ficha é o menu ⋮ e o fechar, como no vídeo; o menu tem o Co
   });
   const npc = new CONFIG.Actor.documentClass({ name: "Capanga", type: "npc" });
   assert.ok(!new sys.sheets.MarvelMultiverseNPCSheet(npc).sheetMenuEntries([configure]).some((b) => b.class === "mm-open-builder"), "NPC não tem Construtor");
+});
+
+/* -------------------------------------------- */
+/*  Conferência, Rank sugerido e Battle Ready   */
+/* -------------------------------------------- */
+
+/** Construção completa no Rank 1: 5 pontos, 4 poderes e 1 traço. */
+const complete = () =>
+  new CONFIG.Actor.documentClass({
+    name: "Completo",
+    type: "character",
+    system: { attributes: { rank: { value: 1 } }, abilities: { mle: { value: 2 }, agl: { value: 1 }, res: { value: 1 }, vig: { value: 1 }, ego: { value: 0 }, log: { value: 0 } } },
+    items: [
+      ...["Golpe A", "Golpe B", "Golpe C", "Golpe D"].map((name) => ({ name, type: "power", system: { powerSet: "Martial Arts" } })),
+      { name: "Durão", type: "trait" },
+    ],
+  });
+
+test("Conferência abre na Revisão no Rank de agora; Subir de Rank abre no seguinte", async () => {
+  seedWorld();
+  const actor = complete();
+  await withApplications(async () => {
+    const up = await app.openLevelUp(actor);
+    assert.equal(up.draft.targetRank, 2, "construção completa: o botão da ficha sobe de Rank");
+    await up.close();
+
+    const check = await app.openLevelUp(actor, { step: "review" });
+    assert.equal(check.step, "review");
+    assert.equal(check.draft.targetRank, 1, "a Conferência confere o Rank 1, não sobe para o 2");
+    await check.close();
+  });
+});
+
+test("abrir e fechar o Construtor sem mexer não guarda rascunho, nem com o Rank que ele sugeriu sozinho", async () => {
+  seedWorld();
+  const actor = complete();
+  sys.notices.info.length = 0;
+  await withApplications(async () => {
+    const win = await app.openLevelUp(actor);
+    assert.equal(win.draft.targetRank, 2);
+    assert.equal(win.hasUnsavedChanges, false, "o Rank sugerido não é mudança da pessoa");
+    await win.close();
+    assert.equal(savedOf(actor), null);
+    assert.ok(!sys.notices.info.some((t) => /Rascunho do Construtor guardado/.test(t)), "e não diz que guardou");
+
+    // Escolher um Rank diferente do sugerido é mudança: guarda.
+    const other = await app.openLevelUp(actor);
+    other.draft = L.setTargetRank(other.snapshot, other.draft, 3);
+    assert.equal(other.hasUnsavedChanges, true);
+    await other.close();
+    assert.equal(savedOf(actor).draft.targetRank, 3);
+  });
+});
+
+test("Battle Ready soma 30 ao Foco máximo: no cálculo automático e no resumo do Construtor", () => {
+  assert.equal(R.traitFocusBonus(["Battle Ready"]), 30);
+  assert.equal(R.traitFocusBonus([{ name: "Battle Ready" }, { name: "Battle Ready (2)" }]), 30, "uma vez só");
+  assert.equal(R.traitFocusBonus(["Combat Expert"]), 0);
+
+  seedWorld();
+  const auto = new CONFIG.Actor.documentClass({
+    name: "Soldado",
+    type: "character",
+    system: { attributes: { rank: { value: 4 } }, abilities: { vig: { value: 3 }, res: { value: 4 } } },
+    items: [{ name: "Battle Ready", type: "trait" }],
+  });
+  assert.equal(auto.system.focus.max, 120, "Vigilância 3 × 30 + 30");
+  const state = view.captureState(auto);
+  const data = view.buildWizardView({ state, world: view.loadWorld(), draft: L.newDraft(state, { rank: 4 }), step: "review" });
+  assert.equal(data.scores.find((s) => s.key === "focus").value, 120);
+
+  // Ficha do livro (cálculo automático desligado): o Construtor parte do máximo que a ficha tem.
+  const book = { ...state, pools: { auto: false, health: 130, focus: 120 } };
+  const draft = L.setAbility(L.newDraft(book, { rank: 4 }), "vig", 4);
+  const pools = view.poolPreview(book, L.previewInput(book, view.loadWorld(), draft), draft, 30);
+  assert.deepEqual(pools, { health: 130, focus: 150 }, "Vigilância 3 → 4 soma 30 ao Foco de 120 que a ficha tem");
+});
+
+test("Foco cheio continua cheio quando o Construtor dá Battle Ready", async () => {
+  seedWorld();
+  const ready = new CONFIG.Item.documentClass({ name: "Battle Ready", type: "trait" });
+  game.items.set(ready.id, ready);
+  const actor = new CONFIG.Actor.documentClass({
+    name: "Recruta",
+    type: "character",
+    system: { attributes: { rank: { value: 1 } }, abilities: { vig: { value: 1 } }, focus: { value: 30 }, health: { value: 10 } },
+  });
+  assert.equal(actor.system.focus.max, 30);
+  const state = view.captureState(actor);
+  const loaded = view.loadWorld();
+  const draft = L.togglePick(L.newDraft(state, { rank: 1 }), "traits", ready.id);
+  actor.logHistory = async () => {};
+  await apply.applyDraft(actor, state, loaded, draft, { addItem: (id) => new MarvelMultiverseCharacterSheet(actor)._addWorldItem(id, null, { force: true }) });
+  assert.equal(actor.system.focus.max, 60);
+  assert.equal(actor.system.focus.value, 60, "estava cheio: continua cheio");
+  assert.equal(actor.system.health.value, 10, "Saúde que não estava cheia fica como estava");
 });

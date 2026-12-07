@@ -1720,7 +1720,8 @@
       "Tab": {
         "plot": "Sinister Plot",
         "henchmen": "Henchmen",
-        "fight": "Big Fight"
+        "fight": "Big Fight",
+        "rankx": "Rank X"
       }
     },
     "Henchmen": {
@@ -1842,6 +1843,48 @@
         "noFocus": "The attack costs the group {cost} Focus, and it has {focus}.",
         "notActive": "There is no Big Fight in progress."
       }
+    },
+    "RankX": {
+      "title": "Rank X",
+      "defaultName": "Cosmic being",
+      "rule": "Rank X doesn't fit the numbers: unlimited abilities, Health and Focus. Against lesser beings it can be fallible (abilities 20, defenses 30, damage multiplier x10 and at most 100 Focus per round) or go back to infinity at will. Narrator only (Secret Wars).",
+      "modeLabel": "Rank X numbers",
+      "fallible": "Fallible: 20 / 30 / x10",
+      "fallibleHint": "Abilities 20, defenses 30, damage multiplier x10 and at most 100 Focus per round. Rolls use these numbers.",
+      "infinite": "Infinite",
+      "infiniteHint": "Everything goes to infinity: no rolls happen (the chat says so) and the Narrator decides the outcome.",
+      "roundDamage": "Damage this round",
+      "noLimit": "No Limited Omnipotence: damage doesn't knock it out.",
+      "canKnockout": "Can be knocked out (if distracted)",
+      "zero": "Reset this round's damage",
+      "zeroHint": "Resets this round's damage (it also goes back to zero by itself when the combat round changes).",
+      "powers": "Narrative powers",
+      "limitations": "Limitations",
+      "items": "Items",
+      "emptyPowers": "Drag narrative powers from the compendium.",
+      "emptyLimitations": "Drag narrative limitations (Limited Omnipotence, Home Universe...).",
+      "emptyItems": "Drag narrative or iconic items.",
+      "behavior": "Standard behavior",
+      "behaviorHint": "How it acts when it shows up: what it wants, what it ignores, what makes it notice the heroes.",
+      "rankHint": "Rank X: too powerful for numbers.",
+      "unlimitedHint": "Unlimited (Rank X): damage takes no Health or Focus.",
+      "abilityHint": "Rank X: abilities are unlimited; when fallible they are 20 (defense 30).",
+      "menuOn": "Turn into Rank X",
+      "menuOff": "Back to a normal Rank",
+      "noRoll": "{name} is Rank X in infinite mode: there is no {ability} check. The Narrator decides the outcome.",
+      "damageLog": "{amount} {pool} damage{source}: Rank X loses no {pool} (damage this round: {round})",
+      "damageChat": "{name} takes {amount} {pool} damage, but is Rank X: nothing goes down. Damage this round: {round}.",
+      "knockout": "{name} has Limited Omnipotence and took over {limit} damage this round: if distracted or busy, it falls unconscious (1d6 days to wake up).",
+      "tool": "Rank X",
+      "toolIntro": "Create a Rank X sheet (Narrator only). The Rank X origin brings its tags, traits and narrative powers; then drag whatever is missing from the compendium.",
+      "toolName": "Name",
+      "toolOrigin": "Rank X origin",
+      "toolNoOrigin": "No origin",
+      "toolNoOrigins": "The world doesn't have the Rank X origins (Abstract Entity, Cosmic Being, Dominion, Primordial Being). Import the Secret Wars content to use them.",
+      "toolCreate": "Create Rank X sheet",
+      "toolCreated": "Rank X sheet created: {name}.",
+      "toolList": "Rank X in the world",
+      "toolEmpty": "No Rank X sheets yet."
     }
   },
   "TYPES": {

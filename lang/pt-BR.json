@@ -1720,7 +1720,8 @@
       "Tab": {
         "plot": "Trama Sinistra",
         "henchmen": "Capangas",
-        "fight": "Grande Luta"
+        "fight": "Grande Luta",
+        "rankx": "Rank X"
       }
     },
     "Henchmen": {
@@ -1842,6 +1843,48 @@
         "noFocus": "O ataque custa {cost} de Foco ao grupo, que tem {focus}.",
         "notActive": "Não há Grande Luta em andamento."
       }
+    },
+    "RankX": {
+      "title": "Rank X",
+      "defaultName": "Ser cósmico",
+      "rule": "Rank X não cabe nos números: atributos, Saúde e Foco ilimitados. Diante de seres menores, ele pode ser falível (atributos 20, defesas 30, multiplicador de dano x10 e no máximo 100 de Foco por rodada) ou voltar ao infinito quando quiser. É só do Narrador (Secret Wars).",
+      "modeLabel": "Números do Rank X",
+      "fallible": "Falível: 20 / 30 / x10",
+      "fallibleHint": "Atributos 20, defesas 30, multiplicador de dano x10 e no máximo 100 de Foco por rodada. As rolagens usam esses números.",
+      "infinite": "Infinito",
+      "infiniteHint": "Tudo vai ao infinito: as rolagens não acontecem (o chat avisa) e o Narrador decide o resultado.",
+      "roundDamage": "Dano nesta rodada",
+      "noLimit": "Sem Limited Omnipotence: o dano não o derruba.",
+      "canKnockout": "Pode cair inconsciente (se estiver distraído)",
+      "zero": "Zerar o dano da rodada",
+      "zeroHint": "Zera o dano da rodada (ele também volta a zero sozinho quando a rodada do combate muda).",
+      "powers": "Poderes narrativos",
+      "limitations": "Limitações",
+      "items": "Itens",
+      "emptyPowers": "Arraste poderes narrativos do compêndio.",
+      "emptyLimitations": "Arraste limitações narrativas (Limited Omnipotence, Home Universe...).",
+      "emptyItems": "Arraste itens narrativos ou icônicos.",
+      "behavior": "Comportamento padrão",
+      "behaviorHint": "Como ele age quando aparece: o que quer, o que ignora, o que o faz notar os heróis.",
+      "rankHint": "Rank X: forte demais para os números.",
+      "unlimitedHint": "Ilimitado (Rank X): dano não tira Saúde nem Foco.",
+      "abilityHint": "Rank X: os atributos são ilimitados; falível, valem 20 (defesa 30).",
+      "menuOn": "Transformar em Rank X",
+      "menuOff": "Voltar ao Rank normal",
+      "noRoll": "{name} é Rank X no modo infinito: não há teste de {ability}. O Narrador decide o resultado.",
+      "damageLog": "{amount} de dano em {pool}{source}: Rank X não perde {pool} (dano nesta rodada: {round})",
+      "damageChat": "{name} recebe {amount} de dano em {pool}, mas é Rank X: nada baixa. Dano nesta rodada: {round}.",
+      "knockout": "{name} tem Limited Omnipotence e passou de {limit} de dano nesta rodada: se estiver distraído ou ocupado, cai inconsciente (1d6 dias para acordar).",
+      "tool": "Rank X",
+      "toolIntro": "Crie uma ficha de Rank X (só do Narrador). A origem de Rank X traz as tags, os traços e os poderes narrativos dela; depois, arraste do compêndio o que faltar.",
+      "toolName": "Nome",
+      "toolOrigin": "Origem de Rank X",
+      "toolNoOrigin": "Sem origem",
+      "toolNoOrigins": "O mundo não tem as origens de Rank X (Abstract Entity, Cosmic Being, Dominion, Primordial Being). Importe o conteúdo do Secret Wars para usá-las.",
+      "toolCreate": "Criar ficha de Rank X",
+      "toolCreated": "Ficha de Rank X criada: {name}.",
+      "toolList": "Rank X no mundo",
+      "toolEmpty": "Nenhuma ficha de Rank X ainda."
     }
   },
   "TYPES": {

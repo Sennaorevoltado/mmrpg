@@ -198,7 +198,7 @@ O cartão da rolagem lembra quantos Troubles usar (nos botões do cartão) e, co
 
 ### Ferramentas do Narrador
 
-Segue a Expansão Avengers (cap. 8). O botão **Ferramentas do Narrador**, no topo da aba **Personagens**, só aparece para o Narrador e abre uma janela com três abas.
+Segue a Expansão Avengers (cap. 8). O botão **Ferramentas do Narrador**, no topo da aba **Personagens**, só aparece para o Narrador e abre uma janela com quatro abas: Trama Sinistra, Capangas, Grande Luta e **Rank X** (veja abaixo).
 
 **Trama Sinistra**: vilões (personagens com a tag **Villainous**) ganham até **1 ponto por Rank**. A aba lista os vilões, mostra os pontos com os botões − e +, **Encher (1 por Rank)** e o nome da **equipe de vilões**: vilões com o mesmo nome de equipe juntam os pontos (há uma caixa para gastar só os do próprio vilão). Um vilão inconsciente não gasta nem deixa a equipe gastar. A ficha de NPC (e a de personagem com a tag) tem o mesmo painel, que só o Narrador vê, com o botão **Gastar pontos…**; um NPC sem a tag mostra o botão **Marcar como vilão**. Os efeitos da tabela do livro, com o custo:
 
@@ -219,6 +219,21 @@ Cada gasto desconta os pontos (do vilão e, se faltar, dos colegas de equipe), a
 - **Iniciativa por lado**: marque os heróis e os adversários (os grupos e os NPCs com token na cena) e aperte **Começar**. Cada lado rola uma vez com o melhor modificador de iniciativa dele, o maior total começa (empate: os heróis) e não há rodada bônus. Depois, **Passar a vez**, **Trocar quem começa** e **Encerrar a luta**; cada passo vai para o chat.
 - **Ataque dos heróis**: digite o dano de um alvo (o do cartão de dano, com o token do grupo marcado, já com a Redução de Dano dele) e quantos alvos o ataque pode atingir. Um ou dois alvos valem como um só; mais de dois atingem o grupo até o máximo do ataque, 10 ou os que estão de pé.
 - **Vez do grupo**: escolha o atributo, o Foco que cada um paga e quantos atacam. O sistema cobra o Foco do grupo, reparte os ataques entre os heróis por igual (os que sobram vão para os de Rank mais alto; no mesmo Rank, sorteio) e rola **uma vez** com +1 para cada atacante a mais contra o herói mais visado. O cartão confere a Defesa de cada herói atacado, e o botão de dano vai para os heróis que a rolagem acertou (com um token marcado, vale o marcado).
+
+### Rank X
+
+Segue o Secret Wars (cap. 9). Rank X são os seres fortes demais para os números (Galactus, Uatu, a Fênix...). Eles são só do Narrador.
+
+- **Criar**: nas **Ferramentas do Narrador**, aba **Rank X**, digite o nome, escolha uma **origem de Rank X** (Abstract Entity, Cosmic Being, Dominion ou Primordial Being, se o mundo tiver o conteúdo do Secret Wars) e aperte **Criar ficha de Rank X**. O sistema cria um NPC no modo Rank X, com a origem e as tags, os traços e os poderes narrativos que ela concede. Depois, arraste do compêndio os outros poderes narrativos, as limitações e os itens. A aba também lista as fichas de Rank X do mundo.
+- **Transformar uma ficha**: no menu **⋮** da janela de qualquer personagem ou NPC, o Narrador tem **Transformar em Rank X** e **Voltar ao Rank normal**. Os números gravados da ficha não mudam.
+- **A ficha**:
+  - o Rank mostra **X**, e a Saúde e o Foco mostram **∞**;
+  - o quadro **Rank X** traz o modo **Falível**, o modo **Infinito**, o **dano da rodada**, as listas de **poderes narrativos**, **limitações** e **itens**, e o **comportamento padrão**;
+  - Rank X não tem Construtor.
+- **Falível** (o padrão): atributos 20, defesas 30, multiplicador de dano x10, Iniciativa +20 e no máximo 100 de Foco por vez. As rolagens usam esses números.
+- **Infinito**: as rolagens não acontecem. O chat avisa que o Narrador decide o resultado, e o Foco não tem limite.
+- **Dano**: não tira Saúde nem Foco. O dano de Saúde soma no **dano da rodada**, que volta a zero quando a rodada do combate muda (ou pelo botão de zerar). Quem tem a limitação **Limited Omnipotence** pode cair inconsciente ao passar de **308** de dano numa rodada: o chat avisa uma vez, e a regra pede que ele esteja distraído ou ocupado.
+- As fichas prontas de Rank X do Secret Wars chegam como NPCs no modo Rank X, com as limitações e os itens narrativos na ficha.
 
 ## Conteúdo (poderes, traços, origens...)
 

@@ -6978,3 +6978,147 @@
   inline-size: 16px;
   text-align: center;
 }
+
+/* ---------- Rank X (Secret Wars): X no Rank, ∞ na Saúde e no Foco e o quadro dos atributos narrativos ---------- */
+.marvel-multiverse.sheet.actor .mm-rank-block .mm-rankx-rank b {
+  color: var(--mm-text);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 6px;
+}
+.marvel-multiverse.sheet .mm-stat-values.-infinite {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-block-size: 34px;
+}
+.marvel-multiverse.sheet .mm-infinite {
+  color: var(--mm-text);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.marvel-multiverse.sheet .mm-rankx-block {
+  margin-block-end: 8px;
+}
+.marvel-multiverse.sheet .mm-rankx-block .mm-styled-container-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.marvel-multiverse.sheet .mm-rankx-rule {
+  color: var(--mm-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0;
+}
+.marvel-multiverse.sheet .mm-rankx-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.marvel-multiverse.sheet .mm-rankx-set {
+  background: var(--mm-field);
+  border: 1px solid var(--mm-line);
+  border-radius: 0;
+  color: var(--mm-text);
+  flex: 1 1 140px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.marvel-multiverse.sheet .mm-rankx-set.-active {
+  background: var(--mm-red);
+  border-color: var(--mm-red);
+  color: #fff;
+}
+.marvel-multiverse.sheet .mm-rankx-damage {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.marvel-multiverse.sheet .mm-rankx-damage input {
+  inline-size: 70px;
+  text-align: center;
+}
+.marvel-multiverse.sheet .mm-rankx-damage button {
+  flex: 0 0 auto;
+  inline-size: auto;
+  line-height: 1.6;
+}
+.marvel-multiverse.sheet .mm-rankx-damage.-ko input {
+  border-color: var(--mm-red);
+  color: var(--mm-red-light);
+}
+.marvel-multiverse.sheet .mm-rankx-ko {
+  color: var(--mm-red-light);
+  font-weight: 700;
+}
+.marvel-multiverse.sheet .mm-rankx-note,
+.marvel-multiverse.sheet .mm-rankx-empty {
+  color: var(--mm-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+.marvel-multiverse.sheet .mm-rankx-lists {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.marvel-multiverse.sheet .mm-rankx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.marvel-multiverse.sheet .mm-rankx-chips .mm-chip {
+  align-items: center;
+  background: var(--mm-field);
+  border-inline-start: 3px solid var(--mm-red);
+  color: var(--mm-text);
+  display: inline-flex;
+  padding: 2px 6px;
+}
+.marvel-multiverse.sheet .mm-rankx-chips .mm-chip a {
+  align-items: center;
+  color: inherit;
+  display: inline-flex;
+  gap: 4px;
+}
+.marvel-multiverse.sheet .mm-rankx-chips img {
+  block-size: 18px;
+  border: 0;
+  inline-size: 18px;
+}
+.marvel-multiverse.sheet .mm-rankx-behavior textarea {
+  inline-size: 100%;
+  min-block-size: 60px;
+  resize: vertical;
+}
+.mm-narrator-tools .mm-nt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mm-narrator-tools .mm-nt-list li {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+.mm-narrator-tools .mm-nt-list li span {
+  flex: 1;
+}
+.mm-narrator-tools .mm-nt-list li button {
+  flex: 0 0 auto;
+  inline-size: auto;
+}
+.mm-narrator-tools .mm-nt-list img {
+  border: 0;
+  object-fit: cover;
+}

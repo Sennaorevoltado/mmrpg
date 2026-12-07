@@ -1,0 +1,42 @@
+{{!-- Rank X (Secret Wars): sem números de verdade; o modo falível, o dano da rodada, os atributos narrativos e o comportamento padrão --}}
+{{#if rankX.enabled}}
+<div class="mm-styled-container mm-rankx-block">
+  <h3>{{localize "MARVEL_MULTIVERSE.RankX.title"}}</h3>
+  <div class="mm-styled-container-body">
+    <p class="mm-rankx-rule">{{localize "MARVEL_MULTIVERSE.RankX.rule"}}</p>
+    <div class="mm-rankx-mode" role="group" aria-label="{{localize 'MARVEL_MULTIVERSE.RankX.modeLabel'}}">
+      <button type="button" class="mm-rankx-set{{#if rankX.fallible}} -active{{/if}}" data-infinite="0" aria-pressed="{{#if rankX.fallible}}true{{else}}false{{/if}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.fallibleHint'}}"><i class="fas fa-shield-halved"></i> {{localize "MARVEL_MULTIVERSE.RankX.fallible"}}</button>
+      <button type="button" class="mm-rankx-set{{#if rankX.infinite}} -active{{/if}}" data-infinite="1" aria-pressed="{{#if rankX.infinite}}true{{else}}false{{/if}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.infiniteHint'}}"><i class="fas fa-infinity"></i> {{localize "MARVEL_MULTIVERSE.RankX.infinite"}}</button>
+    </div>
+    <div class="mm-rankx-damage{{#if rankX.knockedOut}} -ko{{/if}}">
+      <label class="mm-label -sm" for="system.rankX.roundDamage">{{localize "MARVEL_MULTIVERSE.RankX.roundDamage"}}</label>
+      <input type="number" id="system.rankX.roundDamage" name="system.rankX.roundDamage" value="{{rankX.roundDamage}}" min="0" data-dtype="Number"/>
+      {{#if rankX.limited}}
+        <span class="mm-of">/ {{rankX.numbers.knockout}}</span>
+        {{#if rankX.knockedOut}}<span class="mm-rankx-ko"><i class="fas fa-bed"></i> {{localize "MARVEL_MULTIVERSE.RankX.canKnockout"}}</span>{{/if}}
+      {{else}}
+        <span class="mm-rankx-note">{{localize "MARVEL_MULTIVERSE.RankX.noLimit"}}</span>
+      {{/if}}
+      <button type="button" class="mm-rankx-zero" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.zeroHint'}}" aria-label="{{localize 'MARVEL_MULTIVERSE.RankX.zero'}}"><i class="fas fa-rotate-left"></i></button>
+    </div>
+    <div class="mm-rankx-lists">
+      {{#each rankXLists as |list|}}
+        <div class="mm-rankx-list">
+          <span class="mm-label -sm">{{list.label}}</span>
+          <ol class="mm-rankx-chips">
+            {{#each list.rows as |row|}}
+              <li class="item mm-chip" data-item-id="{{row.id}}"><a class="item-control item-edit" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Edit'}}"><img src="{{row.img}}" alt="" loading="lazy"/> {{row.name}}</a></li>
+            {{else}}
+              <li class="mm-rankx-empty">{{list.empty}}</li>
+            {{/each}}
+          </ol>
+        </div>
+      {{/each}}
+    </div>
+    <div class="mm-styled-field mm-rankx-behavior">
+      <label class="mm-styled-label -align-left" for="system.rankX.behavior"><span>{{localize "MARVEL_MULTIVERSE.RankX.behavior"}}</span></label>
+      <textarea id="system.rankX.behavior" name="system.rankX.behavior" rows="3" placeholder="{{localize 'MARVEL_MULTIVERSE.RankX.behaviorHint'}}">{{rankX.behavior}}</textarea>
+    </div>
+  </div>
+</div>
+{{/if}}

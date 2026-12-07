@@ -438,3 +438,43 @@ Pedido: "não ta indo, a construção não esta como esta no video que mandei, n
 - Versão 1.17.0.
 
 **1.17.1**: o mesmo código da 1.17.0. A release `v1.17.0` foi criada antes de o código da 1.17.0 entrar na `main` e saiu com o código da 1.16.0. A 1.17.1 republica a versão certa, e quem instalou aquela release vê esta como atualização.
+
+## 28. Atualização 1.18.0: fichas de Rank X
+
+Segue o Secret Wars (cap. 9, Rank X): personagens sem números, só do Narrador.
+
+**O que mudou:**
+
+- **Dados**: `system.rankX` em personagem e NPC, com:
+  - `enabled`;
+  - `infinite` (falso = falível);
+  - `roundDamage`;
+  - `behavior` (comportamento padrão).
+- **Números** (`rank-x.mjs`, `applyRankXNumbers`): com o Rank X ligado, atributos 20, defesas 30, multiplicador de dano x10, testes fora de combate +20 e Iniciativa 20. Os números entram depois dos efeitos e antes das condições (Inconsciente ainda derruba as defesas para 10). Os valores gravados não mudam: desligar o Rank X volta aos números da ficha. Personagem com Rank X não trava no Construtor.
+- **Saúde, Foco e dano** (`vitals.mjs`):
+  - dano não baixa a Saúde nem o Foco; o de Saúde soma no dano da rodada, e o histórico registra;
+  - com **Limited Omnipotence**, passar de 308 na rodada manda um aviso ao chat, uma vez;
+  - curar não faz nada;
+  - gastar Foco não baixa a reserva: no modo falível o limite é 100 por vez, e no infinito não há limite.
+- **Rolagem** (`actor.rollAbility`): no modo infinito não rola; o chat diz que o Narrador decide.
+- **Rodada nova**: o gancho `updateCombat` zera o dano da rodada dos Rank X que estão no combate (`resetRankXRound`, só o Narrador ativo).
+- **Ficha** (personagem e NPC):
+  - o Rank mostra X, e a Saúde e o Foco mostram ∞;
+  - os atributos ficam sem edição: o campo vai desligado, então o formulário não grava o 20 por cima do valor guardado;
+  - a ficha de personagem esconde a barra do Construtor;
+  - o novo quadro **Rank X** (`actor-rank-x.hbs`) traz os modos, o dano da rodada (com /308 e o aviso de queda), as listas de poderes narrativos, limitações e itens, e o comportamento padrão.
+- **Menu ⋮**: o Narrador tem **Transformar em Rank X** e **Voltar ao Rank normal** (personagem e NPC). Ligar o Rank X também liga a edição livre.
+- **Ferramentas do Narrador**: a nova aba **Rank X** tem o nome, a origem de Rank X do mundo (pelo nome ou pela pasta "Patamar X"/"Rank X") e **Criar ficha de Rank X** (`createRankX`: NPC no modo Rank X, com a origem e o que ela concede). A aba também lista as fichas de Rank X do mundo.
+- **Fichas prontas**: os 14 seres de Rank X do Secret Wars agora são NPCs no modo Rank X, com as limitações (como poderes de limitação) e os itens narrativos na ficha.
+- **Testes** (1002 → 1014, 1013 passando e 1 pulado): `rank-x.test.mjs` (12 testes) cobre:
+  - os números do modo falível;
+  - a trava do Construtor;
+  - o dano e os 308;
+  - o Foco;
+  - a rolagem no modo infinito;
+  - a rodada nova;
+  - criar com a origem;
+  - o menu;
+  - as duas fichas;
+  - a aba das Ferramentas.
+- Versão 1.18.0.

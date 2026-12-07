@@ -1766,7 +1766,7 @@ test("a barra da ficha é o menu ⋮ e o fechar, como no vídeo; o menu tem o Co
   const entries = sheet.sheetMenuEntries([configure, token]);
   assert.deepEqual(
     entries.map((e) => e.class),
-    ["configure-sheet", "configure-token", "mm-open-builder", "mm-export-json", "mm-import-json"],
+    ["configure-sheet", "configure-token", "mm-rank-x-toggle", "mm-open-builder", "mm-export-json", "mm-import-json"],
     "Configurar ficha, Token protótipo e depois o Construtor de Personagem, como no menu do vídeo",
   );
   const builder = entries.find((e) => e.class === "mm-open-builder");

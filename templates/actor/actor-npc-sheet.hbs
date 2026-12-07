@@ -10,9 +10,13 @@
             </div>
             <div class="mm-rank-block">
               <label class="mm-label" for="system.attributes.rank.value"><span>{{localize "MARVEL_MULTIVERSE.Sheet.Rank"}}</span></label>
+              {{#if rankX.enabled}}
+                <div class="mm-input mm-rankx-rank" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.rankHint'}}"><b>X</b></div>
+              {{else}}
               <div class="mm-input">
                 <input type="number" id="system.attributes.rank.value" name="system.attributes.rank.value" value="{{system.attributes.rank.value}}" data-dtype="Number"/>
               </div>
+              {{/if}}
             </div>
           </div>
           {{!-- Dano --}}
@@ -45,12 +49,16 @@
                   <span class="mm-dr-value">{{#if (gt system.healthDamageReduction 0)}}-{{/if}}{{system.healthDamageReduction}}</span>
                 </div>
               </div>
+              {{#if rankX.enabled}}
+                <div class="mm-input mm-stat-values -infinite" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.unlimitedHint'}}"><span class="mm-infinite">∞</span></div>
+              {{else}}
               <div class="mm-input mm-stat-values">
                 <input type="number" id="system.health.value" name="system.health.value" value="{{system.health.value}}" data-dtype="Number"/>
                 <span class="mm-of">/</span>
                 <input type="number" class="mm-max-input" name="system.health.max" value="{{system.health.max}}" data-dtype="Number" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Max'}}"/>
               </div>
               <span class="mm-bar mm-stat-bar"><i style="width: {{pools.0.pct}}%"></i></span>
+              {{/if}}
             </div>
             <div class="mm-stat-block -focus">
               <div class="mm-stat-head">
@@ -60,12 +68,16 @@
                   <span class="mm-dr-value">{{#if (gt system.focusDamageReduction 0)}}-{{/if}}{{system.focusDamageReduction}}</span>
                 </div>
               </div>
+              {{#if rankX.enabled}}
+                <div class="mm-input mm-stat-values -infinite" data-tooltip="{{localize 'MARVEL_MULTIVERSE.RankX.unlimitedHint'}}"><span class="mm-infinite">∞</span></div>
+              {{else}}
               <div class="mm-input mm-stat-values">
                 <input type="number" id="system.focus.value" name="system.focus.value" value="{{system.focus.value}}" data-dtype="Number"/>
                 <span class="mm-of">/</span>
                 <input type="number" class="mm-max-input" name="system.focus.max" value="{{system.focus.max}}" data-dtype="Number" title="{{localize 'MARVEL_MULTIVERSE.Sheet.Max'}}"/>
               </div>
               <span class="mm-bar mm-stat-bar"><i style="width: {{pools.1.pct}}%"></i></span>
+              {{/if}}
             </div>
           </div>
           {{!-- Atributos --}}
@@ -81,7 +93,7 @@
                 <li>
                   <div class="mm-ability-name mm-npc-ability-name rollable" data-ability="{{row.key}}" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.RollCheck'}}"><b class="mm-ability-letter">{{row.letter}}</b><strong class="mm-ability-label">{{row.label}}</strong><i class="fas fa-dice"></i></div>
                   <div>
-                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" aria-label="{{row.label}}"/>
+                    <input type="number" name="system.abilities.{{row.key}}.value" value="{{row.value}}" data-dtype="Number" aria-label="{{row.label}}"{{#if @root.rankX.enabled}} disabled class="mm-locked" title="{{localize 'MARVEL_MULTIVERSE.RankX.abilityHint'}}"{{/if}}/>
                   </div>
                   <div>
                     <div>{{row.defense}}</div>
@@ -92,6 +104,8 @@
           </div>
           {{!-- Ações especiais (Desarmar) --}}
           {{> "systems/mmrpg/templates/actor/parts/actor-special-actions.hbs"}}
+          {{!-- Rank X --}}
+          {{> "systems/mmrpg/templates/actor/parts/actor-rank-x.hbs"}}
           {{!-- Poderes --}}
           <div class="mm-styled-container mm-powers-block">
             <h3>{{localize "MARVEL_MULTIVERSE.Sheet.Powers"}}</h3>

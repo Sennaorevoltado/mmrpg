@@ -6,14 +6,15 @@ import { AREA_MAX_TARGETS, fightFoes, fightHeroes, getFight, groupSources, scene
 import { henchmanDraft, henchmanSummaryHtml, henchmanView } from "./henchmen-run.mjs";
 import { SINISTER_EFFECTS, PLOT_POOLS, availablePoints, effectNeeds, teamKey } from "./sinister-plot.mjs";
 import { activeConditions, playerHeroes, villainOf, worldNpcsWithoutTag, worldVillains } from "./sinister-plot-run.mjs";
+import { isRankX, rankXOrigins } from "./rank-x.mjs";
 
 const NS = "MARVEL_MULTIVERSE";
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
 
 /** As abas, na ordem. */
-export const TOOL_TABS = Object.freeze(["plot", "henchmen", "fight"]);
-const TAB_ICONS = Object.freeze({ plot: "fa-solid fa-skull", henchmen: "fa-solid fa-user-ninja", fight: "fa-solid fa-users-rays" });
+export const TOOL_TABS = Object.freeze(["plot", "henchmen", "fight", "rankx"]);
+const TAB_ICONS = Object.freeze({ plot: "fa-solid fa-skull", henchmen: "fa-solid fa-user-ninja", fight: "fa-solid fa-users-rays", rankx: "fa-solid fa-infinity" });
 
 /** A aba pedida, ou a primeira. */
 export function normalizeTab(tab) {
@@ -169,7 +170,19 @@ export function fightView({ heroes = null, foes = null, source = "" } = {}) {
  * @param {object} [state.henchman]   Rascunho do capanga
  * @param {object} [state.fight]      Escolhas da aba Grande Luta
  */
-export function buildNarratorView({ tab = "plot", plot = {}, henchman = null, fight = {} } = {}) {
+/** Aba Rank X: o rascunho da ficha nova, as origens de Rank X do mundo e as fichas de Rank X que já existem. */
+export function rankXToolView(draft = {}) {
+  const origins = rankXOrigins();
+  const originId = origins.some((o) => o.id === draft.originId) ? draft.originId : (origins[0]?.id ?? "");
+  return {
+    name: draft.name ?? "",
+    origins: origins.map((o) => ({ ...o, selected: o.id === originId })),
+    hasOrigins: origins.length > 0,
+    actors: [...(game.actors ?? [])].filter(isRankX).map((a) => ({ id: a.id, name: a.name, img: a.img })).sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+export function buildNarratorView({ tab = "plot", plot = {}, henchman = null, fight = {}, rankx = {} } = {}) {
   const active = normalizeTab(tab);
   const hench = henchmanView(henchman ?? henchmanDraft());
   return {
@@ -181,6 +194,8 @@ export function buildNarratorView({ tab = "plot", plot = {}, henchman = null, fi
     plot: active === "plot" ? plotView(plot) : null,
     henchman: active === "henchmen" ? { ...hench, summaryHtml: henchmanSummaryHtml(hench) } : null,
     fight: active === "fight" ? fightView(fight) : null,
+    isRankX: active === "rankx",
+    rankx: active === "rankx" ? rankXToolView(rankx) : null,
   };
 }
 

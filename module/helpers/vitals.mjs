@@ -25,6 +25,7 @@ import {
 import { askRecoveryPayer } from "./karma-dialogs.mjs";
 import { restMultipliers } from "./headquarters-effects.mjs";
 import { recoveryAddsAbility, sharedKarmaEnabled } from "./settings.mjs";
+import { isInfinite, isRankX, RANK_X, rankXDamage } from "./rank-x.mjs";
 import {
   hasWeird,
   karmaAfterAward,
@@ -166,6 +167,7 @@ export async function applyDamage(actor, amount, type = "health", { source = "",
   const key = type === "focus" ? "focus" : "health";
   const dmg = Math.max(0, toInt(amount));
   if (!dmg) return null;
+  if (isRankX(actor)) return rankXTakesDamage(actor, dmg, key, { source, announce });
   const from = toInt(actor.system[key].value);
   const to = afterLoss(from, dmg);
   await actor.update({ [`system.${key}.value`]: to });
@@ -184,6 +186,20 @@ export async function applyDamage(actor, amount, type = "health", { source = "",
   return { from, to };
 }
 
+/** Dano num Rank X: a Saúde e o Foco não baixam; o dano de Saúde soma no da rodada (veja rank-x.mjs). */
+async function rankXTakesDamage(actor, dmg, key, { source = "", announce = false } = {}) {
+  const { roundDamage, knockedOut } = await rankXDamage(actor, dmg, key);
+  const text = format("MARVEL_MULTIVERSE.RankX.damageLog", { amount: dmg, pool: poolName(key), round: roundDamage, source: source ? ` (${source})` : "" });
+  await logHistory(actor, { type: "damage", delta: 0, text });
+  if (announce || knockedOut) {
+    const parts = [format("MARVEL_MULTIVERSE.RankX.damageChat", { name: `<b>${esc(actor.name)}</b>`, amount: `<b>${dmg}</b>`, pool: esc(poolName(key)), round: roundDamage })];
+    if (knockedOut) parts.push(format("MARVEL_MULTIVERSE.RankX.knockout", { name: `<b>${esc(actor.name)}</b>`, limit: RANK_X.knockout }));
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: parts.map((p) => `<p>${p}</p>`).join("") });
+  }
+  const value = toInt(actor.system[key].value);
+  return { from: value, to: value, rankX: true, roundDamage, knockedOut };
+}
+
 /**
  * Devolve pontos de Saúde, Foco ou Karma (sem passar do máximo).
  * @returns {Promise<{from: number, to: number}|null>}
@@ -192,6 +208,8 @@ export async function healPool(actor, type, amount, { reason = "" } = {}) {
   const key = ["health", "focus", "karma"].includes(type) ? type : "health";
   const gain = Math.max(0, toInt(amount));
   if (!gain) return null;
+  // Rank X: Saúde e Foco ilimitados, não há o que recuperar.
+  if (key !== "karma" && isRankX(actor)) return null;
   const from = toInt(actor.system[key].value);
   const to = afterGain(from, actor.system[key].max, gain);
   if (to === from) return { from, to };
@@ -217,6 +235,14 @@ export async function healPool(actor, type, amount, { reason = "" } = {}) {
 export async function spendFocus(actor, amount, { reason = "", extra = 0 } = {}) {
   const spend = Math.max(0, toInt(amount));
   if (!spend) return true;
+  if (isRankX(actor)) {
+    // Rank X: Foco ilimitado; falível, gasta no máximo 100 por rodada (o Foco não baixa).
+    if (!isInfinite(actor) && spend > RANK_X.focusPerRound) {
+      ui.notifications.warn(format("MARVEL_MULTIVERSE.Vitals.focusLimit", { amount: spend, limit: RANK_X.focusPerRound, current: "∞" }));
+      return false;
+    }
+    return true;
+  }
   const surcharge = Math.max(0, toInt(extra));
   const total = spend + surcharge;
   const rank = actor.system.attributes.rank.value;

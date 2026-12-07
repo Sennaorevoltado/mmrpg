@@ -284,8 +284,18 @@ test("pré-requisitos contam o que está no rascunho; o poder 2 só vale com o 1
 
   draft = L.togglePick(draft, "powers", "p2");
   assert.equal(L.canFinish(state, w, draft), true);
+  assert.equal(L.previewReport(state, w, draft).powers.used, 2);
   draft = L.togglePick(draft, "powers", "p1");
-  assert.equal(L.canFinish(state, w, draft), false, "tirar o 1 deixa o 2 sem pré-requisito");
+  // Sem o 1 na lista, o 2 traz o 1 (como nas fichas do livro) e continua gastando as duas escolhas.
+  assert.equal(L.previewReport(state, w, draft).powers.used, 2, "o nível 1 implícito também gasta escolha");
+  assert.equal(L.canFinish(state, w, draft), true);
+});
+
+test("quem já tem o nível maior de um poder numerado vê os de baixo como já tidos", () => {
+  const state = { ...emptyState(), powers: [{ name: "Super-Força 2", system: { powerSet: "Super-Strength" }, granted: false }] };
+  const rows = Object.fromEntries(L.powerRows(state, world(), L.newDraft(state)).map((r) => [r.id, r]));
+  assert.equal(rows.p1.status, "have");
+  assert.equal(rows.p2.status, "have");
 });
 
 test("poder de Rank mais alto só abre quando o Rank de destino chega lá", () => {
@@ -297,14 +307,21 @@ test("poder de Rank mais alto só abre quando o Rank de destino chega lá", () =
   assert.equal(status(L.setTargetRank(state, draft, 3)), "ok");
 });
 
-test("poderes que a origem concede aparecem como já tidos e não gastam escolha", () => {
+test("poderes que a origem lista aparecem como já tidos e gastam escolha (Livro Básico, p. 51); traços não", () => {
   const state = emptyState();
   const w = world();
   const draft = pickBackground(state, w, L.newDraft(state), "origin", "o1");
   const rows = Object.fromEntries(L.powerRows(state, w, draft).map((r) => [r.id, r]));
   assert.equal(rows.p3.status, "have", "Voo 1 vem da origem");
-  assert.equal(L.remaining(L.previewReport(state, w, draft)).powers, 4, "e não gasta as 4 escolhas");
-  assert.equal(L.remaining(L.previewReport(state, w, draft)).traits, 1, "o traço da origem também é de graça");
+  assert.equal(L.remaining(L.previewReport(state, w, draft)).powers, 3, "\"the powers listed here do not come for free\": gasta 1 das 4");
+  assert.equal(L.remaining(L.previewReport(state, w, draft)).traits, 1, "o traço da origem é de graça");
+});
+
+test("poder que a ocupação concede não gasta escolha", () => {
+  const state = emptyState();
+  const w = world({ occupations: [{ id: "c9", name: "Piloto", system: { powers: ["Voo 1"] } }] });
+  const draft = pickBackground(state, w, L.newDraft(state), "occupation", "c9");
+  assert.equal(L.remaining(L.previewReport(state, w, draft)).powers, 4);
 });
 
 test("tags da origem e da ocupação liberam pré-requisitos de tag", () => {

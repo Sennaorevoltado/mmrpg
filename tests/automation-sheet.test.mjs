@@ -448,15 +448,24 @@ test("relatório de construção da ficha: pontos, cotas e problemas em portugu�
     { name: "Mighty 3", type: "power", system: { powerSet: "Super-Strength", minRank: 4, prereqPowers: ["Mighty 2"] } },
   ]);
   const report = data.buildSummary(actor);
-  assert.equal(report.points.allowed, 15);
+  // 18 pontos gastos no Rank 3 (15): os 3 a mais saem das escolhas de poder que sobram, como no Construtor.
   assert.equal(report.points.spent, 7 + 5 + 2 + 1 + 1 + 2);
+  assert.equal(report.points.allowed, 18);
+  assert.equal(report.points.fromPicks, 3);
   const texts = report.messages.map((m) => m.text);
-  assert.ok(texts.some((t) => /passam 3 ponto/.test(t)), texts.join(" | "));
+  assert.ok(!texts.some((t) => /passam .* ponto/.test(t)), texts.join(" | "));
   assert.ok(texts.some((t) => /Melee está em 7.*teto 6/.test(t)));
   assert.ok(texts.some((t) => /Mighty 3: falta Rank 4/.test(t)));
-  assert.ok(texts.some((t) => /Mighty 3: falta o poder Mighty 2/.test(t)));
+  assert.ok(!texts.some((t) => /falta o poder Mighty 2/.test(t)), "Mighty 3 já traz o Mighty 2");
+  assert.equal(report.powers.used, 3, "Mighty 3 vale três escolhas (1, 2 e 3)");
   assert.equal(report.ok, false);
-  assert.ok(report.points.left < 0, "os pontos passam do limite");
+
+  // Sem escolhas de poder que sobrem, o que passa fica como erro.
+  const greedy = hero({ abilities: { mle: { value: 6 }, agl: { value: 6 }, res: { value: 6 }, vig: { value: 6 }, ego: { value: 6 }, log: { value: 6 } } }, []);
+  const over = data.buildSummary(greedy);
+  assert.equal(over.points.fromPicks, 12, "as 12 escolhas do Rank 3 viraram pontos");
+  assert.ok(over.points.left < 0, "e ainda passa");
+  assert.ok(over.messages.some((m) => /passam \d+ ponto/.test(m.text)));
 });
 
 test("a construção confere os atributos escolhidos, não os que uma forma ligada mudou", async () => {
@@ -561,7 +570,7 @@ test("aba Condições: o botão liga e desliga a condição", async () => {
   assert.ok(!actor.statuses.has("stunned"));
 });
 
-test("construção: adicionar uma origem do mundo concede traços, tags e poderes sem gastar cotas", async () => {
+test("construção: adicionar uma origem do mundo concede traços e tags de graça; o poder dela gasta escolha", async () => {
   reset();
   await Item.create({ name: "Weird Science", type: "trait" });
   await Item.create({ name: "Heroic", type: "tag" });
@@ -582,7 +591,21 @@ test("construção: adicionar uma origem do mundo concede traços, tags e podere
 
   const report = data.buildSummary(actor);
   assert.equal(report.traits.used, 0, "traços da origem não gastam escolha");
-  assert.equal(report.powers.used, 0, "poder da origem não gasta escolha");
+  assert.equal(report.powers.used, 1, "poder da origem gasta escolha (Livro Básico, p. 51)");
+});
+
+test("construção: ficha importada sem marcas de concessão reconhece os traços da origem e da ocupação pelo nome", async () => {
+  reset();
+  const actor = hero({ attributes: { rank: { value: 4 } } }, [
+    { name: "Symbiote: Venom", type: "origin", system: { traits: [{ name: "Anathema" }, { name: "Berserker" }, { name: "Symbiotic Spider Blinder" }], powers: [{ name: "Wallcrawling" }] } },
+    { name: "Military", type: "occupation", system: { traits: [{ name: "Battle Ready" }, { name: "Connections: Military" }, { name: "Situational Awareness" }] } },
+    ...["Anathema: Extreme Heat/ Extreme Sonics", "Battle Ready", "Beguiling", "Berserker", "Combat Expert", "Connections: Military", "Determination", "Fearless", "Situational Awareness", "Symbiotic Spider-Blinder"].map((name) => ({ name, type: "trait" })),
+    { name: "Wallcrawling", type: "power", system: { powerSet: "Spider-Powers" } },
+  ]);
+  const report = data.buildSummary(actor);
+  assert.equal(report.traits.used, 4, "Agent Anti-Venom: 10 traços, 6 da origem e da ocupação, 4 do Rank");
+  assert.ok(!report.problems.some((p) => p.code === "traitsOver"));
+  assert.equal(report.powers.used, 1, "o poder da origem gasta escolha");
 });
 
 test("adicionar um poder do mundo cria o poder na ficha", async () => {
@@ -750,4 +773,29 @@ test("o personagem de teste do repositório importa e fecha as contas da constru
 
   // O livro mesmo (descrições) não vai no arquivo de teste.
   assert.ok(target.items.contents.every((i) => !i.system.description || i.system.description.length < 60));
+});
+
+test("construção: concessão específica não cobre outro tipo do mesmo traço", () => {
+  const key = data.grantKey("Anathema: Extreme Heat/ Extreme Sonics (nota)");
+  assert.deepEqual(key, { full: "anathemaextremeheatextremesonics", base: "anathema", specific: true });
+  const actor = hero({}, [
+    { name: "Military", type: "occupation", system: { traits: [{ name: "Connections: Military" }] } },
+    { name: "Connections: Police", type: "trait" },
+    { name: "Connections: Military", type: "trait" },
+  ]);
+  assert.equal(data.buildSummary(actor).traits.used, 1, "a de Police gasta escolha; a de Military vem da ocupação");
+});
+
+test("construção: poder de item icônico ou de nave (marca de concessão) não gasta escolha; Tech Reliance vem com o item", () => {
+  reset();
+  const actor = hero({ attributes: { rank: { value: 3 } } }, [
+    { name: "Iconic Item: Widow's Bite", type: "power", system: { powerSet: "Basic" } },
+    { name: "Mighty 3", type: "power", system: { powerSet: "Basic" }, flags: { mmrpg: { granted: "iconic" } } },
+    { name: "Blink", type: "power", system: { powerSet: "Teleportation" }, flags: { mmrpg: { granted: "item" } } },
+    { name: "Tech Reliance", type: "trait" },
+    { name: "Fearless", type: "trait" },
+  ]);
+  const report = data.buildSummary(actor);
+  assert.equal(report.powers.used, 1, "só o Iconic Item conta");
+  assert.equal(report.traits.used, 1, "Tech Reliance vem com o item icônico");
 });

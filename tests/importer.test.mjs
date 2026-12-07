@@ -513,6 +513,29 @@ test("arquivo com personagens: só personagens também vale, e cada personagem e
   assert.throws(() => parseContent(JSON.stringify({ format: CONTENT_FORMAT, actors: [] })), (err) => err.i18n === "MARVEL_MULTIVERSE.Import.Empty");
 });
 
+test("arquivo com personagens: dos itens, só a marca de concessão passa (e só um nome simples)", () => {
+  const { actors } = parseContent(
+    JSON.stringify({
+      format: CONTENT_FORMAT,
+      version: 3,
+      actors: [
+        {
+          type: "character",
+          name: "Cable",
+          items: [
+            { type: "power", name: "Blink", flags: { mmrpg: { granted: "item" }, outro: { x: 1 } } },
+            { type: "power", name: "Teleport 2", flags: { mmrpg: { granted: "<script>" } } },
+            { type: "power", name: "Mighty 1" },
+          ],
+        },
+      ],
+    })
+  );
+  assert.deepEqual(actors[0].items[0].flags, { mmrpg: { granted: "item" } });
+  assert.equal(actors[0].items[1].flags, undefined);
+  assert.equal(actors[0].items[2].flags, undefined);
+});
+
 test("importar fichas prontas: vão para o compêndio Fichas prontas (pasta MMRPG Content), com as pastas coloridas do livro, itens copiados do mundo e sem duplicar", async () => {
   resetActors();
   const make = async (type, name, system) => Item.create({ type, name, system });

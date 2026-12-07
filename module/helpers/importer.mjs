@@ -100,11 +100,14 @@ export function parseContent(text) {
     const own = [];
     for (const it of Array.isArray(entry.items) ? entry.items : []) {
       if (!it || typeof it.name !== "string" || !it.name.trim() || !ITEM_TYPES.includes(it.type)) continue;
+      // Das marcas do arquivo, só a de concessão (de onde o item veio: "origin", "occupation", "iconic", "item").
+      const granted = it.flags?.mmrpg?.granted;
       own.push({
         type: it.type,
         name: it.name.trim(),
         from: typeof it.from === "string" ? it.from.trim() : "",
         system: it.system && typeof it.system === "object" && !Array.isArray(it.system) ? it.system : {},
+        ...(typeof granted === "string" && /^[a-z]{1,20}$/.test(granted) ? { flags: { mmrpg: { granted } } } : {}),
       });
     }
     actors.push({
@@ -226,7 +229,7 @@ function itemCopy(doc) {
  * Os itens de um personagem do arquivo: cada um copiado do item do mundo com o mesmo tipo e nome (ou, para um nome
  * com nota, como "Connections: Espionage", do item base indicado em `from`), com as descrições e regras que o mundo
  * tem; o que o mundo não tem vira um item só com o nome.
- * @param {Array<{type: string, name: string, from?: string, system?: object}>} list
+ * @param {Array<{type: string, name: string, from?: string, system?: object, flags?: object}>} list
  * @param {Map<string, object>} index   `tipo\u0000nome em minúsculas` → item do mundo
  * @returns {{data: object[], missing: string[]}}
  */
@@ -239,10 +242,12 @@ export function actorItems(list, index) {
       const copy = itemCopy(found);
       copy.name = entry.name;
       copy.system = foundry.utils.mergeObject(copy.system ?? {}, entry.system ?? {}, { inplace: false });
+      // Marcas do arquivo (por exemplo, `mmrpg.granted: "iconic"` nos poderes que um item icônico dá).
+      if (entry.flags) copy.flags = foundry.utils.mergeObject(copy.flags ?? {}, entry.flags, { inplace: false });
       data.push(copy);
     } else {
       missing.push(`${entry.type}: ${entry.name}`);
-      data.push({ type: entry.type, name: entry.name, img: contentIcon({ type: entry.type, name: entry.name, system: entry.system }), system: entry.system ?? {} });
+      data.push({ type: entry.type, name: entry.name, img: contentIcon({ type: entry.type, name: entry.name, system: entry.system }), system: entry.system ?? {}, ...(entry.flags ? { flags: entry.flags } : {}) });
     }
   }
   return { data, missing };

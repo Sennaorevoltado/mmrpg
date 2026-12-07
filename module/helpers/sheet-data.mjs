@@ -12,6 +12,7 @@ import {
   focusSurcharge,
   poolState,
   powerFocusCost,
+  settledSwaps,
   toInt,
   turnEndDamage,
   weaponMultiplier,
@@ -20,13 +21,88 @@ import { boostRule, boostSummary, focusBoost, focusRange } from "./focus-boost.m
 import { isRankX } from "./rank-x.mjs";
 import { hasWeird } from "./karma.mjs";
 import { itemImage } from "./item-icons.mjs";
+import { grantedNames } from "./levelup.mjs";
 
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
 
-/** O item veio de uma origem, ocupação ou forma (não gasta escolha de poder nem de traço)? */
+/** O item veio de uma origem, ocupação ou forma (tem a marca de concessão)? */
 export function isGranted(item) {
   return !!(item.getFlag?.("mmrpg", "grantedBy") || item.getFlag?.("mmrpg", "granted"));
+}
+
+/**
+ * Chaves para comparar o nome de um item com o que uma origem ou ocupação concede, sem a nota entre parênteses e só com
+ * letras e números ("Symbiotic Spider-Blinder" e "Symbiotic Spider Blinder" batem): `full` é o nome inteiro e `base`, o que
+ * vem antes de ":" ("Anathema: Extreme Heat" tem a base "anathema"). `specific`: o nome tem a parte depois de ":".
+ * @param {string} name
+ * @returns {{full: string, base: string, specific: boolean}}
+ */
+export function grantKey(name) {
+  const text = String(name ?? "").replace(/\s*\(.*\)\s*$/, "").trim();
+  const key = (part) => {
+    const plainKey = part.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return plainKey.replace(/[^a-z0-9]/g, "") || plainKey.trim();
+  };
+  const colon = text.indexOf(":");
+  return { full: key(text), base: key(colon >= 0 ? text.slice(0, colon) : text), specific: colon >= 0 };
+}
+
+/**
+ * Quem não gasta escolha na construção, item por item (a função lembra o que já usou de cada concessão).
+ *  - Poder: o que veio de forma, de uma ocupação ou de um item (marca `granted` "iconic" ou "item": os poderes que um item
+ *    icônico, uma nave ou um traje dá). O que a origem lista gasta escolha de poder (Livro Básico, p. 51:
+ *    "the powers listed here do not come for free").
+ *  - Traço: o que veio de forma, de origem ou de ocupação. As fichas importadas não trazem a marca de concessão: nelas,
+ *    um traço com o nome de um traço que uma origem ou ocupação da ficha concede não gasta escolha (uma vez por concessão).
+ * @param {Item[]} items   Os itens da ficha
+ * @returns {(item: Item) => boolean}
+ */
+export function grantChecker(items = []) {
+  /** As concessões ainda não usadas: `{ type, full, base, specific }`. */
+  const left = [];
+  for (const item of items) {
+    if (item.type !== "origin" && item.type !== "occupation") continue;
+    const grants = grantedNames({ system: plain(item) });
+    for (const name of grants.traits) left.push({ type: "trait", ...grantKey(name) });
+    if (item.type === "occupation") for (const name of grants.powers) left.push({ type: "power", ...grantKey(name) });
+  }
+  // Item icônico (Expansão Avengers): o traço de dependência dele (Tech Reliance ou Magic Item Reliance) vem de graça. Nas fichas
+  // importadas, o item é o poder "Iconic Item: X" (ou "Iconic Weapon: X").
+  if (items.some((i) => i.type === "power" && /^\s*iconic (item|weapon)\s*:/i.test(i.name))) {
+    for (const name of ["Tech Reliance", "Magic Item Reliance"]) left.push({ type: "trait", ...grantKey(name) });
+  }
+  // O nome inteiro bate primeiro ("Connections: Military" com "Connections: Military"); a base só vale quando a concessão é
+  // genérica ("Anathema" cobre "Anathema: Extreme Heat", mas "Connections: Military" não cobre "Connections: Police").
+  const take = (item) => {
+    const key = grantKey(item.name);
+    let index = left.findIndex((g) => g.type === item.type && g.full === key.full);
+    if (index < 0) index = left.findIndex((g) => g.type === item.type && !g.specific && g.base === key.base);
+    if (index < 0) return false;
+    left.splice(index, 1);
+    return true;
+  };
+  return (item) => {
+    if (item.getFlag?.("mmrpg", "grantedBy")) return true;
+    const flag = item.getFlag?.("mmrpg", "granted");
+    const matched = take(item);
+    // Poder com marca de concessão que não seja da origem (ocupação, item icônico, nave...) não gasta escolha.
+    if (item.type === "power") return (!!flag && flag !== "origin") || (!flag && matched);
+    return !!flag || matched;
+  };
+}
+
+/** Poderes e traços da ficha como `buildReport` os lê (`{ name, system?, granted, background? }`). */
+export function buildItems(items = []) {
+  const granted = grantChecker(items);
+  // Poderes da lista da origem (com a marca, ou pelo nome nas fichas importadas): gastam escolha, mas não conferem pré-requisito.
+  const fromOrigin = new Set();
+  for (const item of items) if (item.type === "origin") for (const name of grantedNames({ system: plain(item) }).powers) fromOrigin.add(grantKey(name).full);
+  const background = (item) => item.getFlag?.("mmrpg", "granted") === "origin" || fromOrigin.has(grantKey(item.name).full);
+  return {
+    powers: items.filter((i) => i.type === "power").map((i) => ({ name: i.name, system: plain(i), granted: granted(i), background: background(i) })),
+    traits: items.filter((i) => i.type === "trait").map((i) => ({ name: i.name, granted: granted(i) })),
+  };
 }
 
 /** Os dados de origem de um item (cópia simples, com as listas como listas de verdade). */
@@ -71,11 +147,10 @@ export function buildSummary(actor) {
   const src = actor.system._source ?? actor._source?.system;
   if (src?.abilities) for (const key of Object.keys(abilities)) if (src.abilities[key]) abilities[key] = toInt(src.abilities[key].value);
 
-  const report = buildReport({
+  const input = {
     rank: toInt(src?.attributes?.rank?.value ?? system.attributes.rank.value),
     abilities,
-    powers: items.filter((i) => i.type === "power").map((i) => ({ name: i.name, system: plain(i), granted: isGranted(i) })),
-    traits: items.filter((i) => i.type === "trait").map((i) => ({ name: i.name, granted: isGranted(i) })),
+    ...buildItems(items),
     tags: items.filter((i) => i.type === "tag").map((i) => i.name),
     origins: items.filter((i) => i.type === "origin").map((i) => i.name),
     occupations: items.filter((i) => i.type === "occupation").map((i) => i.name),
@@ -83,7 +158,9 @@ export function buildSummary(actor) {
     powerTraitSwaps: system.powerTraitSwaps,
     powerPointSwaps: system.powerPointSwaps,
     extraPoints: system.extraPoints,
-  });
+  };
+  // Ponto de atributo ou traço além da cota é pago com escolha de poder, como no Construtor (as fichas do livro fazem isso).
+  const report = buildReport({ ...input, ...settledSwaps(input) });
 
   const messages = report.problems.map((p) => ({
     level: p.level,

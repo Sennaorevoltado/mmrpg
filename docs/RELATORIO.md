@@ -589,3 +589,123 @@ Pedido: verificar todas as fichas, procurar os erros e corrigir.
 - Escalada com Speed Run.
 
 **1.19.1**: o mesmo código da 1.19.0. A release `v1.19.0` foi criada antes de o código da 1.19.0 entrar na `main` e saiu com o código da 1.18.0. A 1.19.1 republica a versão certa, e quem instalou aquela release vê esta como atualização.
+
+## 31. 1.19.2: Conferência das fichas prontas, Battle Ready e regras de construção
+
+O vídeo da 1.19.1 mostrou o Construtor e a Conferência no Captain America (Sam Wilson) e no Agent Anti-Venom. Eram seis problemas:
+
+1. **Traços demais em quase toda ficha pronta.** A Conferência dizia "Traços escolhidos: 10; o limite é 4" no Anti-Venom, e o mesmo aviso aparecia em 484 das 485 fichas. A ficha importada não traz a marca de concessão, então os traços da origem e da ocupação contavam como escolhidos. Agora, sem a marca, o traço que tem o nome de um traço concedido por uma origem ou ocupação da própria ficha não gasta escolha (`grantChecker` em `sheet-data.mjs`). A comparação ignora a nota, o que vem depois de ":" e a pontuação: "Anathema: Extreme Heat" bate com "Anathema", e "Symbiotic Spider-Blinder" com "Symbiotic Spider Blinder". Cada concessão cobre um item só.
+2. **Foco 90 no Construtor e 120 na ficha.** Battle Ready dá +30 de Foco ("Add +30 Focus", Livro Básico, cap. 6), e o sistema não somava. As 103 fichas do livro com o traço têm Foco = Vigilância x 30 + 30. Agora `traitFocusBonus` em `rules.mjs` entra:
+   - no cálculo automático;
+   - no Foco inicial de personagem novo;
+   - no resumo do Construtor.
+
+   O resumo parte do máximo que a ficha tem quando o cálculo automático está desligado (`poolPreview`). Concluir o Construtor com Saúde ou Foco cheios mantém a reserva cheia.
+3. **A Conferência abria o Construtor em "Rank 4 → 5".** O Rank sugerido sobe quando a construção está completa, e isso valia também para a Conferência. Agora a Conferência abre no Rank atual, a não ser que haja um rascunho guardado. O botão **Subir de Rank** continua sugerindo o próximo.
+4. **Rascunho guardado sem mudança nenhuma.** O Rank sugerido contava como mudança: abrir e fechar a janela guardava um rascunho, e o Construtor avisava "Rascunho guardado" e depois "Rascunho retomado". Agora `hasUserChanges` ignora o Rank que o próprio Construtor sugeriu.
+5. **Poderes da origem de graça.** O Livro Básico, p. 51, diz: "Note that the powers listed here do not come for free. When creating a character, these powers must be picked first." O sistema contava esses poderes como concedidos, e o Vampire do livro ficava com 0 de 8 escolhas de poder. Agora eles entram sozinhos e gastam escolha de poder. Traços e tags da origem e da ocupação continuam de graça, e poderes que uma ocupação ou uma forma concede também.
+6. **Poderes numerados.** O livro diz que um número maior substitui os de baixo e que, para pegá-lo, é preciso ter pegado os anteriores. Por isso as fichas do livro listam só o nível mais alto. O sistema fazia duas coisas erradas:
+   - acusava "Shield 3: falta Shield 2" e "Flight 2: falta Flight 1";
+   - contava Mighty 3 como uma escolha só.
+
+   Agora um nível maior cumpre o pré-requisito do menor (`impliedPowerNames`) e cada nível gasta uma escolha (`impliedLevelPicks`). A nota entre parênteses também deixou de atrapalhar: "Elemental Protection 2 (20 points to shatter)" cumpre "Elemental Protection 1".
+
+Ao conferir as 485 fichas, mais três coisas apareceram:
+
+- **Bônus temático com poder de dois conjuntos.** Crushing Grip é de Martial Arts e Super-Strength, e o sistema contava só o primeiro. O Brawn do livro usa Super-Strength e Tactics, mas o sistema via quatro conjuntos. Agora vale o menor número de conjuntos que cobre os poderes. Isso vale também para a regra de Special Training, que aceita o poder se algum dos conjuntos dele for permitido.
+- **Poderes exclusivos de item icônico.** Reduced Focus, Stackable, Uru, Swingline e os outros 30 poderes do conjunto "Itens Icônicos" são propriedades do item, que o dono paga com o Valor de Poder. Eles não contam mais como escolhas do personagem nem como conjunto (`isIconicOnlyPower`). O Captain America (Sam Wilson) tinha 20 escolhas usadas de 17; agora tem 18 de 18, como na p. 181 do Cataclysm of Kang.
+- **Escolha de poder que vira ponto ou traço.** O Construtor já pagava, com as escolhas de poder que sobram, os pontos de atributo além do orçamento e os traços além da cota. A Conferência da ficha não pagava. Exemplo: o Spider-Man tem 22 pontos no Rank 4 e usa 17 das 19 escolhas, ou seja, troca 2 escolhas por pontos. Agora a ficha faz a mesma conta (`settledSwaps` em `rules.mjs`, usada pelos dois).
+- **Fichas prontas**: as 101 fichas com Battle Ready cujos números agora batem com o cálculo automático passaram para o automático. Os números não mudam: a comparação das 491 fichas antes e depois não achou diferença em Saúde, Foco, Karma, Iniciativa, Defesas, velocidades ou tamanho. A diferença é que Saúde e Foco passam a acompanhar os atributos no Construtor.
+
+### Conferência de todas as fichas
+
+Depois dessas correções, a conferência das 485 fichas (as 14 de Rank X não têm números) mostrou mais regras do livro que faltavam e erros de leitura das fichas. Cada aviso restante foi comparado com a página do livro.
+
+**Regras novas no sistema:**
+
+- **Surprising Power.** O traço "can ignore rank and origin requirements" do poder que escolhe (Livro Básico, cap. 6); os poderes de pré-requisito continuam valendo. O sistema lê o poder no texto do traço:
+  - "Surprising Power (Elemental Barrage)";
+  - "Surprising Power (2): Elemental Barrage, Supernova";
+  - "Surprising Power (2): Brilliance 3 and 4".
+
+  Cardiac, Electro, Speed Demon, Trapster, Zsaji, Magma e outros usam o traço para ter poderes acima do Rank. Ele também libera o poder na regra de Special Training (Echo e Red Wolf).
+- **Traço tomado duas vezes.** "Extraordinary Origin (2)" e "Extra Occupation (2)" valem duas cópias, para as vagas de origem e ocupação e para a cota de traços (Captain America (Bucky Barnes), Forge, Builder, Spider-Woman e outros).
+- **Item icônico nas fichas prontas.** Três mudanças:
+  - Os poderes que o quadro do item icônico dá (o Mighty 4 do Mjolnir, o Sturdy 2 do capacete do Kid Juggernaut) chegam com a marca `mmrpg.granted: "iconic"`. Eles não gastam escolha: o dono paga o item.
+  - O Tech Reliance ou Magic Item Reliance de quem tem um "Iconic Item" vem de graça, como já valia para o tipo Item icônico.
+  - A regra de Special Training não acusa o poder "Iconic Item".
+- **Poder dado por uma nave ou um traje.** Os de Teleportation do Cable vêm da Graymalkin II ("As long as he remains in contact with his ship"). Esses poderes chegam com `mmrpg.granted: "item"` e também não gastam escolha. O importador passa adiante só essa marca.
+- **Pré-requisitos dos poderes dados.** Poderes que vieram de forma, item ou ocupação, ou da lista da origem, não conferem pré-requisito, como no Construtor.
+
+**Fichas corrigidas** (conferidas na página):
+
+- **Origem ou ocupação que a leitura perdeu:**
+  - Weapon X Wolverine (High Tech: Cybernetics e Mutant);
+  - Stormborn (Mutant e Mythic: Asgardian);
+  - Terrax (Alien e Weird Science: Power Cosmic);
+  - Thor of Higher Avalon (Law Enforcer).
+- **Poder que a leitura perdeu:** Suppressive Fire do H.E.R.B.I.E. (Security Unit).
+- **Nome:** Spider-Man (Miles Morales) (Earth-1048). A leitura dizia Earth-10438.
+- **Poderes e traços partidos ou cortados pela leitura:**
+  - a arma icônica do Cloak ("The Cloak (Can imprison...)"), que tinha virado dois poderes;
+  - as armas icônicas de Doctor Octopus, Queen Goblin, Silence, Crimson Surfer e Silver Surfer;
+  - as Signature Weapons de Corsair, Nikki, Spector, Victorious e Kraven the Hunter (Last Son of Kraven);
+  - Flight 1 e Elemental Ricochet "(adjacent)" dos Fenris Twins. Com isso, o Voo deles passou a 15, como no livro;
+  - "Sturdy 1 (rock and ash forms only)" da Volcana;
+  - "Unusual Size (Huge; reach 5)" da Madame Monstrosity;
+  - "Big (Reach 2)" em 18 fichas;
+  - "Tech Reliance" (Ghost-Spider e Queen Goblin);
+  - os Surprising Power da Magma, com a hifenização do PDF;
+  - palavras partidas no fim da linha ("All-Black", "Opti-Blaster").
+- **Flight 2 das pranchas** do Crimson Surfer e do Silver Surfer ("Grants Flight 2"): passou a vir do item.
+
+Os números das fichas não mudaram, fora o Voo dos Fenris Twins. A comparação das 499 fichas com a 1.19.1 achou só essa diferença em Saúde, Foco, Karma, Iniciativa, Defesas, velocidades e tamanho.
+
+**Resultado nas 485 fichas com números**:
+
+| Conferência | 1.19.1 | 1.19.2 |
+|---|---|---|
+| Fichas sem nenhum aviso | 1 | 465 |
+| Traços acima da cota | 484 | 0 |
+| Pré-requisitos | 1059 | 13 (em 9 fichas) |
+| Pontos acima | 104 | 0 |
+| Poderes acima | 24 | 10 |
+| Origens ou ocupações acima | 10 | 2 |
+
+As 20 fichas que ainda têm aviso foram conferidas uma a uma. O aviso está na própria ficha do livro:
+
+- Rank abaixo do que o poder pede, sem Surprising Power (Colossus, Juggernaut, Thing e Ultron têm o traço para o Sturdy 4 e passam):
+  - Bulldozer (Wrecking Crew) com Sturdy 3;
+  - Nova (Rich Rider) com Sturdy 4;
+  - Frog-Man com Jump 1;
+  - Lockheed com Flight 2;
+  - Bruce Banner com Brilliance 2 e Uncanny 2.
+- Poder sem o seu pré-requisito:
+  - Devil Dinosaur com Quick Toss sem Mighty;
+  - Scarlet Witch com Boost Powers sem Bump Power;
+  - Enchantress com Hex Bolt e Jinx sem a tag Chaotic;
+  - Spider-Man (Miles Morales) (Earth-1048) com Webtrapping sem Webgrabbing.
+- Duas origens sem Extraordinary Origin: Black Priestess e The Stepford Cuckoos.
+- Uma ou duas escolhas a mais:
+  - Clea, Doctor Doom, Sub-Mariner (Namor) e Vampire;
+  - Ghost-Spider (Spider-Verse), Symbiote (Unbonded), Tony Stark, Bruce Banner, Valeria Richards e May Parker.
+
+Antes, só 102 fichas fechavam as escolhas de poder exatas. Agora são 412, sem contar as que usam menos do que podem.
+
+**Testes**: 1043 passando e 1 pulado. Novos:
+
+- poder numerado: pré-requisito e custo por nível (Colossus fecha 16/16);
+- poder exclusivo de item icônico de graça (Captain America (Sam Wilson) fecha 18/18);
+- bônus temático com poder de dois conjuntos (Brawn);
+- poder da origem gastando escolha;
+- poder de ocupação de graça;
+- ficha importada sem marcas (Anti-Venom: 4 de 4 traços);
+- Battle Ready no cálculo automático e no resumo do Construtor;
+- Foco cheio depois de concluir;
+- a Conferência no Rank atual;
+- o Rank sugerido não guardar rascunho;
+- a ficha pagar pontos com escolhas de poder;
+- Surprising Power (Rank, origem e Special Training);
+- traço "(2)";
+- marca de concessão no importador e na conta;
+- Tech Reliance com item icônico.

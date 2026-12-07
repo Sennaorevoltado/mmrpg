@@ -38,6 +38,10 @@ export async function applyDraft(actor, state, world, draft, { addItem } = {}) {
   const changes = draftChanges(state, world, draft);
   if (!hasChanges(changes)) return { applied: false, failed: [], changes };
 
+  // Saúde e Foco cheios continuam cheios depois da construção (Battle Ready, por exemplo, sobe o Foco máximo em 30).
+  const pools = ["health", "focus"];
+  const wasFull = Object.fromEntries(pools.map((key) => [key, !!actor.system?.autoResources && Number(actor.system?.[key]?.value) >= Number(actor.system?.[key]?.max)]));
+
   // Dados e atributos primeiro: os pré-requisitos de Rank e o cálculo automático já enxergam o novo valor.
   const updates = actorUpdates(state, draft);
   if (Object.keys(updates).length) await actor.update(updates);
@@ -52,6 +56,13 @@ export async function applyDraft(actor, state, world, draft, { addItem } = {}) {
       failed.push(id);
     }
   }
+
+  const refill = {};
+  for (const key of pools) {
+    const pool = actor.system?.[key];
+    if (wasFull[key] && pool && Number(pool.value) < Number(pool.max)) refill[`system.${key}.value`] = Number(pool.max);
+  }
+  if (Object.keys(refill).length) await actor.update(refill);
 
   await actor.logHistory?.({ type: "build", text: format("MARVEL_MULTIVERSE.History.build", { text: changesText(changes) }) });
   return { applied: true, failed, changes };

@@ -1,5 +1,7 @@
 import { askRollOptions } from "../helpers/roll-dialog.mjs";
-import { payPowerCost } from "../helpers/vitals.mjs";
+import { healPool, payPowerFocus } from "../helpers/vitals.mjs";
+import { applyAngerEffect, boostResult, boostSummary, focusBoost } from "../helpers/focus-boost.mjs";
+import { toInt } from "../helpers/rules.mjs";
 import { ruleUpdatesFor } from "../helpers/rule-updates.mjs";
 import { analyzeIconic, parseIconicDescription, referencedItem, relianceFromText, stripIconicLabels } from "../helpers/iconic.mjs";
 import { defaultIconFor, defaultIconForItem, folderNamesOf, isSystemIcon, isUnsetImage } from "../helpers/item-icons.mjs";
@@ -126,7 +128,7 @@ export class MarvelMultiverseItem extends Item {
    * @param {boolean} [options.ask]   Pergunta antes o bônus situacional e a NA (Shift + clique)
    * @returns {Promise<MarvelMultiverseRoll|void>}
    */
-  async roll({ ask = false } = {}) {
+  async roll({ ask = false, focus } = {}) {
     const actor = this.actor;
     if (!actor) return;
 
@@ -143,8 +145,15 @@ export class MarvelMultiverseItem extends Item {
       if (chosen) rollOptions = chosen;
     }
 
-    // Poder com custo de Foco: gasta o Foco antes (confere o limite de 5 x Rank por vez).
-    if (this.type === "power" && !(await payPowerCost(actor, this))) return;
+    // Poder com custo de Foco: gasta o Foco antes (confere o limite de 5 x Rank por vez). No poder em que mais
+    // Foco melhora o resultado, o valor vem da aba Ataques (ou é perguntado).
+    let spent = 0;
+    if (this.type === "power") {
+      spent = await payPowerFocus(actor, this, { amount: focus });
+      if (spent === false) return;
+    }
+    const boost = this.type === "power" ? focusBoost(this) : null;
+    const boosted = boost && spent ? boostResult(boost, spent) : null;
 
     const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
     const speaker = ChatMessage.getSpeaker({ actor });
@@ -155,6 +164,11 @@ export class MarvelMultiverseItem extends Item {
     for (const field of ["action", "trigger", "duration", "range", "cost"]) {
       const value = this.system[field];
       if (value) info.push(`<li><b>${esc(game.i18n.localize(`MARVEL_MULTIVERSE.Item.Field.${field}`))}:</b> ${esc(value)}</li>`);
+    }
+    if (boosted) {
+      info.push(
+        `<li class="mm-focus-boost"><b>${esc(game.i18n.localize("MARVEL_MULTIVERSE.FocusBoost.spent"))}:</b> ${spent} &middot; ${esc(boostSummary(boost, spent))}</li>`
+      );
     }
     // Regra que uma expansão mudou neste poder (o texto do poder, vindo do conteúdo, ainda diz a regra antiga).
     const updates = ruleUpdatesFor(this)
@@ -183,6 +197,10 @@ export class MarvelMultiverseItem extends Item {
       content: body || `<p>${esc(this.name)}</p>`,
     });
 
+    // O que o Foco extra faz fora do dano: cura a si mesmo (Do This All Day) ou fica como efeito (Anger).
+    if (boosted?.heal && boost.kind === "selfHeal") await healPool(actor, boosted.pool, boosted.heal, { reason: this.name });
+    if (boosted && boost.kind === "anger") await applyAngerEffect(actor, this, spent, boosted);
+
     // Rolagem de ataque.
     const abilityKey = this.system.ability;
     if (!abilityKey || !(abilityKey in config.abilities)) return;
@@ -191,11 +209,15 @@ export class MarvelMultiverseItem extends Item {
     // Um poder pode mandar o ataque contra a Defesa de outro atributo (Ego contra Agilidade, por exemplo).
     // A arma segue a regra de sempre: Defesa do mesmo atributo do ataque.
     const defense = this.type === "power" && this.system.attackTarget in config.abilities ? this.system.attackTarget : "";
+    // Foco extra num ataque: +1 no bônus de dano a cada 2 de Foco (o cartão de dano soma).
+    const damageBonus = boost?.kind === "damage" ? toInt(boosted?.damageBonus) : 0;
     const roll = await actor.rollAbility(abilityKey, {
       item: this,
       damageType,
       formula: this.system.formula,
       defense,
+      flavorExtra: damageBonus ? game.i18n.format("MARVEL_MULTIVERSE.FocusBoost.flavor", { focus: spent, bonus: damageBonus }) : "",
+      extraFlags: damageBonus ? { focusSpent: spent, damageBonus } : {},
       ...rollOptions,
     });
 

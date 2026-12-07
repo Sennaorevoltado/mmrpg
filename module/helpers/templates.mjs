@@ -2,6 +2,7 @@ import { loadTemplates } from "./compat.mjs";
 
 /** Caminhos dos templates parciais (pré-carregados para a ficha abrir mais rápido). */
 export const TEMPLATE_PATHS = [
+  "actor/parts/actor-attacks.hbs",
   "actor/parts/actor-biography.hbs",
   "actor/parts/actor-combat.hbs",
   "actor/parts/actor-conditions.hbs",

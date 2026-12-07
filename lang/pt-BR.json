@@ -477,7 +477,10 @@
       "calcFantastic": "Fantástico dobra o dano: {base} × 2 = {total}",
       "calcBlocked": "A Redução de Dano {reduction} deixa o multiplicador em {net}: o ataque não causa dano.",
       "apply": "Aplicar",
-      "noTarget": "Marque um alvo ou selecione um token para aplicar o dano."
+      "noTarget": "Marque um alvo ou selecione um token para aplicar o dano.",
+      "calcBonus": "Dado Marvel {die} × {net} + {ability} {score} + bônus {bonus} = {base}",
+      "calcReducedBonus": "Dado Marvel {die} × {net} (multiplicador {multiplier} − Redução de Dano {reduction}) + {ability} {score} + bônus {bonus} = {base}",
+      "calcBonusFrom": "Bônus de dano: {list}."
     },
     "Warn": {
       "noAbility": "Atributo desconhecido para esta rolagem.",
@@ -564,7 +567,8 @@
       "Max": "máx.",
       "HighConcept": "Conceito",
       "RankCap": "Teto de Rank",
-      "Iconic": "Itens icônicos"
+      "Iconic": "Itens icônicos",
+      "TabAttacks": "Ataques"
     },
     "Icons": {
       "Button": "Aplicar ícones padrão",
@@ -1885,6 +1889,52 @@
       "toolCreated": "Ficha de Rank X criada: {name}.",
       "toolList": "Rank X no mundo",
       "toolEmpty": "Nenhuma ficha de Rank X ainda."
+    },
+    "AttackTab": {
+      "colName": "Ataque",
+      "colRoll": "Teste",
+      "colDamage": "Dano",
+      "colFocus": "Foco",
+      "vs": "contra Def.",
+      "attack": "Atacar",
+      "use": "Usar",
+      "useHint": "Gasta o Foco escolhido e rola o ataque (Shift + clique pergunta o bônus e a NA).",
+      "rollHint": "Bônus do teste (d616 + atributo) e a Defesa do alvo que ele precisa vencer.",
+      "openItem": "Abrir o item",
+      "edgeHint": "O poder ataca com Vantagem (Edge): use o botão de Edge no cartão da rolagem.",
+      "focusLabel": "Foco gasto neste uso",
+      "focusPowers": "Outros poderes de Foco variável",
+      "hint": "Nos poderes de custo \"X ou mais de Foco\", escolha quanto Foco gastar: o campo vai do mínimo do poder até 5 × Rank, e a linha mostra na hora o dano ou o efeito. O botão gasta o Foco e rola; o cartão de dano já soma o bônus.",
+      "basic": {
+        "mle": "Golpe (desarmado)",
+        "agl": "Arremesso / à distância"
+      },
+      "basicType": "Ataque básico",
+      "standard": "Padrão",
+      "focusLine": "Foco: {value}/{max} · até {limit} por vez (5 × Rank).",
+      "focusRankX": "Rank X: Foco ilimitado (falível: até 100 por rodada)."
+    },
+    "FocusBoost": {
+      "spent": "Foco gasto",
+      "flavor": "Foco {focus}: +{bonus} no dano",
+      "bonusLabel": "{focus} de Foco gasto",
+      "effectLabel": "efeito na ficha",
+      "damage": "+{bonus} no dano",
+      "anger": "+{damage} no dano de Corpo a Corpo, −{logic} em Lógica",
+      "brace": "ignora {amount} de dano à Saúde",
+      "selfHeal": "recupera {amount} de Saúde",
+      "healHealth": "o alvo recupera {amount} de Saúde",
+      "healFocus": "o alvo recupera {amount} de Foco",
+      "angerEffect": "{name} ({focus} de Foco)",
+      "angerNote": "+{damage} no bônus de dano de Corpo a Corpo e −{logic} na Defesa de Lógica (já aplicados). Nos testes de Lógica, use −{logic}. Enquanto durar, não pode usar outros poderes que exijam concentração. Apague este efeito quando a raiva acabar.",
+      "rule": {
+        "damage": "+1 no bônus de dano a cada {per} de Foco gastos",
+        "anger": "A cada {per} de Foco: +{damage} no dano de Corpo a Corpo e −{logic} em Lógica",
+        "brace": "Ignora 1 de dano à Saúde a cada {per} de Foco",
+        "selfHeal": "Recupera {gain} de Saúde a cada {per} de Foco",
+        "healHealth": "O alvo recupera {gain} de Saúde a cada {per} de Foco",
+        "healFocus": "O alvo recupera {gain} de Foco a cada {per} de Foco"
+      }
     }
   },
   "TYPES": {

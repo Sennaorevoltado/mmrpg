@@ -1,0 +1,87 @@
+{{!-- Ataques (como a aba de ações de ataque do Demiplane): teste, dano, custo e o Foco extra de cada ataque --}}
+<div class="mm-attacks-tab">
+  <p class="mm-note mm-attack-focus-line"><i class="fas fa-brain"></i> {{attackTab.focusLine}}</p>
+  <div class="mm-styled-container">
+    <h3>{{localize "MARVEL_MULTIVERSE.Combat.Attacks"}}</h3>
+    <div class="mm-styled-container-body">
+      <ol class="mm-attack-list">
+        <li class="mm-attack-head" aria-hidden="true">
+          <span></span>
+          <span>{{localize "MARVEL_MULTIVERSE.AttackTab.colName"}}</span>
+          <span>{{localize "MARVEL_MULTIVERSE.AttackTab.colRoll"}}</span>
+          <span>{{localize "MARVEL_MULTIVERSE.AttackTab.colDamage"}}</span>
+          <span>{{localize "MARVEL_MULTIVERSE.AttackTab.colFocus"}}</span>
+          <span></span>
+        </li>
+        {{#each attackTab.attacks as |a|}}
+          <li class="mm-attack-row{{#if a.id}} item{{/if}}{{#if a.basic}} -basic{{/if}}" {{#if a.id}}data-item-id="{{a.id}}"{{/if}} {{#if a.basic}}data-basic="{{a.basic}}"{{/if}}>
+            <img class="mm-attack-img" src="{{a.img}}" alt=""/>
+            <div class="mm-attack-main">
+              {{#if a.id}}
+                <a class="mm-attack-name item-edit" data-tooltip="{{localize 'MARVEL_MULTIVERSE.AttackTab.openItem'}}">{{a.name}}</a>
+              {{else}}
+                <span class="mm-attack-name">{{a.name}}</span>
+              {{/if}}
+              <span class="mm-attack-meta">
+                {{a.typeLabel}}{{#if a.action}} · {{a.action}}{{/if}}{{#if a.range}} · {{a.range}}{{/if}}
+                {{#if a.edge}}<span class="mm-chip -edge" data-tooltip="{{localize 'MARVEL_MULTIVERSE.AttackTab.edgeHint'}}">{{localize "MARVEL_MULTIVERSE.edge"}}</span>{{/if}}
+                {{#if a.trouble}}<span class="mm-chip -trouble">{{localize "MARVEL_MULTIVERSE.trouble"}}</span>{{/if}}
+              </span>
+            </div>
+            <div class="mm-attack-roll" data-tooltip="{{localize 'MARVEL_MULTIVERSE.AttackTab.rollHint'}}">
+              <b>{{a.abilityValue}}</b>
+              <small>{{a.ability}}</small>
+              <small class="mm-attack-vs">{{localize "MARVEL_MULTIVERSE.AttackTab.vs"}} {{a.defense}}</small>
+            </div>
+            <div class="mm-attack-dmg">
+              <b class="mm-attack-damage" data-mult="{{a.mult}}" data-base="{{a.base}}">M × {{a.mult}} + {{a.base}}</b>
+              <small>{{a.damageType}}</small>
+            </div>
+            <div class="mm-attack-cost">
+              {{#if a.boost}}
+                <label class="mm-attack-focus-field" data-tooltip="{{a.boost.rule}}">
+                  <input type="number" class="mm-attack-focus" value="{{a.boost.value}}" min="{{a.boost.min}}" max="{{a.boost.max}}" step="1" aria-label="{{localize 'MARVEL_MULTIVERSE.AttackTab.focusLabel'}}"/>
+                  <small>{{a.boost.min}}–{{a.boost.max}}</small>
+                </label>
+                <small class="mm-attack-boost">{{a.boost.summary}}</small>
+              {{else if a.cost}}
+                <b>{{a.cost}}</b> <small>{{localize "MARVEL_MULTIVERSE.Resource.focus"}}</small>
+              {{else}}
+                <span class="mm-attack-free">—</span>
+              {{/if}}
+            </div>
+            <button type="button" class="mm-attack-use" data-tooltip="{{localize 'MARVEL_MULTIVERSE.AttackTab.useHint'}}"><i class="fas fa-dice-d20"></i> {{localize "MARVEL_MULTIVERSE.AttackTab.attack"}}</button>
+          </li>
+        {{/each}}
+      </ol>
+    </div>
+  </div>
+
+  {{#if attackTab.focusPowers.length}}
+    <div class="mm-styled-container">
+      <h3>{{localize "MARVEL_MULTIVERSE.AttackTab.focusPowers"}}</h3>
+      <div class="mm-styled-container-body">
+        <ol class="mm-attack-list -focus">
+          {{#each attackTab.focusPowers as |p|}}
+            <li class="mm-attack-row item" data-item-id="{{p.id}}">
+              <img class="mm-attack-img" src="{{p.img}}" alt=""/>
+              <div class="mm-attack-main">
+                <a class="mm-attack-name item-edit" data-tooltip="{{localize 'MARVEL_MULTIVERSE.AttackTab.openItem'}}">{{p.name}}</a>
+                <span class="mm-attack-meta">{{p.action}}{{#if p.trigger}} · {{p.trigger}}{{/if}}</span>
+              </div>
+              <div class="mm-attack-cost -wide">
+                <label class="mm-attack-focus-field" data-tooltip="{{p.boost.rule}}">
+                  <input type="number" class="mm-attack-focus" value="{{p.boost.value}}" min="{{p.boost.min}}" max="{{p.boost.max}}" step="1" aria-label="{{localize 'MARVEL_MULTIVERSE.AttackTab.focusLabel'}}"/>
+                  <small>{{p.boost.min}}–{{p.boost.max}}</small>
+                </label>
+                <small class="mm-attack-boost">{{p.boost.summary}}</small>
+              </div>
+              <button type="button" class="mm-attack-use" data-tooltip="{{localize 'MARVEL_MULTIVERSE.AttackTab.useHint'}}"><i class="fas fa-bolt"></i> {{localize "MARVEL_MULTIVERSE.AttackTab.use"}}</button>
+            </li>
+          {{/each}}
+        </ol>
+      </div>
+    </div>
+  {{/if}}
+  <p class="mm-note">{{localize "MARVEL_MULTIVERSE.AttackTab.hint"}}</p>
+</div>

@@ -102,6 +102,12 @@
               {{/each}}
             </ul>
           </div>
+          {{!-- Ataques: teste, dano, custo e o Foco extra --}}
+          {{#unless rankX.infinite}}
+          <div class="mm-npc-attacks">
+            {{> "systems/mmrpg/templates/actor/parts/actor-attacks.hbs"}}
+          </div>
+          {{/unless}}
           {{!-- Ações especiais (Desarmar) --}}
           {{> "systems/mmrpg/templates/actor/parts/actor-special-actions.hbs"}}
           {{!-- Rank X --}}

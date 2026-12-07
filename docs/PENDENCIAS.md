@@ -34,6 +34,8 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - **Fichas prontas** (v1.16.0): o botão **Importar conteúdo** na aba Personagens (gancho `renderActorDirectory`), a pasta **Fichas prontas** com as subpastas, a criação em lotes de centenas de personagens com os itens copiados do mundo, e as fichas abrindo com os números do arquivo (Rank, atributos, Saúde, Foco, Redução de Dano) e a **Edição livre** ligada.
 - **Menu ⋮ e compêndio das fichas** (v1.17.0): o menu ⋮ da barra da ficha na janela antiga (ApplicationV1) da v13/v14: posição da lista, entradas do Foundry e de módulos, fechar com clique fora. A criação do compêndio **Fichas prontas** na pasta **MMRPG Content**, as pastas coloridas dentro dele e o envio das ~500 imagens para `mmrpg-fichas-prontas/`, inclusive em servidor hospedado (permissão de enviar arquivos).
 - **Rank X** (v1.18.0): a ficha de Rank X no Foundry (X, ∞, quadro Rank X na ficha de NPC e na de personagem), os botões Falível/Infinito, o dano da rodada zerando na rodada nova, o aviso dos 308 com Limited Omnipotence, a rolagem no modo infinito e a aba Rank X das Ferramentas do Narrador.
+- **Aba Ataques** (v1.19.0): o desenho da aba na ficha de personagem e do quadro na de NPC (a linha que desce para duas numa janela estreita usa *container query*), o campo do Foco atualizando o dano enquanto se digita, o efeito do Anger somando no dano de Corpo a Corpo e baixando a Defesa de Lógica no Foundry de verdade (o campo novo `damageBonus` dos atributos).
+- **Fichas prontas conferidas** (v1.19.0): as Defesas com Spider-Sense, Brawling, Evasion, Integrity e Wisdom, o efeito de tamanho criado na importação e o Voo de quem é Grande no Foundry de verdade. Fichas com armadura (Black Widow (Earth-1610), as do Iron Man, High Evolutionary, Teen Immortus, Whiplash) chegam com a armadura desligada: os números do livro aparecem quando ela é ligada na ficha.
 
 ## Regras com leitura assumida
 
@@ -78,10 +80,16 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 | Construtor: Outra origem / Outra ocupação | O botão escolhe o traço **Extraordinary Origin** (ou **Extra Occupation**) do mundo, que abre o lugar para mais uma e gasta uma escolha de traço. Sem esse traço no mundo, o botão fica desligado (a dica diz o que importar). Uma cópia por vez | Escolha o traço no passo 4 |
 | Ícone pelo nome | O nome do item é comparado (sem acento, caixa, pontuação, plural nem número de nível, em inglês e em português) com a lista de nomes do livro; vale a linha com mais palavras. Nome fora da lista usa o ícone do conjunto de poderes, da categoria ou do tipo. O ícone só acompanha o nome enquanto o item usa um ícone **do sistema**; uma imagem escolhida nunca é trocada | Escolha a imagem do item |
 | Trava da construção | Só personagens **novos** nascem travados; fichas antigas e importadas ficam livres; NPC nunca trava. A trava é da ficha: macros e módulos que atualizam os dados direto passam | Botão **Editar livremente** na ficha |
-| Mighty (multiplicador) | Tratado como poder comum; o multiplicador do poder vem do texto | Edite o multiplicador do item (`+N` ou `xN`) |
+| Mighty, Accuracy, Discipline e Brilliance | O nível soma no multiplicador de dano e nos testes fora de combate do atributo (Corpo a Corpo, Agilidade, Ego e Lógica), sozinho, pelo nome do poder; vale o maior nível. O efeito de tamanho do Mighty (erguer e arremessar) fica com a mesa | Tire o poder ou ajuste com um efeito |
+| Brawling, Evasion, Integrity e Wisdom | A ficha mostra a maior das duas Defesas, como as fichas do livro. Algumas fichas do livro não fazem isso (Sabretooth, Sif, Tigra): vale a regra | Ajuste com um efeito |
+| Escalada, Natação e Salto com Speed Run | Metade da Corrida com Speed Run (Gamora: Corrida 30, Escalada 15, como no livro) | Digite a velocidade na ficha |
+| Voo de quem é normalmente Grande ou Pequeno | Corrida sem o tamanho, +1 (Grande ou maior) ou −1 (Pequeno ou menor), pelo traço Unusual Size. O sistema não separa o tamanho natural de quem cresceu com Resize: quem cresce pela ficha também ganha o +1 | Digite a velocidade na ficha |
 | Sentidos Aguçados (Heightened Senses) numerados em Atlantes e Lobisomens | Importados como no texto da origem | Confira a origem |
 | Mudanças de Rank de Vampiro, Lobisomem, Simbionte e Venom | Ficam no texto da origem; **não** sobem o Rank sozinhas | Use uma **Forma** com Rank "pelo menos"/"soma" |
 | Ficha de Rank X | Fora do cálculo automático | Modo manual |
+| Foco extra nos ataques (+1 no dano a cada 2) | Conta todo o Foco gasto no poder, o mínimo também; o acréscimo do Exausto não conta | Some à mão no cartão de dano |
+| Anger: −2 em Lógica | O efeito baixa a Defesa de Lógica; nos testes de Lógica o −2 fica escrito no efeito (mudar o valor do atributo por efeito faria a ficha gravar o número alterado) | Use o bônus situacional (Shift + clique) |
+| Brace for Impact, Healing Hands e Soothing Touch | O cartão diz quanto ignora ou cura; não aplica no alvo sozinho | Aplique com os botões de dano e cura |
 | Origens Cria (Brood), Marginais (Marginalians) e Artificiais | Importadas só com o texto | Confira |
 | Poderes narrativos | Marcados como "decisão do Narrador"; não entram no cálculo | — |
 | Perfis do capítulo 8 e apêndices | Conferidos por amostra, não um por um | Confira o que for usar |

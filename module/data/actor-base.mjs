@@ -6,10 +6,12 @@ import {
   healthMax,
   karmaMax,
   numberedName,
+  applyDefensePowers,
+  powerAbilityBonus,
   runSpeed,
   toInt,
 } from "../helpers/rules.mjs";
-import { computeMovement, runWithoutSize } from "../helpers/movement.mjs";
+import { computeMovement, flightSizeAdjust, runWithoutSize } from "../helpers/movement.mjs";
 import { applyRankXNumbers } from "../helpers/rank-x.mjs";
 
 export default class MarvelMultiverseActorBase extends foundry.abstract
@@ -66,6 +68,11 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
             ...requiredInteger,
             initial: 0,
             min: 0,
+          }),
+          // Bônus no dano dos ataques deste atributo, vindo de efeitos (Anger: +15 em Corpo a Corpo a cada 10 de Foco).
+          damageBonus: new fields.NumberField({
+            ...requiredInteger,
+            initial: 0,
           }),
           label: new fields.StringField({ required: true, blank: true }),
         });
@@ -294,14 +301,18 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
       this.healthDamageReduction = Math.max(toInt(this.healthDamageReduction), sturdy);
     }
 
+    // Mighty, Accuracy, Discipline e Brilliance N: +N no multiplicador de dano e nos testes fora de combate do
+    // atributo (Corpo a Corpo, Agilidade, Ego e Lógica). Vale o maior nível de cada um.
+    const powerBonus = powerAbilityBonus(powerNames);
+
     // Loop through ability scores, and add their modifiers to our sheet output.
     for (const key in this.abilities) {
       // Caclulate the defense score using mmrpg rules.
       this.abilities[key].defense += defenseOf(this.abilities[key].value);
       // Damage Multiplier rank to apply effect changes.
-      this.abilities[key].damageMultiplier += this.attributes.rank.value;
+      this.abilities[key].damageMultiplier += this.attributes.rank.value + (powerBonus[key] ?? 0);
       // Non-combat checks base to apply effect changes.
-      this.abilities[key].noncom += this.abilities[key].value;
+      this.abilities[key].noncom += this.abilities[key].value + (powerBonus[key] ?? 0);
       // Handle ability label localization.
       this.abilities[key].label =
         game.i18n.localize(CONFIG.MARVEL_MULTIVERSE.abilities[key]) ?? key;
@@ -311,12 +322,17 @@ export default class MarvelMultiverseActorBase extends foundry.abstract
     // Os modos que nenhum poder dá seguem o valor gravado (e `calc`), como antes.
     const computed = computeMovement({
       run: this.movement.run.value,
-      flightRun: runWithoutSize(this.movement.run.value, owner?.effects),
+      flightRun: runWithoutSize(this.movement.run.value, owner?.effects) + flightSizeAdjust(this.size),
       rank: this.attributes.rank.value,
       powers: powerNames,
     });
 
     this.attributes.init.value += this.abilities.vig.value;
+
+    // Poderes que mudam a Defesa impressa na ficha do livro (depois do tamanho, antes do Rank X e das condições):
+    // Spider-Sense dá +2 na Defesa de Agilidade; Brawling, Evasion, Integrity e Wisdom deixam usar outra Defesa
+    // contra um tipo de ataque, e a ficha mostra a maior das duas.
+    applyDefensePowers(this.abilities, powerNames);
 
     // Rank X falível: atributos 20, defesas 30, multiplicador x10 (por cima dos efeitos; as condições ainda valem).
     applyRankXNumbers(this);

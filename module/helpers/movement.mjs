@@ -6,7 +6,9 @@
  *  - Speed Run 1: Corrida normal x Patamar; fora de combate x3. Speed Run 2: fora de combate x50.
  *  - Speed Swim: Natação normal x Patamar; fora de combate x3.
  *  - Flight 1: Voo = Patamar x Corrida; fora de combate x3. Flight 2: fora de combate x50.
- *    A Velocidade de Voo não muda com o tamanho (Resize), por isso usa a Corrida sem o ajuste de tamanho.
+ *    A Velocidade de Voo não segue o tamanho (Resize): usa a Corrida sem o ajuste de tamanho, com o ajuste do traço
+ *    Unusual Size (quem é normalmente menor que o Médio voa como Pequeno, -1; maior, como Grande, +1).
+ *  - Escalada, Natação e Salto básicos = metade da Corrida, a de Speed Run se o personagem tiver.
  *  - Jump 1: Salto = Corrida. Jump 2: Salto = Patamar x Corrida, fora de combate x3. Jump 3: fora de combate x50.
  *  - Wallcrawling: Escalada = Corrida. Webgliding: Planar = 2 x Corrida. Webslinging: Balanço = 3 x Corrida.
  *  - Levitation: Levitação = Corrida.
@@ -72,11 +74,14 @@ export function computeMovement({ run, flightRun, rank, powers = [] }) {
   const lv = movementPowerLevels(powers);
   const half = (n) => Math.ceil(n * 0.5);
 
+  // Escalada, Natação e Salto básicos: metade da Corrida do personagem, a de Speed Run se ele tiver (é assim que as
+  // fichas do livro fazem a conta: Gamora, Corrida 30 com Speed Run, tem Escalada 15).
+  const runNow = lv["speed run"] ? base * patamar : base;
   const out = {
     run: { value: base, factor: 1, active: true, source: "" },
-    climb: { value: half(base), factor: 1, active: true, source: "" },
-    swim: { value: half(base), factor: 1, active: true, source: "" },
-    jump: { value: half(base), factor: 1, active: true, source: "" },
+    climb: { value: half(runNow), factor: 1, active: true, source: "" },
+    swim: { value: half(runNow), factor: 1, active: true, source: "" },
+    jump: { value: half(runNow), factor: 1, active: true, source: "" },
     flight: { value: 0, factor: 1, active: false, source: "" },
     glide: { value: 0, factor: 1, active: false, source: "" },
     swingline: { value: 0, factor: 1, active: false, source: "" },
@@ -108,6 +113,21 @@ export function computeMovement({ run, flightRun, rank, powers = [] }) {
   if (lv.webslinging || lv.swingline) set("swingline", base * 3, 1, lv.webslinging ? "Webslinging" : "Swingline");
 
   return out;
+}
+
+/** Ordem dos tamanhos, do menor ao maior. */
+export const SIZE_ORDER = Object.freeze(["microscopic", "miniature", "tiny", "little", "small", "average", "big", "huge", "gigantic", "titanic", "gargantuan"]);
+
+/**
+ * Ajuste do tamanho na Corrida usada para o Voo (traço Unusual Size): quem é normalmente menor que o Médio voa como
+ * Pequeno (-1), quem é maior voa como Grande (+1), seja qual for o tamanho.
+ * @param {string} size
+ */
+export function flightSizeAdjust(size) {
+  const i = SIZE_ORDER.indexOf(String(size ?? "average"));
+  const mid = SIZE_ORDER.indexOf("average");
+  if (i < 0 || i === mid) return 0;
+  return i < mid ? -1 : 1;
 }
 
 /**

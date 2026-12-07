@@ -252,6 +252,34 @@ await sheetPage("personagem-efeitos", MarvelMultiverseCharacterSheet, hero, { ta
 await sheetPage("personagem-formas", MarvelMultiverseCharacterSheet, hero, { tab: "forms" });
 await sheetPage("npc", MarvelMultiverseNPCSheet, npc);
 
+// Aba Ataques: ataques com custo fixo, com Foco extra (o campo e o dano previsto) e os outros poderes de Foco variável.
+const shieldHero = new CONFIG.Actor.documentClass({
+  name: "Escudeiro",
+  type: "character",
+  img: avatar("#20345a", "#c9d6ef"),
+  system: {
+    attributes: { rank: { value: 4 } },
+    abilities: { mle: { value: 5 }, agl: { value: 5 }, res: { value: 3 }, vig: { value: 3 }, ego: { value: 2 }, log: { value: 2 } },
+    health: { value: 90, max: 90 },
+    focus: { value: 120, max: 120 },
+  },
+  items: [
+    power("Mighty 1", "Basic", {}),
+    power("Hurled Shield Bash", "Shield Bearer", { ability: "agl", attack: true, attackTarget: "agl", damageType: "health", cost: "5 de Foco", focusCost: 5, action: "Padrão", range: "10 casas" }),
+    power("Focused Strike", "Melee Weapons", { ability: "mle", attack: true, attackTarget: "mle", damageType: "health", cost: "10 ou mais de Foco", focusCost: 10, focusVariable: true, action: "Padrão" }),
+    power("Elemental Blast", "Elemental Control", { ability: "agl", attack: true, attackTarget: "agl", damageType: "health", cost: "5 ou mais de Foco", focusCost: 5, focusVariable: true, attackEdgeMode: "edge", action: "Padrão", range: "10 casas" }),
+    power("Rico-Shield", "Shield Bearer", { ability: "agl", attack: true, attackTarget: "agl", damageType: "health", cost: "10 de Foco", focusCost: 10, action: "Padrão", range: "10 casas por Patamar" }),
+    power("Shield Bash", "Shield Bearer", { ability: "mle", attack: true, attackTarget: "mle", damageType: "health", action: "Padrão" }),
+    power("Mind Blast", "Telepathy", { ability: "ego", attack: true, attackTarget: "vig", damageType: "focus", cost: "5 de Foco", focusCost: 5, action: "Padrão", range: "Linha de visão" }),
+    power("Brace for Impact", "Shield Bearer", { cost: "5 ou mais de Foco", focusCost: 5, focusVariable: true, action: "Reação", trigger: "O personagem sofre dano" }),
+    power("Do This All Day", "Shield Bearer", { cost: "5 ou mais de Foco", focusCost: 5, focusVariable: true, action: "Reação" }),
+    power("Anger", "Super-Strength", { cost: "10 ou mais de Foco", focusCost: 10, focusVariable: true, action: "Padrão" }),
+    { name: "Escudo", type: "weapon", system: { ability: "agl", attack: true, damageMultiplierBonus: "+1", range: "5 casas" } },
+  ],
+});
+await sheetPage("personagem-ataques", MarvelMultiverseCharacterSheet, shieldHero, { tab: "attacks" });
+await sheetPage("npc-ataques", MarvelMultiverseNPCSheet, new CONFIG.Actor.documentClass({ ...shieldHero.toObject(), type: "npc", name: "Escudeiro (NPC)" }));
+
 // Personagem novo, com a construção travada (Rank e atributos só leitura, sem criar nem apagar).
 const novato = new CONFIG.Actor.documentClass({
   name: "Novato",

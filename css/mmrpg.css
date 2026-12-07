@@ -1750,8 +1750,9 @@
   min-height: 320px;
 }
 
-/* Abas de conteúdo longo (Combate, Condições, Efeitos, Histórico) rolam dentro da própria aba.
+/* Abas de conteúdo longo (Ataques, Combate, Condições, Efeitos, Histórico) rolam dentro da própria aba.
    As outras (Poderes, Formas, Equipamento, Biografia) já rolam dentro dos seus blocos. */
+.marvel-multiverse.sheet.actor .sheet-body .tab.attacks,
 .marvel-multiverse.sheet.actor .sheet-body .tab.combat,
 .marvel-multiverse.sheet.actor .sheet-body .tab.conditions,
 .marvel-multiverse.sheet.actor .sheet-body .tab.effects,
@@ -7121,4 +7122,209 @@
 .mm-narrator-tools .mm-nt-list img {
   border: 0;
   object-fit: cover;
+}
+
+/* ================================================================== */
+/* Aba Ataques (v1.19.0): teste, dano, custo e o Foco extra            */
+/* ================================================================== */
+.marvel-multiverse.sheet .mm-attacks-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.marvel-multiverse.sheet .mm-attack-focus-line {
+  color: var(--mm-blue);
+}
+.marvel-multiverse.sheet .mm-attack-list {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.marvel-multiverse.sheet .mm-attack-head,
+.marvel-multiverse.sheet .mm-attack-row {
+  align-items: center;
+  column-gap: 8px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 84px 96px 112px 84px;
+  padding: 4px 8px;
+}
+.marvel-multiverse.sheet .mm-attack-head {
+  border-inline-start: 3px solid transparent;
+}
+.marvel-multiverse.sheet .mm-attack-list.-focus .mm-attack-row {
+  grid-template-columns: 32px minmax(0, 1fr) 196px 84px;
+}
+.marvel-multiverse.sheet .mm-attack-head {
+  color: var(--mm-muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding-block: 0;
+  text-transform: uppercase;
+}
+.marvel-multiverse.sheet .mm-attack-row {
+  background: rgba(0, 0, 0, 0.25);
+  border-inline-start: 3px solid var(--mm-red);
+  color: var(--mm-text);
+  font-size: 12px;
+  margin: 0;
+}
+.marvel-multiverse.sheet .mm-attack-row.-basic {
+  border-inline-start-color: var(--mm-line);
+}
+.marvel-multiverse.sheet .mm-attack-list.-focus .mm-attack-row {
+  border-inline-start-color: var(--mm-blue);
+}
+.marvel-multiverse.sheet .mm-attack-row.-over {
+  outline: 1px solid var(--mm-red-light);
+}
+.marvel-multiverse.sheet .mm-attack-img {
+  block-size: 32px;
+  border: 0;
+  inline-size: 32px;
+  object-fit: cover;
+}
+.marvel-multiverse.sheet .mm-attack-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.marvel-multiverse.sheet .mm-attack-name {
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.marvel-multiverse.sheet a.mm-attack-name:hover {
+  color: var(--mm-red-light);
+  text-shadow: none;
+}
+.marvel-multiverse.sheet .mm-attack-meta {
+  align-items: center;
+  color: var(--mm-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 4px;
+}
+.marvel-multiverse.sheet .mm-attack-meta .mm-chip {
+  font-size: 10px;
+  padding: 0 4px;
+}
+.marvel-multiverse.sheet .mm-attack-meta .mm-chip.-edge {
+  background: var(--mm-green);
+  color: var(--mm-deep);
+}
+.marvel-multiverse.sheet .mm-attack-meta .mm-chip.-trouble {
+  background: var(--mm-red);
+  color: white;
+}
+.marvel-multiverse.sheet .mm-attack-roll,
+.marvel-multiverse.sheet .mm-attack-dmg,
+.marvel-multiverse.sheet .mm-attack-cost {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+.marvel-multiverse.sheet .mm-attack-roll b,
+.marvel-multiverse.sheet .mm-attack-dmg b,
+.marvel-multiverse.sheet .mm-attack-cost > b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.marvel-multiverse.sheet .mm-attack-dmg b {
+  color: var(--mm-red-light);
+  white-space: nowrap;
+}
+.marvel-multiverse.sheet .mm-attack-roll small,
+.marvel-multiverse.sheet .mm-attack-dmg small,
+.marvel-multiverse.sheet .mm-attack-cost small {
+  color: var(--mm-muted);
+  font-size: 10px;
+}
+.marvel-multiverse.sheet .mm-attack-free {
+  color: var(--mm-muted);
+}
+.marvel-multiverse.sheet .mm-attack-focus-field {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+.marvel-multiverse.sheet .mm-attack-focus-field input.mm-attack-focus {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  block-size: 24px;
+  color: var(--mm-blue);
+  font-weight: 700;
+  inline-size: 52px;
+  padding: 0 4px;
+  text-align: center;
+}
+.marvel-multiverse.sheet .mm-attack-boost {
+  color: var(--mm-blue) !important;
+  font-size: 11px !important;
+  font-weight: 600;
+}
+.marvel-multiverse.sheet .mm-attack-row button.mm-attack-use {
+  align-items: center;
+  background: var(--mm-field);
+  block-size: 28px;
+  border: 0;
+  border-block-end: 2px solid var(--mm-red);
+  border-radius: 2px;
+  box-shadow: none;
+  color: var(--mm-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+  inline-size: 100%;
+  justify-content: center;
+  line-height: 1;
+  margin: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.marvel-multiverse.sheet .mm-attack-list.-focus .mm-attack-row button.mm-attack-use {
+  border-block-end-color: var(--mm-blue);
+}
+.marvel-multiverse.sheet .mm-attack-row button.mm-attack-use:hover,
+.marvel-multiverse.sheet .mm-attack-row button.mm-attack-use:focus-visible {
+  background: var(--mm-red);
+  color: #fff;
+}
+.marvel-multiverse.sheet .mm-attack-row button.mm-attack-use:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.marvel-multiverse.sheet .mm-npc-attacks .mm-attack-focus-line {
+  margin: 0;
+}
+/* Ficha estreita (NPC, janela pequena): o teste, o dano e o Foco descem para uma segunda linha. */
+@container (max-width: 640px) {
+  .marvel-multiverse.sheet .mm-attack-head {
+    display: none;
+  }
+  .marvel-multiverse.sheet .mm-attack-row,
+  .marvel-multiverse.sheet .mm-attack-list.-focus .mm-attack-row {
+    grid-template-areas:
+      "img main main use"
+      "img roll dmg cost";
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 96px;
+    row-gap: 4px;
+  }
+  .marvel-multiverse.sheet .mm-attack-img { grid-area: img; align-self: start; }
+  .marvel-multiverse.sheet .mm-attack-main { grid-area: main; }
+  .marvel-multiverse.sheet .mm-attack-roll { grid-area: roll; }
+  .marvel-multiverse.sheet .mm-attack-dmg { grid-area: dmg; }
+  .marvel-multiverse.sheet .mm-attack-cost { grid-area: cost; }
+  .marvel-multiverse.sheet .mm-attack-list.-focus .mm-attack-cost { grid-area: roll / roll / cost / cost; }
+  .marvel-multiverse.sheet .mm-attack-row button.mm-attack-use { grid-area: use; }
 }

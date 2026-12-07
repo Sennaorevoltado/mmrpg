@@ -477,7 +477,10 @@
       "calcFantastic": "Fantastic doubles the damage: {base} × 2 = {total}",
       "calcBlocked": "Damage Reduction {reduction} leaves the multiplier at {net}: the attack does no damage.",
       "apply": "Apply",
-      "noTarget": "Target a token or select one to apply the damage."
+      "noTarget": "Target a token or select one to apply the damage.",
+      "calcBonus": "Marvel die {die} × {net} + {ability} {score} + bonus {bonus} = {base}",
+      "calcReducedBonus": "Marvel die {die} × {net} (multiplier {multiplier} − Damage Reduction {reduction}) + {ability} {score} + bonus {bonus} = {base}",
+      "calcBonusFrom": "Damage bonus: {list}."
     },
     "Warn": {
       "noAbility": "Unknown ability for this roll.",
@@ -564,7 +567,8 @@
       "Max": "max.",
       "HighConcept": "High concept",
       "RankCap": "Rank cap",
-      "Iconic": "Iconic items"
+      "Iconic": "Iconic items",
+      "TabAttacks": "Attacks"
     },
     "Icons": {
       "Button": "Apply default icons",
@@ -1885,6 +1889,52 @@
       "toolCreated": "Rank X sheet created: {name}.",
       "toolList": "Rank X in the world",
       "toolEmpty": "No Rank X sheets yet."
+    },
+    "AttackTab": {
+      "colName": "Attack",
+      "colRoll": "Check",
+      "colDamage": "Damage",
+      "colFocus": "Focus",
+      "vs": "vs Def.",
+      "attack": "Attack",
+      "use": "Use",
+      "useHint": "Spends the chosen Focus and rolls the attack (Shift + click asks for the bonus and TN).",
+      "rollHint": "Check bonus (d616 + ability) and the target Defense it has to beat.",
+      "openItem": "Open the item",
+      "edgeHint": "This power attacks with an edge: use the Edge button on the roll card.",
+      "focusLabel": "Focus spent on this use",
+      "focusPowers": "Other variable-Focus powers",
+      "hint": "For powers that cost \"X or more Focus\", choose how much Focus to spend: the field goes from the power's minimum up to 5 × Rank, and the row shows the damage or effect right away. The button spends the Focus and rolls; the damage card already adds the bonus.",
+      "basic": {
+        "mle": "Strike (unarmed)",
+        "agl": "Throw / ranged"
+      },
+      "basicType": "Basic attack",
+      "standard": "Standard",
+      "focusLine": "Focus: {value}/{max} · up to {limit} at a time (5 × Rank).",
+      "focusRankX": "Rank X: unlimited Focus (fallible: up to 100 per round)."
+    },
+    "FocusBoost": {
+      "spent": "Focus spent",
+      "flavor": "Focus {focus}: +{bonus} damage",
+      "bonusLabel": "{focus} Focus spent",
+      "effectLabel": "sheet effect",
+      "damage": "+{bonus} damage",
+      "anger": "+{damage} Melee damage, −{logic} Logic",
+      "brace": "ignores {amount} Health damage",
+      "selfHeal": "regains {amount} Health",
+      "healHealth": "the target regains {amount} Health",
+      "healFocus": "the target regains {amount} Focus",
+      "angerEffect": "{name} ({focus} Focus)",
+      "angerNote": "+{damage} Melee damage bonus and −{logic} Logic Defense (already applied). On Logic checks, use −{logic}. While it lasts, the character can't use other powers that require concentration. Delete this effect when the anger ends.",
+      "rule": {
+        "damage": "+1 damage bonus for every {per} Focus spent",
+        "anger": "For every {per} Focus: +{damage} Melee damage and −{logic} Logic",
+        "brace": "Ignores 1 Health damage for every {per} Focus",
+        "selfHeal": "Regains {gain} Health for every {per} Focus",
+        "healHealth": "The target regains {gain} Health for every {per} Focus",
+        "healFocus": "The target regains {gain} Focus for every {per} Focus"
+      }
     }
   },
   "TYPES": {

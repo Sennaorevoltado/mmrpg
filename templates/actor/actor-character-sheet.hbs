@@ -190,6 +190,7 @@
   <nav class="sheet-tabs tabs mm-tabs -many" data-group="primary">
     <div class="sheet-tabs-wrapper">
       <a class="item" data-tab="abilities">{{localize "MARVEL_MULTIVERSE.Sheet.TabPowers"}}</a>
+      <a class="item" data-tab="attacks">{{localize "MARVEL_MULTIVERSE.Sheet.TabAttacks"}}</a>
       <a class="item" data-tab="combat">{{localize "MARVEL_MULTIVERSE.Sheet.TabCombat"}}</a>
       <a class="item" data-tab="conditions">{{localize "MARVEL_MULTIVERSE.Sheet.TabConditions"}}</a>
       <a class="item" data-tab="forms">{{localize "MARVEL_MULTIVERSE.Sheet.TabForms"}}</a>
@@ -229,6 +230,11 @@
           </div>
         </div>
       </div>
+    </div>
+
+    {{!-- Ataques --}}
+    <div class="tab attacks" data-group="primary" data-tab="attacks">
+      {{> "systems/mmrpg/templates/actor/parts/actor-attacks.hbs"}}
     </div>
 
     {{!-- Combate --}}

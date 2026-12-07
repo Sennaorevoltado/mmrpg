@@ -98,27 +98,7 @@
     <p class="mm-note mm-note-pad">{{localize "MARVEL_MULTIVERSE.Combat.RecoveryHint"}}</p>
   </div>
 
-  <div class="mm-styled-container">
-    <h3>{{localize "MARVEL_MULTIVERSE.Combat.Attacks"}}</h3>
-    <div class="mm-styled-container-body">
-      {{#if attacks.length}}
-        <ol class="mm-item-list mm-attacks">
-          {{#each attacks as |attack|}}
-            <li class="flexrow item mm-item" data-item-id="{{attack.id}}">
-              <div class="item-name mm-item-name">
-                <a class="rollable" data-roll-type="item" data-tooltip="{{localize 'MARVEL_MULTIVERSE.Sheet.UseItem'}}">
-                  <span>{{attack.name}}</span>
-                  <span>{{attack.typeLabel}} · {{attack.ability}}{{#if attack.bonus}} · {{attack.bonus}}{{/if}}{{#if attack.range}} · {{attack.range}}{{/if}}{{#if attack.cost}} · {{localize "MARVEL_MULTIVERSE.Item.Field.cost"}}: {{attack.cost}}{{/if}}</span>
-                </a>
-              </div>
-            </li>
-          {{/each}}
-        </ol>
-      {{else}}
-        <p class="mm-empty">{{localize "MARVEL_MULTIVERSE.Combat.NoAttacks"}}</p>
-      {{/if}}
-    </div>
-  </div>
+  {{!-- Os ataques ficam na aba Ataques (com o dano, o custo e o Foco extra). --}}
 
   {{> "systems/mmrpg/templates/actor/parts/actor-special-actions.hbs"}}
 

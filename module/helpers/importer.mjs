@@ -1,9 +1,10 @@
 /**
  * Importação de conteúdo.
  *
- * O sistema não traz texto de livro. Quem tem o conteúdo (poderes, traços, tags, origens...) recebe um
- * arquivo `.json` do próprio grupo e o importa com o botão "Importar conteúdo" da aba Itens.
- * O arquivo é só uma lista de itens no mesmo formato que o sistema grava; nada é executado.
+ * O sistema não traz texto de livro. Quem tem o conteúdo (poderes, traços, tags, origens... e fichas prontas de
+ * personagens) recebe um arquivo `.json` do próprio grupo e o importa com o botão "Importar conteúdo" da aba Itens
+ * ou da aba Personagens. O arquivo é uma lista de itens e de personagens no mesmo formato que o sistema grava; nada
+ * é executado.
  */
 import { confirmDialog, rootOf } from "./compat.mjs";
 import { defaultIconFor, isSystemIcon, isUnsetImage } from "./item-icons.mjs";
@@ -13,8 +14,14 @@ export const CONTENT_FORMAT = "mmrpg-content";
 /** Tipos de item que o sistema entende. */
 export const ITEM_TYPES = ["power", "trait", "tag", "origin", "occupation", "weapon", "item", "form", "iconic"];
 
+/** Tipos de personagem que um arquivo de conteúdo pode criar. */
+export const ACTOR_TYPES = ["character", "npc"];
+
 /** Quantos itens vão por vez ao banco de dados do Foundry. */
 const BATCH_SIZE = 100;
+
+/** Quantos personagens (cada um com os seus itens) vão por vez. */
+const ACTOR_BATCH_SIZE = 20;
 
 const localize = (key) => game.i18n.localize(key);
 const format = (key, data) => game.i18n.format(key, data);
@@ -36,7 +43,7 @@ export function parseContent(text) {
     throw error;
   }
 
-  if (!data || data.format !== CONTENT_FORMAT || !Array.isArray(data.items)) {
+  if (!data || data.format !== CONTENT_FORMAT || !(Array.isArray(data.items) || Array.isArray(data.actors))) {
     const error = new Error("formato");
     error.i18n = "MARVEL_MULTIVERSE.Import.NotContent";
     throw error;
@@ -44,7 +51,7 @@ export function parseContent(text) {
 
   const items = [];
   let skipped = 0;
-  for (const entry of data.items) {
+  for (const entry of data.items ?? []) {
     const valid =
       entry &&
       typeof entry.name === "string" &&
@@ -64,12 +71,133 @@ export function parseContent(text) {
     });
   }
 
-  if (!items.length) {
+  const actors = [];
+  for (const entry of Array.isArray(data.actors) ? data.actors : []) {
+    const valid =
+      entry &&
+      typeof entry.name === "string" &&
+      entry.name.trim() &&
+      ACTOR_TYPES.includes(entry.type) &&
+      (entry.system === undefined || (typeof entry.system === "object" && entry.system !== null && !Array.isArray(entry.system)));
+    if (!valid) {
+      skipped++;
+      continue;
+    }
+    const own = [];
+    for (const it of Array.isArray(entry.items) ? entry.items : []) {
+      if (!it || typeof it.name !== "string" || !it.name.trim() || !ITEM_TYPES.includes(it.type)) continue;
+      own.push({
+        type: it.type,
+        name: it.name.trim(),
+        from: typeof it.from === "string" ? it.from.trim() : "",
+        system: it.system && typeof it.system === "object" && !Array.isArray(it.system) ? it.system : {},
+      });
+    }
+    actors.push({
+      type: entry.type,
+      name: entry.name.trim(),
+      folder: typeof entry.folder === "string" ? entry.folder : "",
+      img: typeof entry.img === "string" ? entry.img : undefined,
+      system: entry.system ?? {},
+      items: own,
+    });
+  }
+
+  if (!items.length && !actors.length) {
     const error = new Error("vazio");
     error.i18n = "MARVEL_MULTIVERSE.Import.Empty";
     throw error;
   }
-  return { items, skipped };
+  return { items, actors, skipped };
+}
+
+/** Campos de um item do mundo que vão para a cópia dentro do personagem (sem id, pasta, ordem nem permissões). */
+function itemCopy(doc) {
+  const data = doc.toObject?.() ?? { ...doc };
+  for (const key of ["_id", "folder", "sort", "ownership", "_stats", "pack"]) delete data[key];
+  return data;
+}
+
+/**
+ * Os itens de um personagem do arquivo: cada um copiado do item do mundo com o mesmo tipo e nome (ou, para um nome
+ * com nota, como "Connections: Espionage", do item base indicado em `from`), com as descrições e regras que o mundo
+ * tem; o que o mundo não tem vira um item só com o nome.
+ * @param {Array<{type: string, name: string, from?: string, system?: object}>} list
+ * @param {Map<string, object>} index   `tipo\u0000nome em minúsculas` → item do mundo
+ * @returns {{data: object[], missing: string[]}}
+ */
+export function actorItems(list, index) {
+  const data = [];
+  const missing = [];
+  for (const entry of list) {
+    const found = index.get(`${entry.type}\u0000${entry.name.toLowerCase()}`) ?? (entry.from ? index.get(`${entry.type}\u0000${entry.from.toLowerCase()}`) : null);
+    if (found) {
+      const copy = itemCopy(found);
+      copy.name = entry.name;
+      copy.system = foundry.utils.mergeObject(copy.system ?? {}, entry.system ?? {}, { inplace: false });
+      data.push(copy);
+    } else {
+      missing.push(`${entry.type}: ${entry.name}`);
+      data.push({ type: entry.type, name: entry.name, img: contentIcon({ type: entry.type, name: entry.name, system: entry.system }), system: entry.system ?? {} });
+    }
+  }
+  return { data, missing };
+}
+
+/**
+ * Cria os personagens do arquivo (fichas prontas), em pastas na aba Personagens. Um personagem com o mesmo nome na
+ * mesma pasta não é criado de novo. Os itens de cada um saem dos itens do mundo (importe o conteúdo antes).
+ * @param {Array<object>} actors   Personagens já conferidos por `parseContent`
+ * @returns {Promise<{created: number, skipped: number, missing: number}>}
+ */
+export async function importActors(actors) {
+  const root = localize("MARVEL_MULTIVERSE.Import.ActorRoot");
+  const folderIds = new Map();
+  const ensureFolder = async (path) => {
+    const key = path.join("/");
+    if (folderIds.has(key)) return folderIds.get(key);
+    const parentId = path.length > 1 ? await ensureFolder(path.slice(0, -1)) : null;
+    const name = path[path.length - 1];
+    let folder = game.folders.find((f) => f.type === "Actor" && f.name === name && parentIdOf(f) === parentId);
+    folder ??= await Folder.create({ name, type: "Actor", folder: parentId });
+    folderIds.set(key, folder.id);
+    return folder.id;
+  };
+
+  const index = new Map();
+  for (const item of game.items ?? []) {
+    const key = `${item.type}\u0000${item.name.toLowerCase()}`;
+    if (!index.has(key)) index.set(key, item);
+  }
+  const existing = new Set([...(game.actors ?? [])].map((a) => `${a.name}\u0000${a.folder?.id ?? ""}`));
+
+  const toCreate = [];
+  let skipped = 0;
+  const missing = new Set();
+  for (const entry of actors) {
+    const path = [root, ...String(entry.folder ?? "").split("/").map((p) => p.trim()).filter(Boolean)];
+    const folderId = await ensureFolder(path);
+    const key = `${entry.name}\u0000${folderId}`;
+    if (existing.has(key)) {
+      skipped++;
+      continue;
+    }
+    existing.add(key);
+    const { data, missing: lost } = actorItems(entry.items, index);
+    for (const m of lost) missing.add(m);
+    const actor = { name: entry.name, type: entry.type, folder: folderId, system: entry.system, items: data };
+    if (!isUnsetImage(entry.img)) actor.img = entry.img;
+    toCreate.push(actor);
+  }
+
+  let created = 0;
+  for (let start = 0; start < toCreate.length; start += ACTOR_BATCH_SIZE) {
+    const batch = toCreate.slice(start, start + ACTOR_BATCH_SIZE);
+    const docs = await Actor.createDocuments(batch);
+    created += docs.length;
+  }
+  if (missing.size) console.info("mmrpg | itens que o mundo não tem (criados só com o nome):", [...missing].sort());
+  return { created, skipped, missing: missing.size };
 }
 
 /**
@@ -221,17 +349,25 @@ export async function importContent({ file = null } = {}) {
   }
 
   const escape = (text) => Handlebars.escapeExpression(String(text));
-  const ok = await confirmDialog({
-    title: localize("MARVEL_MULTIVERSE.Import.Title"),
-    content: format("MARVEL_MULTIVERSE.Import.Confirm", { count: parsed.items.length, file: escape(file.name) }),
-  });
+  const content = [];
+  if (parsed.items.length) content.push(format("MARVEL_MULTIVERSE.Import.Confirm", { count: parsed.items.length, file: escape(file.name) }));
+  if (parsed.actors.length) content.push(format("MARVEL_MULTIVERSE.Import.ConfirmActors", { count: parsed.actors.length, file: escape(file.name) }));
+  // O diálogo já põe o texto num parágrafo: os dois avisos vão separados por uma linha.
+  const ok = await confirmDialog({ title: localize("MARVEL_MULTIVERSE.Import.Title"), content: content.join("<br><br>") });
   if (!ok) return null;
 
   ui.notifications.info(localize("MARVEL_MULTIVERSE.Import.Running"));
   try {
-    const result = await importItems(parsed.items);
+    const result = parsed.items.length ? await importItems(parsed.items) : { created: 0, updated: 0, skipped: 0 };
     result.skipped += parsed.skipped;
-    ui.notifications.info(format("MARVEL_MULTIVERSE.Import.Done", result));
+    if (parsed.items.length || !parsed.actors.length) ui.notifications.info(format("MARVEL_MULTIVERSE.Import.Done", result));
+    if (parsed.actors.length) {
+      // Os personagens vêm depois dos itens: as fichas copiam os itens que o mundo acabou de ganhar.
+      const people = await importActors(parsed.actors);
+      result.actors = people;
+      ui.notifications.info(format("MARVEL_MULTIVERSE.Import.DoneActors", people));
+      if (people.missing) ui.notifications.warn(format("MARVEL_MULTIVERSE.Import.MissingItems", people));
+    }
     return result;
   } catch (err) {
     console.error("mmrpg | falha ao importar o conteúdo", err);
@@ -253,7 +389,7 @@ function pickFile() {
 }
 
 /**
- * Põe o botão "Importar conteúdo" no cabeçalho da aba Itens (só para o Narrador).
+ * Põe o botão "Importar conteúdo" no cabeçalho da aba Itens e da aba Personagens (só para o Narrador).
  * @param {Application} app
  * @param {HTMLElement|object} html
  */

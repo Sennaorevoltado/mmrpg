@@ -229,3 +229,10 @@ test("o tema desliga o brilho de texto e o vermelho dos links do Foundry sobre o
   assert.match(css, /\.marvel-multiverse\.sheet h3,[\s\S]*?text-shadow:\s*none/);
   assert.match(css, /\.marvel-multiverse\.sheet a,\s*\.mm-levelup a,\s*\.mm-team-maneuver a \{\s*color:\s*var\(--mm-text\)/);
 });
+
+test("Construtor: na coluna que rola nada encolhe, e 'Suas escolhas' com várias linhas não cobre a busca", () => {
+  // A coluna do passo é flex em coluna com rolagem; sem isto, "Suas escolhas" encolhia até a altura mínima e as
+  // escolhas da segunda linha ficavam por cima da busca e da lista (traços e tags, vídeo de 06/12/2026).
+  assert.match(css, /\.mm-levelup \.mm-lu-scroll > \*\s*\{\s*flex-shrink:\s*0;/);
+  assert.match(css, /\.mm-levelup \.mm-lu-choices \{[^}]*flex-wrap:\s*wrap;/);
+});

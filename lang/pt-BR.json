@@ -596,7 +596,11 @@
         "item": "Equipamentos",
         "form": "Formas",
         "iconic": "Itens icônicos"
-      }
+      },
+      "ActorRoot": "Fichas prontas",
+      "ConfirmActors": "Criar {count} personagens de \"{file}\" na aba Personagens? Um personagem que já existe na mesma pasta não é criado de novo. Os poderes, traços e tags de cada um são copiados dos itens do mundo: importe o conteúdo dos livros antes.",
+      "DoneActors": "Personagens: {created} criados, {skipped} já existiam.",
+      "MissingItems": "{missing} itens das fichas não existem no mundo e foram criados só com o nome (a lista está no console, F12). Para trocá-los: importe o conteúdo dos livros, apague a pasta \"Fichas prontas\" e importe as fichas de novo."
     },
     "Form": {
       "Kind": {

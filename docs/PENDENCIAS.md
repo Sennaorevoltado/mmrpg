@@ -31,6 +31,7 @@ Os testes automáticos rodam num Foundry **simulado**. A demonstração interati
 - **Ferramentas do Narrador** (v1.14.0): a janela (`ApplicationV2`, simulada nos testes e vista em prévia de navegador), o botão no topo da aba **Personagens** (gancho `renderActorDirectory`, no v13 e no v14), o painel da Trama Sinistra na ficha de NPC, os efeitos de uma rodada da Trama Sinistra (no v13 com `duration.rounds`, no v14 sem duração própria; saem pelos ganchos `updateCombat` e `deleteCombat`), o dado Marvel que já sai como M (a rolagem é avaliada antes de ir ao chat: conferir com o Dice So Nice), o grupo da Grande Luta (token ligado à ficha e o Foco baixando pelo gancho `updateActor`, só no Narrador ativo), a iniciativa por lado, o ataque do grupo (alvos passados sem marcar token) e o botão de dano indo para os heróis acertados, e a criação do capanga;
 - **Desarmar** (v1.14.0): a janela de opções (`DialogV2.prompt`), o bloco do cartão com e sem alvo marcado e o botão nas fichas de personagem e de NPC;
 - importar o conteúdo pelo botão **Importar conteúdo** (é o caminho oficial; pacotes LevelDB não foram gerados).
+- **Fichas prontas** (v1.16.0): o botão **Importar conteúdo** na aba Personagens (gancho `renderActorDirectory`), a pasta **Fichas prontas** com as subpastas, a criação em lotes de centenas de personagens com os itens copiados do mundo, e as fichas abrindo com os números do arquivo (Rank, atributos, Saúde, Foco, Redução de Dano) e a **Edição livre** ligada.
 
 ## Regras com leitura assumida
 

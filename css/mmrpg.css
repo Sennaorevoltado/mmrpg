@@ -4843,6 +4843,11 @@
   padding-inline-end: 6px;
   scrollbar-gutter: stable;
 }
+/* Na coluna que rola, nada encolhe: "Suas escolhas" com duas ou mais linhas de escolhas empurra a busca e a lista
+   para baixo em vez de ficar por cima delas. */
+.mm-levelup .mm-lu-scroll > * {
+  flex-shrink: 0;
+}
 .mm-levelup .mm-lu-rule {
   color: var(--mm-text);
   font-size: 16px;

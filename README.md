@@ -252,6 +252,33 @@ Uma forma (`form`) traz em `system`: `kind` (`suit`, `alternate` ou `transformat
 
 Quem não for o Narrador não vê o botão. O arquivo é só uma lista de dados: nada nele é executado.
 
+#### Fichas prontas (personagens)
+
+O mesmo arquivo pode trazer **personagens** na lista `actors` (com ou sem `items`). O botão **Importar conteúdo** também aparece na aba **Personagens**. Os personagens vão para a pasta **Fichas prontas** (com as subpastas que o arquivo indicar, por exemplo `Core/Heróis`). Um personagem com o mesmo nome na mesma pasta não é criado de novo.
+
+Cada personagem lista os itens que tem **pelo nome**. A ficha copia o item do mundo com o mesmo tipo e nome, com a descrição e as regras dele. Por isso, **importe antes o conteúdo** (poderes, traços, tags, origens, ocupações). Um nome com nota, como "Connections: Espionage", usa o item indicado em `from` ("Connections"). O que o mundo não tiver vira um item só com o nome, e o sistema avisa quantos foram. Para refazer com o conteúdo completo, apague a pasta **Fichas prontas** e importe de novo.
+
+```json
+{
+  "format": "mmrpg-content",
+  "version": 3,
+  "actors": [
+    {
+      "type": "character",
+      "name": "Nome do personagem",
+      "folder": "Core/Heróis",
+      "system": { "attributes": { "rank": { "value": 3 } }, "abilities": { "mle": { "value": 2 } }, "freeEdit": true },
+      "items": [
+        { "type": "power", "name": "Mighty 1" },
+        { "type": "trait", "name": "Connections: Espionage", "from": "Connections" }
+      ]
+    }
+  ]
+}
+```
+
+Tipos de personagem aceitos: `character` e `npc`. As fichas importadas chegam com **Editar livremente** ligado.
+
 > Não publique no GitHub arquivos com texto dos livros. O `.gitignore` deste projeto já ignora `*.privado.json` e a pasta `conteudo-privado/`.
 
 ### Imagens dos itens

@@ -451,3 +451,130 @@ test("o conteúdo privado do grupo é aceito pelo sistema", { skip: !hasReal && 
     assert.ok(weakness.system.description.length > 20, "veio com a descrição do conteúdo");
   }
 });
+
+/* -------------------------------------------- */
+/*  Fichas prontas (personagens)                */
+/* -------------------------------------------- */
+
+const { importActors, actorItems, ACTOR_TYPES } = await import("../module/helpers/importer.mjs");
+
+const hero = (extra = {}) => ({
+  type: "character",
+  name: "Abomination (Emil Blonsky)",
+  folder: "Livro Básico/Vilões",
+  system: { attributes: { rank: { value: 5 } }, abilities: { mle: { value: 8 }, res: { value: 8 } }, heroic: false, freeEdit: true },
+  items: [
+    { type: "power", name: "Mighty 3" },
+    { type: "trait", name: "Connections: Espionage", from: "Connections" },
+    { type: "power", name: "Elemental Blast", system: { element: "fire", isElemental: true } },
+    { type: "tag", name: "Tag Que Não Existe" },
+  ],
+  ...extra,
+});
+
+function resetActors() {
+  reset();
+  game.actors.clear();
+}
+
+test("arquivo com personagens: só personagens também vale, e cada personagem e item é conferido", () => {
+  const { items, actors, skipped } = parseContent(
+    JSON.stringify({
+      format: CONTENT_FORMAT,
+      version: 3,
+      actors: [
+        hero(),
+        { type: "vehicle", name: "Quinjet" },
+        { type: "character", name: "" },
+        { type: "npc", name: "Capanga", system: [] },
+        { type: "npc", name: "Agente", items: [{ type: "power", name: "Mighty 1" }, { type: "carro", name: "x" }, { type: "tag" }, null] },
+      ],
+    })
+  );
+  assert.equal(items.length, 0);
+  assert.deepEqual(ACTOR_TYPES, ["character", "npc"]);
+  assert.deepEqual(actors.map((a) => [a.type, a.name]), [["character", "Abomination (Emil Blonsky)"], ["npc", "Agente"]]);
+  assert.equal(skipped, 3, "tipo desconhecido, sem nome e sistema que não é objeto");
+  assert.deepEqual(actors[1].items, [{ type: "power", name: "Mighty 1", from: "", system: {} }], "itens sem tipo ou nome válidos saem");
+  assert.equal(actors[0].items[1].from, "Connections");
+  assert.throws(() => parseContent(JSON.stringify({ format: CONTENT_FORMAT, actors: [] })), (err) => err.i18n === "MARVEL_MULTIVERSE.Import.Empty");
+});
+
+test("importar fichas prontas: pastas na aba Personagens, itens copiados do mundo (com nota e elemento) e sem duplicar", async () => {
+  resetActors();
+  const make = async (type, name, system) => Item.create({ type, name, system });
+  await make("power", "Mighty 3", { powerSet: "Basic", effect: "Dano com Melee +3." });
+  await make("trait", "Connections", { description: "Conhece gente." });
+  await make("power", "Elemental Blast", { powerSet: "Elemental Control", effect: "Rajada." });
+
+  const result = await importActors([hero()]);
+  assert.deepEqual(result, { created: 1, skipped: 0, missing: 1 });
+  const actor = game.actors.find((a) => a.name === "Abomination (Emil Blonsky)");
+  assert.ok(actor);
+  // Pastas: Fichas prontas / Livro Básico / Vilões.
+  const chain = [];
+  for (let f = actor.folder; f; f = f.folder) chain.unshift(f.name);
+  assert.deepEqual(chain, ["Fichas prontas", "Livro Básico", "Vilões"]);
+  assert.ok(game.folders.contents.every((f) => f.type === "Actor"));
+  assert.equal(actor.system.attributes.rank.value, 5);
+  assert.equal(actor.system.abilities.mle.value, 8);
+  assert.equal(actor.system.freeEdit, true, "ficha pronta não trava no Construtor");
+  const byName = (n) => actor.items.find((i) => i.name === n);
+  assert.equal(byName("Mighty 3").system.effect, "Dano com Melee +3.", "o poder vem com o texto do mundo");
+  assert.equal(byName("Connections: Espionage").system.description, "Conhece gente.", "nome com nota copia o item base");
+  assert.equal(byName("Elemental Blast").system.element, "fire", "o elemento da ficha entra por cima do item do mundo");
+  assert.equal(byName("Elemental Blast").system.effect, "Rajada.");
+  assert.ok(byName("Tag Que Não Existe"), "o que o mundo não tem vira item só com o nome");
+  assert.equal(game.items.contents.length, 3, "os itens do mundo não mudam");
+
+  const again = await importActors([hero()]);
+  assert.deepEqual(again, { created: 0, skipped: 1, missing: 0 }, "na mesma pasta, não cria de novo");
+  assert.equal(game.actors.filter((a) => a.name === "Abomination (Emil Blonsky)").length, 1);
+});
+
+test("actorItems: nome exato primeiro, depois o item base; maiúsculas não importam", () => {
+  const index = new Map([
+    ["power\u0000mighty 1", { toObject: () => ({ _id: "x", name: "Mighty 1", type: "power", folder: "f", sort: 5, system: { effect: "a" } }) }],
+    ["tag\u0000enemy", { toObject: () => ({ _id: "y", name: "Enemy", type: "tag", system: { description: "b" } }) }],
+  ]);
+  const { data, missing } = actorItems(
+    [
+      { type: "power", name: "MIGHTY 1", from: "", system: {} },
+      { type: "tag", name: "Enemy: Killmonger", from: "Enemy", system: {} },
+      { type: "power", name: "Voo", from: "", system: { minRank: 1 } },
+    ],
+    index
+  );
+  assert.deepEqual(data[0], { name: "MIGHTY 1", type: "power", system: { effect: "a" } }, "sem id, pasta nem ordem do item do mundo");
+  assert.equal(data[1].name, "Enemy: Killmonger");
+  assert.equal(data[1].system.description, "b");
+  assert.deepEqual(missing, ["power: Voo"]);
+  assert.equal(data[2].system.minRank, 1);
+});
+
+test("importar um arquivo com itens e personagens: os itens primeiro, e as fichas copiam o que acabou de entrar", async () => {
+  resetActors();
+  const text = JSON.stringify({
+    format: CONTENT_FORMAT,
+    version: 3,
+    items: [
+      { type: "power", name: "Mighty 3", system: { effect: "Forte." } },
+      { type: "trait", name: "Connections" },
+      { type: "power", name: "Elemental Blast" },
+      { type: "tag", name: "Tag Que Não Existe" },
+    ],
+    actors: [hero()],
+  });
+  const result = await importContent({ file: file(text, "fichas.json") });
+  assert.equal(result.created, 4);
+  assert.deepEqual(result.actors, { created: 1, skipped: 0, missing: 0 });
+  assert.match(sys.dialogs.at(-1).content, /Importar 4 itens[^<]*<br><br>Criar 1 personagens de "fichas\.json"/);
+  assert.equal(game.actors.contents[0].items.find((i) => i.name === "Mighty 3").system.effect, "Forte.");
+  assert.match(sys.notices.info.at(-1), /Personagens: 1 criados, 0 já existiam/);
+  assert.deepEqual([...sys.missingKeys], []);
+});
+
+test("o botão Importar conteúdo também aparece na aba Personagens", () => {
+  const hook = readFileSync(new URL("../mmrpg.mjs", import.meta.url), "utf8");
+  assert.match(hook, /renderActorDirectory[\s\S]{0,200}addImportButton\(app, html\)/);
+});

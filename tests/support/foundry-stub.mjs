@@ -631,6 +631,11 @@ class Actor extends BaseDocument {
     game.actors.set(actor.id, actor);
     return actor;
   }
+  static async createDocuments(list) {
+    const created = [];
+    for (const data of list) created.push(await Actor.create(data));
+    return created;
+  }
 }
 
 class Item extends BaseDocument {

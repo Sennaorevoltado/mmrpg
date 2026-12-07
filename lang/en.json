@@ -596,7 +596,11 @@
         "item": "Gear",
         "form": "Forms",
         "iconic": "Iconic items"
-      }
+      },
+      "ActorRoot": "Ready-made characters",
+      "ConfirmActors": "Create {count} characters from \"{file}\" in the Actors tab? A character that already exists in the same folder is not created again. Each one's powers, traits and tags are copied from the world's items: import the books' content first.",
+      "DoneActors": "Characters: {created} created, {skipped} already existed.",
+      "MissingItems": "{missing} items on the sheets do not exist in the world and were created with the name only (the list is in the console, F12). To replace them: import the books' content, delete the \"Ready-made characters\" folder and import the sheets again."
     },
     "Form": {
       "Kind": {

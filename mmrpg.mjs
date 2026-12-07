@@ -282,6 +282,8 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 // Botão "Ferramentas do Narrador" na aba Personagens (só o Narrador vê): Trama Sinistra, Capangas e Grande Luta.
 Hooks.on("renderActorDirectory", (app, html) => {
   addNarratorToolsButton(app, html, rootOf);
+  // Fichas prontas também se importam pela aba Personagens (o mesmo arquivo de conteúdo).
+  addImportButton(app, html);
 });
 
 // Grupo da Grande Luta: quando integrantes caem, o Foco do grupo não passa do que os que ficaram têm.

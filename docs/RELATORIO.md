@@ -405,3 +405,16 @@ Pedido: "não ta indo, a construção não esta como esta no video que mandei, n
 - **Testes** (de 979 para 992, 991 passando e 1 pulado): `app-windows` (5, novo), `text-rich` (2, novo), `levelup` (39) e `levelup-sheet` (62). Este último ganhou a troca automática, Outra origem, as abas de Traços e Tags, o texto com formatação, o botão da barra e a Edição livre que não liga sozinha. O teste da Edição livre falha com a regra antiga.
 - **Prévia**: as do Construtor ficaram em 1320 x 860 px.
 - Versão 1.15.0.
+
+## 26. Atualização 1.16.0: fichas prontas pelo importador
+
+**O que mudou:**
+
+- O arquivo de conteúdo (`mmrpg-content`, versão 3) pode trazer personagens na lista `actors`, além de `items`, ou só personagens. Cada um tem `type` (`character` ou `npc`), `name`, `folder` (subpastas, como `Core/Heróis`), `system` e a lista `items` pelo nome.
+- **Itens de cada ficha** (`actorItems`): o item é copiado do mundo pelo tipo e nome, com a descrição e as regras. Um nome com nota ("Connections: Espionage") usa o item base de `from` e fica com o nome do livro. O `system` do arquivo completa a cópia (por exemplo, o elemento de um poder de Controle Elemental). O que o mundo não tem vira um item só com o nome e o ícone padrão.
+- **Pastas e repetição** (`importActors`): os personagens vão para a pasta **Fichas prontas** da aba Personagens, com as subpastas do arquivo. Um personagem com o mesmo nome na mesma pasta não é criado de novo. A criação vai em lotes de 20.
+- **Ordem**: quando o arquivo traz os dois, o importador cria os itens primeiro e depois os personagens, que já copiam os itens novos. A confirmação mostra as duas contagens. O aviso final diz quantos personagens foram criados e quantos itens o mundo não tinha (com a dica de apagar a pasta e importar de novo depois de importar o conteúdo).
+- O botão **Importar conteúdo** aparece também na aba **Personagens** (só para o Narrador).
+- **Construtor, passo Traços e tags**: com muitas escolhas, a faixa **Suas escolhas** quebra em duas ou mais linhas. A coluna do passo é flex com rolagem e deixava a faixa encolher até a altura mínima, então as escolhas da segunda linha ficavam por cima da busca e da lista. Agora nada encolhe nessa coluna (`.mm-lu-scroll > * { flex-shrink: 0 }`), e a busca e a lista descem. Vale para todos os passos com escolhas (origem, ocupação, poderes).
+- **Testes** (de 992 para 998, 997 passando e 1 pulado): `importer` ganhou 5 testes. Eles cobrem só personagens, itens e personagens juntos (itens antes), cópia pelo `from`, item que falta, pasta e repetição. O Foundry simulado ganhou `Actor.createDocuments`. `sheet-design` ganhou 1 teste para a coluna do Construtor.
+- Versão 1.16.0.

@@ -436,3 +436,5 @@ Pedido: "não ta indo, a construção não esta como esta no video que mandei, n
   - o menu ⋮ da ficha;
   - o novo padrão de **Abrir ao criar**.
 - Versão 1.17.0.
+
+**1.17.1**: o mesmo código da 1.17.0. A release `v1.17.0` foi criada antes de o código da 1.17.0 entrar na `main` e saiu com o código da 1.16.0. A 1.17.1 republica a versão certa, e quem instalou aquela release vê esta como atualização.

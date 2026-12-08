@@ -907,6 +907,14 @@
         "name": "A Primeira Família (Karma da equipe)",
         "hint": "Secret Wars, manobra Rally de nível 2: durante a batalha, quem ficou sem Karma gasta 1 Karma de outro membro da equipe. Liga quando a manobra começar; desliga sozinha ao fim do combate."
       },
+      "tokenSize": {
+        "name": "Token acompanha o tamanho do personagem",
+        "hint": "O token no mapa cresce e encolhe com o tamanho (Livro Básico, cap. 7: Huge ocupa 5 × 5 espaços, Gigantic 20 × 20; Big e Small continuam num espaço; Little e menores ficam com meio espaço). Muda o token modelo e os tokens vinculados em todas as cenas. Token que você redimensionou à mão fica como está."
+      },
+      "tokenSizeMax": {
+        "name": "Maior token (espaços por lado)",
+        "hint": "Teto do lado do token. No livro, Titanic tem 80 espaços e Gargantuan 320, o que cobre a maioria dos mapas. Padrão 20 (Gigantic); use 320 para seguir o livro."
+      },
       "autoOpenBuilder": {
         "name": "Abrir o Construtor ao criar um personagem",
         "hint": "Desligado (padrão): o Construtor de Personagem abre pelo menu ⋮ da ficha. Ligado: ele também abre sozinho quando você cria um personagem novo. Vale só para você neste navegador."

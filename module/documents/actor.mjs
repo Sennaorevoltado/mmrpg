@@ -12,6 +12,7 @@ import { consumeDowntimeEdge, edgeNote } from "../helpers/headquarters-effects.m
 import { consumePlotMarvel, plotRollState } from "../helpers/sinister-plot-effects.mjs";
 import { forceMarvelM } from "./chat-message.mjs";
 import { isInfinite } from "../helpers/rank-x.mjs";
+import { syncTokenSize } from "../helpers/token-size.mjs";
 
 const SCOPE = "mmrpg";
 const localize = (key) => game.i18n.localize(key);
@@ -24,6 +25,21 @@ const esc = (text) => Handlebars.escapeExpression(String(text ?? ""));
 export class MarvelMultiverseActor extends Actor {
   /** Uma troca de forma por vez por personagem (as trocas esperam na fila). */
   #formQueue = Promise.resolve();
+
+  /** Espera curta antes de ajustar o token ao tamanho (vários efeitos e itens mudam de uma vez). */
+  #tokenSizeTimer = null;
+
+  /**
+   * Ajusta o token ao tamanho logo depois da mudança, já com os dados preparados (o tamanho sai dos efeitos:
+   * o de tamanho da ficha, o de uma forma, o de um item).
+   */
+  scheduleTokenSize() {
+    if (this.#tokenSizeTimer) clearTimeout(this.#tokenSizeTimer);
+    this.#tokenSizeTimer = setTimeout(() => {
+      this.#tokenSizeTimer = null;
+      syncTokenSize(this).catch((err) => console.warn("mmrpg | tamanho do token", err));
+    }, 50);
+  }
 
   /** Último carimbo de ativação de forma (cresce sempre, mesmo se duas formas ligarem no mesmo milissegundo). */
   #lastStamp = 0;
@@ -374,9 +390,32 @@ export class MarvelMultiverseActor extends Actor {
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
     if (userId !== game.user?.id || options?.mmrpgHistory) return;
+    if (foundry.utils.hasProperty(changed, "system.size")) this.scheduleTokenSize();
     if (foundry.utils.hasProperty(changed, "system.health") || foundry.utils.hasProperty(changed, "system.focus")) {
       vitals.syncVitalConditions(this).catch((err) => console.warn("mmrpg | condições automáticas", err));
     }
+  }
+
+  /**
+   * Efeitos e itens que entram, mudam ou saem podem mudar o tamanho (o efeito de tamanho, uma forma, Grow):
+   * o token acompanha.
+   * @override
+   */
+  _onCreateDescendantDocuments(parent, collection, documents, data, options, userId) {
+    super._onCreateDescendantDocuments(parent, collection, documents, data, options, userId);
+    if (userId === game.user?.id) this.scheduleTokenSize();
+  }
+
+  /** @override */
+  _onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId) {
+    super._onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId);
+    if (userId === game.user?.id) this.scheduleTokenSize();
+  }
+
+  /** @override */
+  _onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId) {
+    super._onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId);
+    if (userId === game.user?.id) this.scheduleTokenSize();
   }
 
   /* -------------------------------------------- */

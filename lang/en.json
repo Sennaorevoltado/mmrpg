@@ -907,6 +907,14 @@
         "name": "The First Family (team Karma)",
         "hint": "Secret Wars, level 2 Rally maneuver: during the battle, a team member with no Karma spends 1 Karma from another member. Turn it on when the maneuver starts; it turns itself off when combat ends."
       },
+      "tokenSize": {
+        "name": "Token follows the character's size",
+        "hint": "The token on the map grows and shrinks with the size (Core Rulebook, ch. 7: Huge occupies 5 × 5 spaces, Gigantic 20 × 20; Big and Small still occupy one space; Little and smaller get half a space). Changes the prototype token and the linked tokens in every scene. A token you resized by hand stays as it is."
+      },
+      "tokenSizeMax": {
+        "name": "Largest token (spaces per side)",
+        "hint": "Cap for the token side. The book's Titanic is 80 spaces and Gargantuan 320, which would cover most maps. Default 20 (Gigantic); use 320 to follow the book."
+      },
       "autoOpenBuilder": {
         "name": "Open the Builder when creating a character",
         "hint": "Off (default): open the Character Builder from the sheet ⋮ menu. On: it also opens by itself when you create a new character. Only for you, in this browser."

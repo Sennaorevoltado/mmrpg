@@ -26,6 +26,7 @@ import { cleanupPlotEffects } from "./module/helpers/sinister-plot-effects.mjs";
 import { capGroupFocus, registerBigFightSetting } from "./module/helpers/big-fight-run.mjs";
 import { addNarratorToolsButton, openNarratorTools } from "./module/helpers/narrator-tools-app.mjs";
 import { autoOpenBuilder, registerBuilderSettings } from "./module/helpers/builder-session.mjs";
+import { registerTokenSizeSettings } from "./module/helpers/token-size.mjs";
 import { openLevelUp } from "./module/helpers/levelup-app.mjs";
 import { resetRankXRound } from "./module/helpers/rank-x.mjs";
 import { statusEffectDefs } from "./module/helpers/rules.mjs";
@@ -110,6 +111,7 @@ Hooks.once("init", () => {
   registerRuleSettings();
   registerBigFightSetting();
   registerBuilderSettings();
+  registerTokenSizeSettings();
   _configureConditions();
 
   // Fichas: tira as do núcleo e registra as do sistema.

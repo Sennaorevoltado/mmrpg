@@ -746,3 +746,11 @@ Como funciona:
 - recurso desligado;
 - Little.
 
+## 33. 1.19.3: token sem vínculo também acompanha o tamanho
+
+Ao preparar o teste da 1.19.2, apareceu um caso que ficou de fora. O padrão do Foundry é o token sem vínculo com o personagem (o sistema não liga "Vincular dados do ator"). Na 1.19.2, esse token não mudava quando o tamanho mudava na ficha do personagem do mundo: só o token modelo mudava.
+
+Agora, no personagem do mundo, também mudam os tokens sem vínculo que seguem o personagem, ou seja, os que não têm efeitos próprios nem um tamanho próprio. O token sem vínculo herda os efeitos do personagem, inclusive o de tamanho. Um token sem vínculo com efeitos próprios fica com o tamanho dele, e um efeito posto nele muda só ele, como antes.
+
+**Testes**: 1047 passando e 1 pulado. `tests/token-size.test.mjs` agora cobre o token sem vínculo que segue o personagem e o que tem efeitos próprios.
+

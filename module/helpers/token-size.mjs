@@ -83,12 +83,23 @@ export function tokenSpaces(sizeKey, max = tokenSizeMax()) {
   return side <= 1 ? side : Math.min(side, Math.max(1, Math.floor(max)));
 }
 
-/** Tokens do personagem nas cenas: o próprio token (sem vínculo) ou os vinculados ao personagem do mundo. */
+/**
+ * Tokens do personagem nas cenas. Num token sem vínculo, só ele. No personagem do mundo, os vinculados e os sem vínculo
+ * que seguem o personagem: os que não têm efeitos próprios nem um tamanho próprio (o padrão do Foundry é o token sem
+ * vínculo, e ele herda os efeitos do personagem).
+ */
 function tokensOf(actor) {
   if (actor.isToken) return actor.token ? [actor.token] : [];
+  const follows = (token) => {
+    const delta = token.delta?._source ?? token.delta ?? {};
+    return !(delta.effects?.length) && !delta.system?.size;
+  };
   const out = [];
   for (const scene of game.scenes ?? []) {
-    for (const token of scene.tokens ?? []) if (token.actorLink && token.actorId === actor.id) out.push(token);
+    for (const token of scene.tokens ?? []) {
+      if (token.actorId !== actor.id) continue;
+      if (token.actorLink || follows(token)) out.push(token);
+    }
   }
   return out;
 }

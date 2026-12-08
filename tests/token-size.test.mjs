@@ -60,6 +60,7 @@ test("o token acompanha o tamanho: modelo e tokens vinculados nas cenas, crescen
     { actorLink: true, actorId: actor.id, width: 3, height: 3, x: 0, y: 0 },
     { actorLink: false, actorId: actor.id, width: 1, height: 1, x: 0, y: 0 },
     { actorLink: true, actorId: "outro", width: 1, height: 1, x: 0, y: 0 },
+    { actorLink: false, actorId: actor.id, width: 1, height: 1, x: 0, y: 0, delta: { effects: [{ name: "Encolhido" }] } },
   ]);
   game.scenes = [map];
   try {
@@ -68,10 +69,11 @@ test("o token acompanha o tamanho: modelo e tokens vinculados nas cenas, crescen
     assert.equal(actor.prototypeToken.width, 5);
     assert.equal(actor.prototypeToken.height, 5);
     assert.equal(actor.getFlag("mmrpg", "tokenSize"), 5);
-    const [linked, manual, unlinked, other] = map.tokens;
+    const [linked, manual, unlinked, other, own] = map.tokens;
     assert.deepEqual([linked.width, linked.height, linked.x, linked.y], [5, 5, 800, 800], "cresce 2 espaços para cada lado");
     assert.equal(manual.width, 3, "token redimensionado à mão fica como está");
-    assert.equal(unlinked.width, 1, "token sem vínculo tem o próprio personagem");
+    assert.equal(unlinked.width, 5, "token sem vínculo (o padrão do Foundry) segue o personagem");
+    assert.equal(own.width, 1, "token sem vínculo com efeitos próprios fica com o tamanho dele");
     assert.equal(other.width, 1);
 
     assert.equal(await T.syncTokenSize(actor), false, "nada a mudar");

@@ -709,3 +709,40 @@ Antes, só 102 fichas fechavam as escolhas de poder exatas. Agora são 412, sem 
 - traço "(2)";
 - marca de concessão no importador e na conta;
 - Tech Reliance com item icônico.
+
+## 32. 1.19.2: token no tamanho do personagem
+
+O tamanho já mudava Defesas, alcance, Corrida e dano. O efeito de tamanho também tinha alterações em `prototypeToken.width/height`, mas um efeito ativo não chega ao token que já está no mapa, nem ao token criado depois: o Foundry cria o token pelos dados gravados do modelo, não pelos preparados. O token, na prática, não mudava.
+
+Agora `helpers/token-size.mjs` ajusta o token pela regra do Livro Básico (cap. 7, Resize): "Apply a character's size multiplier to ... the number of spaces they occupy"; "A huge-size character ... occupies a cube that is 5 spaces on a side".
+
+| Tamanho | Lado do token |
+|---|---|
+| Microscopic a Little | 0,5 (dividem o espaço; o menor que o Foundry aceita) |
+| Small, Average, Big | 1 ("They still occupy a single space") |
+| Huge | 5 |
+| Gigantic | 20 |
+| Titanic | 80 (com o teto padrão, 20) |
+| Gargantuan | 320 (com o teto padrão, 20) |
+
+Como funciona:
+
+- **Quando muda**: o personagem ajusta o token sozinho depois que muda o próprio tamanho ou um efeito ou item dele. Isso cobre o efeito de tamanho da ficha, uma forma que mude `system.size` e o Grow.
+- **O que muda**: o token modelo e os tokens vinculados em todas as cenas; num token sem vínculo, só ele.
+- **Posição**: o token cresce e encolhe pelo centro, em espaços inteiros. Assim, ida e volta (1 → 5 → 20 → 1) devolve o token ao lugar. Em grade hexagonal, o token não sai do lugar.
+- **Token mexido à mão**: só muda o token que está no tamanho que o sistema pôs da última vez (marca `mmrpg.tokenSize`) ou no padrão 1. Um token que o Narrador redimensionou fica como está.
+- **Fichas prontas**: o importador já cria o token no tamanho. Hoje são 4 Huge (5 × 5), 4 Gigantic (20 × 20) e 1 Little (0,5).
+- **Configurações** (Narrador): "Token acompanha o tamanho do personagem" (ligado) e "Maior token" (padrão 20; com 320, segue o livro).
+- Saíram as alterações de token dos efeitos de tamanho, que não tinham efeito.
+
+**Testes**: 1047 passando e 1 pulado. Novos (`tests/token-size.test.mjs`):
+
+- lado por tamanho e teto;
+- modelo e tokens vinculados;
+- token mexido à mão;
+- ida e volta pelo centro;
+- token sem vínculo;
+- grade hexagonal;
+- recurso desligado;
+- Little.
+

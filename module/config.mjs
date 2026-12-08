@@ -141,8 +141,9 @@ MARVEL_MULTIVERSE.teamManeuvers = [
 ];
 
 /**
- * Efeitos de cada tamanho (Defesa, alcance, movimento, multiplicador de dano, token).
- * São criados na ficha como Efeitos Ativos quando o jogador escolhe o tamanho.
+ * Efeitos de cada tamanho (Defesa, alcance, movimento, multiplicador de dano).
+ * São criados na ficha como Efeitos Ativos quando o jogador escolhe o tamanho. O token acompanha o tamanho por
+ * `helpers/token-size.mjs` (um efeito não muda os tokens que já estão no mapa).
  */
 MARVEL_MULTIVERSE.sizeEffects = {
   microscopic: {
@@ -238,16 +239,6 @@ MARVEL_MULTIVERSE.sizeEffects = {
         key: "system.abilities.agl.defense",
         mode: 2,
         value: 2,
-      },
-      {
-        key: "prototypeToken.width",
-        mode: 1,
-        value: 0.25,
-      },
-      {
-        key: "prototypeToken.height",
-        mode: 1,
-        value: 0.25,
       },
     ],
     description: "",
@@ -369,16 +360,6 @@ MARVEL_MULTIVERSE.sizeEffects = {
         mode: 2,
         value: 2,
       },
-      {
-        key: "prototypeToken.width",
-        mode: 1,
-        value: 5,
-      },
-      {
-        key: "prototypeToken.height",
-        mode: 1,
-        value: 5,
-      },
     ],
     description: "",
     transfer: true,
@@ -418,16 +399,6 @@ MARVEL_MULTIVERSE.sizeEffects = {
         key: "system.abilities.mle.damageMultiplier",
         mode: 2,
         value: 4,
-      },
-      {
-        key: "prototypeToken.width",
-        mode: 1,
-        value: 20,
-      },
-      {
-        key: "prototypeToken.height",
-        mode: 1,
-        value: 20,
       },
     ],
     description: "",
@@ -469,16 +440,6 @@ MARVEL_MULTIVERSE.sizeEffects = {
         mode: 2,
         value: 6,
       },
-      {
-        key: "prototypeToken.width",
-        mode: 1,
-        value: 80,
-      },
-      {
-        key: "prototypeToken.height",
-        mode: 1,
-        value: 80,
-      },
     ],
     description: "",
     transfer: true,
@@ -518,16 +479,6 @@ MARVEL_MULTIVERSE.sizeEffects = {
         key: "system.abilities.mle.damageMultiplier",
         mode: 2,
         value: 8,
-      },
-      {
-        key: "prototypeToken.width",
-        mode: 1,
-        value: 320,
-      },
-      {
-        key: "prototypeToken.height",
-        mode: 1,
-        value: 320,
       },
     ],
     description: "",

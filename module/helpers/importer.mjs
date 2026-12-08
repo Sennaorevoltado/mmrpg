@@ -9,6 +9,7 @@
 import { confirmDialog, rootOf } from "./compat.mjs";
 import { defaultIconFor, isSystemIcon, isUnsetImage } from "./item-icons.mjs";
 import { sizeEffectData } from "./size-effect.mjs";
+import { tokenSizeEnabled, tokenSpaces } from "./token-size.mjs";
 
 export const CONTENT_FORMAT = "mmrpg-content";
 
@@ -341,6 +342,12 @@ export async function importActors(actors, { images = new Map(), assets = [], fo
     if (!isUnsetImage(img) && !/^data:/i.test(img)) {
       actor.img = img;
       actor.prototypeToken = { name: entry.name, texture: { src: img } };
+    }
+    // O token já chega no tamanho do personagem (Huge ocupa 5 x 5 espaços), se a mesa usa o token com o tamanho.
+    const side = tokenSizeEnabled() ? tokenSpaces(size || "average") : 1;
+    if (side !== 1) {
+      actor.prototypeToken = { ...(actor.prototypeToken ?? {}), width: side, height: side };
+      actor.flags = { mmrpg: { tokenSize: side } };
     }
     toCreate.push(actor);
   }
